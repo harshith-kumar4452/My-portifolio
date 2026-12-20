@@ -88,3 +88,21 @@ export const AlertIcon = (p: P) => (
     <path d="M12 8v5M12 16h.01" />
   </svg>
 );
+export const LeetcodeIcon = (p: P) => (
+  <svg {...stroke} aria-hidden="true" {...p}>
+    <path d="m15 5-7.3 7.3a2.4 2.4 0 0 0 0 3.4l3 3" />
+    <path d="M10.5 12.5H20" />
+    <path d="m16 8 3-3" />
+  </svg>
+);
+export const CodechefIcon = (p: P) => (
+  <svg {...stroke} aria-hidden="true" {...p}>
+    <path d="M7 18v-4A4 4 0 0 1 6 6.2 4 4 0 0 1 12 3.5a4 4 0 0 1 6 2.7A4 4 0 0 1 17 14v4" />
+    <path d="M7 18h10v2.5H7z" />
+  </svg>
+);
+export const SyncIcon = (p: P) => (
+  <svg {...stroke} aria-hidden="true" {...p}>
+    <path d="M20 11a8 8 0 0 0-14.9-3M4 5v3.5h3.5M4 13a8 8 0 0 0 14.9 3M20 19v-3.5h-3.5" />
+  </svg>
+);

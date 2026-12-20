@@ -28,6 +28,7 @@ export function Footer() {
                 <li><a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
                 <li><a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
                 <li><a href={SITE.leetcode} target="_blank" rel="noopener noreferrer">LeetCode</a></li>
+                <li><a href={SITE.codechef} target="_blank" rel="noopener noreferrer">CodeChef</a></li>
                 <li><a href={SITE.resume} download>Resume (PDF)</a></li>
               </ul>
             </div>

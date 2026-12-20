@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Stats } from "@/components/Counters";
-import { GhGraph } from "@/components/GhGraph";
 import { InView } from "@/components/InView";
-import { PageHead, SecHead } from "@/components/Sections";
+import { CodingProfiles } from "@/components/Profiles";
+import { PageHead } from "@/components/Sections";
+import { Socials } from "@/components/Socials";
 import { Timeline } from "@/components/Timeline";
 import { EDUCATION } from "@/lib/data";
-import { ArrowUR } from "@/lib/icons";
-import { pageMeta, SITE } from "@/lib/site";
+import { pageMeta } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta(
   "About — Harshith Kumar",
@@ -48,32 +48,15 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section">
-        <div className="container">
-          <SecHead eyebrow="Practice">Coding profiles.</SecHead>
-          <div className="grid-3">
-            <InView as="a" className="card tilt" href={SITE.leetcode} target="_blank" rel="noopener noreferrer">
-              <div className="project-top"><span className="h3">LeetCode</span><span className="arrow w-[18px]"><ArrowUR /></span></div>
-              <p className="muted mono m-0 mt-2 text-[13px]">@harshith_1510_</p>
-            </InView>
-            <InView as="a" className="card tilt" delay={1} href={SITE.github} target="_blank" rel="noopener noreferrer">
-              <div className="project-top"><span className="h3">GitHub</span><span className="arrow w-[18px]"><ArrowUR /></span></div>
-              <p className="muted mono m-0 mt-2 text-[13px]">@harshith-kumar4452</p>
-            </InView>
-            <InView className="card tilt" delay={2}>
-              <div className="project-top"><span className="h3">HackerRank · CodeChef</span></div>
-              <p className="muted mono m-0 mt-2 text-[13px]">Harshith Kumar · harshithkumar</p>
-            </InView>
-          </div>
-        </div>
-      </section>
+      <CodingProfiles />
 
       <section className="section">
         <div className="container">
-          <SecHead eyebrow="Consistency" link={{ href: SITE.github, label: "View profile", external: true, icon: <ArrowUR /> }}>
-            GitHub activity.
-          </SecHead>
-          <GhGraph />
+          <InView>
+            <span className="eyebrow">Find me online</span>
+            <h2 className="h2 mb-8">Say hello, <em>anywhere.</em></h2>
+            <Socials labels />
+          </InView>
         </div>
       </section>
     </>

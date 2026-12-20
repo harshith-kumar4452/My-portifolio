@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Stats } from "@/components/Counters";
 import { InView, InViewLink } from "@/components/InView";
+import { ProfilesStrip } from "@/components/Profiles";
 import { SecHead } from "@/components/Sections";
+import { Socials } from "@/components/Socials";
 import { TypedRole } from "@/components/TypedRole";
 import { ACHIEVEMENTS, FEATURED, MARQUEE, ROLES } from "@/lib/data";
 import { ArrowIcon, ArrowUR, DownloadIcon, MailIcon } from "@/lib/icons";
@@ -49,6 +51,22 @@ export default function Home() {
         <div className="scroll-hint" aria-hidden="true">SCROLL<i /></div>
       </section>
 
+      <section className="intro" aria-labelledby="intro-title">
+        <div className="container intro-grid">
+          <InView>
+            <span className="eyebrow" id="intro-title">Hello · A little about me</span>
+            <p className="intro-text">
+              Hi, I&apos;m <mark>Harshith Kumar Kakkirala</mark> — a Computer Science student specialising in{" "}
+              <mark>Data Science</mark> at VNR VJIET in Hyderabad (CGPA 9.1), and a B.S. Data Science student at IIT Madras.{" "}
+              I build <mark>AI-powered web and mobile products</mark> — an AI travel planner, a shipment-recovery engine and a
+              blockchain supply-chain tracker among them — and I&apos;ve placed on the podium at three hackathons along the way.{" "}
+              <span className="dim">I practise problem-solving on LeetCode and CodeChef, keep my work open on GitHub, and I&apos;m looking for a software engineering internship or role where I can keep building things that matter.</span>
+            </p>
+          </InView>
+          <InView delay={1}><Socials labels /></InView>
+        </div>
+      </section>
+
       <div className="marquee" aria-label="Technologies I work with">
         <div className="marquee-track">
           {marquee.map((m, i) => <span key={i}>{m}</span>)}
@@ -68,6 +86,8 @@ export default function Home() {
           />
         </div>
       </section>
+
+      <ProfilesStrip />
 
       <section className="section">
         <div className="container">

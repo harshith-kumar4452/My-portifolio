@@ -10,6 +10,7 @@ const TOUR: { sel?: string; title: string; text: string }[] = [
   { sel: '[data-tour="nav"], [data-tour="nav-mobile"]', title: "Navigate", text: "Six pages: About, Skills, Projects, Achievements and Contact. On phones, open the menu here." },
   { sel: '[data-tour="hero-cta"]', title: "Quick actions", text: "Reach out directly or download my resume as a PDF in one click." },
   { sel: '[data-tour="stats"]', title: "At a glance", text: "Key numbers — projects built, technologies, hackathon wins and CGPA." },
+  { sel: '[data-tour="profiles"]', title: "Live coding stats", text: "My LeetCode, GitHub and CodeChef numbers, synced automatically. Open the About page for the full dashboard and contribution heatmap." },
   { sel: '[data-tour="work"]', title: "Selected work", text: "Featured projects with code and live demos. See the Projects page for all of them, filterable by domain." },
   { sel: '[data-tour="theme"]', title: "Light or dark", text: "Switch themes anytime — your choice is remembered." },
   { sel: '[data-tour="tour"]', title: "Replay the tour", text: "Tap this button any time to see this guide again. Enjoy looking around!" },

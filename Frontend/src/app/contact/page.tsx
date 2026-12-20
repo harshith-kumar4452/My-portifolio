@@ -3,7 +3,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { CopyButton } from "@/components/CopyButton";
 import { InView } from "@/components/InView";
 import { PageHead } from "@/components/Sections";
-import { DownloadIcon, GithubIcon, LinkedinIcon, MailIcon, PhoneIcon, PinIcon } from "@/lib/icons";
+import { CodechefIcon, DownloadIcon, GithubIcon, LeetcodeIcon, LinkedinIcon, MailIcon, PhoneIcon, PinIcon } from "@/lib/icons";
 import { pageMeta, SITE, telHref } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta(
@@ -39,6 +39,12 @@ export default function Contact() {
               </li>
               <li>
                 <a href={SITE.github} target="_blank" rel="noopener noreferrer"><GithubIcon /><span className="k">GitHub</span><span className="v">harshith-kumar4452</span></a>
+              </li>
+              <li>
+                <a href={SITE.leetcode} target="_blank" rel="noopener noreferrer"><LeetcodeIcon /><span className="k">LeetCode</span><span className="v">{SITE.leetcodeHandle}</span></a>
+              </li>
+              <li>
+                <a href={SITE.codechef} target="_blank" rel="noopener noreferrer"><CodechefIcon /><span className="k">CodeChef</span><span className="v">{SITE.codechefHandle}</span></a>
               </li>
               <li>
                 <span className="row"><PinIcon /><span className="k">Based in</span><span className="v">{SITE.location}</span></span>

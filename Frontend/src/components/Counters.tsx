@@ -7,18 +7,21 @@ import { cn } from "@/lib/cn";
 const decimals = (n: number) => (String(n).split(".")[1] || "").length;
 
 /** Number that counts up from 0 when scrolled into view. */
-export function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
+export function CountUp({ to, suffix = "", group = false }: { to: number; suffix?: string; group?: boolean }) {
   const [ref, seen] = useInView<HTMLSpanElement>();
   const k = useEased(seen);
+  const d = decimals(to);
+  // `en-US` is pinned so server and client render the same separators.
+  const text = group ? (to * k).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) : (to * k).toFixed(d);
   return (
     <span ref={ref}>
-      {(to * k).toFixed(decimals(to))}
+      {text}
       {suffix}
     </span>
   );
 }
 
-export type StatItem = { to: number; plus?: boolean; label: string };
+export type StatItem = { to: number; plus?: boolean; label: string; group?: boolean };
 
 /** The 4-up stat strip (home / about / achievements). */
 export function Stats({ items, className, tour, style }: { items: StatItem[]; className?: string; tour?: string; style?: React.CSSProperties }) {
@@ -27,7 +30,7 @@ export function Stats({ items, className, tour, style }: { items: StatItem[]; cl
       {items.map((s) => (
         <div className="stat" key={s.label}>
           <div className="stat-num">
-            <CountUp to={s.to} />
+            <CountUp to={s.to} group={s.group} />
             {s.plus && <sup>+</sup>}
           </div>
           <div className="stat-label">{s.label}</div>

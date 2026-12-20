@@ -3,6 +3,7 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "./legacy.css" layer(base);
+@import "./profiles.css" layer(components);
 @import "tailwindcss/utilities.css" layer(utilities);
 
 /* Site theme toggles via [data-theme], not the OS media query */

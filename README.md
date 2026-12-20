@@ -26,3 +26,16 @@ The contact form posts to `POST /api/contact`, which validates input (honeypot +
 3. Vercel: add the same variables under Project → Settings → Environment Variables, then redeploy.
 
 Never commit real credentials; `.env*` files are gitignored except `.env.example`.
+
+## Live coding stats (GitHub · LeetCode · CodeChef)
+
+`Frontend/src/lib/profiles.ts` fetches each platform **on the server** and Next.js caches the result for 1 hour (`next.revalidate`), so `/` and `/about` refresh themselves without a redeploy and visitors' browsers never call third-party APIs (the CSP forbids it). If a platform is down, the last known snapshot is shown and labelled "Snapshot".
+
+- Handles live in `Frontend/src/lib/site.ts` (`githubHandle`, `leetcodeHandle`, `codechefHandle`).
+- CodeChef has no public API; its profile page is parsed best-effort and falls back to the snapshot if the markup changes.
+- Optional: set `GITHUB_TOKEN` (read-only, no scopes needed) to lift GitHub's 60 requests/hour unauthenticated limit.
+
+## Security
+
+Security headers (CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP, HSTS) are set in `Frontend/next.config.ts`. `POST /api/contact` only accepts same-origin JSON, caps body size, and rate-limits per IP and globally. When adding a third-party script/image/API call from the browser, update the CSP there.
+
