@@ -35,7 +35,7 @@ export default function Contact() {
                 </li>
               )}
               <li>
-                <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer"><LinkedinIcon /><span className="k">LinkedIn</span><span className="v">kakkirala-harshithkumar</span></a>
+                <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer"><LinkedinIcon /><span className="k">LinkedIn</span><span className="v">harshith-kumar-kakkirala</span></a>
               </li>
               <li>
                 <a href={SITE.github} target="_blank" rel="noopener noreferrer"><GithubIcon /><span className="k">GitHub</span><span className="v">harshith-kumar4452</span></a>

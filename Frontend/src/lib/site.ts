@@ -11,7 +11,7 @@ export const SITE = {
   // Profile handles drive the live stats sync (src/lib/profiles.ts) and every link on the site.
   githubHandle: "harshith-kumar4452",
   github: "https://github.com/harshith-kumar4452",
-  linkedin: "https://linkedin.com/in/kakkirala-harshithkumar",
+  linkedin: "https://www.linkedin.com/in/harshith-kumar-kakkirala-56311532b/",
   leetcodeHandle: "harshith_1510_",
   leetcode: "https://leetcode.com/u/harshith_1510_/",
   codechefHandle: "harshithkumar",

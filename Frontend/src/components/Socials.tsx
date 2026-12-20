@@ -4,7 +4,7 @@ import { SITE } from "@/lib/site";
 
 const LINKS = [
   { label: "GitHub", handle: `@${SITE.githubHandle}`, href: SITE.github, Icon: GithubIcon },
-  { label: "LinkedIn", handle: "kakkirala-harshithkumar", href: SITE.linkedin, Icon: LinkedinIcon },
+  { label: "LinkedIn", handle: "harshith-kumar-kakkirala", href: SITE.linkedin, Icon: LinkedinIcon },
   { label: "LeetCode", handle: `@${SITE.leetcodeHandle}`, href: SITE.leetcode, Icon: LeetcodeIcon },
   { label: "CodeChef", handle: `@${SITE.codechefHandle}`, href: SITE.codechef, Icon: CodechefIcon },
   { label: "Email", handle: SITE.email, href: `mailto:${SITE.email}`, Icon: MailIcon },
