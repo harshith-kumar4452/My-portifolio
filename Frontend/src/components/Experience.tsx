@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { setScroller } from "@/lib/scroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,6 +23,7 @@ export function Experience() {
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
+    setScroller((el) => lenis.scrollTo(el as HTMLElement));
 
     const ring = cursor.current;
     const cleanups: (() => void)[] = [];
@@ -56,6 +58,7 @@ export function Experience() {
     }
     return () => {
       cleanups.forEach((f) => f());
+      setScroller(null);
       gsap.ticker.remove(tick);
       lenis.destroy();
     };

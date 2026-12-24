@@ -4,6 +4,7 @@ import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { Experience } from "@/components/Experience";
 import { Intro, INTRO_SCRIPT } from "@/components/Intro";
+import { MiniHarshith } from "@/components/mini/MiniHarshith";
 import { Nav } from "@/components/Nav";
 import { SITE, SITE_URL } from "@/lib/site";
 
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         <main id="main">{children}</main>
         <Footer />
+        <MiniHarshith />
       </body>
     </html>
   );

@@ -29,6 +29,7 @@ body {
   font-size: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
   line-height: 1.6;
   color: var(--fg);
+  position: relative;
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
@@ -85,7 +86,7 @@ section { padding: var(--space) var(--gutter); background: var(--bg); color: var
 .hero h1 { font-size: clamp(2.7rem, 6.1vw, 6.6rem); line-height: 0.96; letter-spacing: -0.045em; }
 .hero-intro { display: flex; align-items: center; gap: 1.25rem; max-width: 36rem; }
 .hero-intro img { width: 5.5rem; aspect-ratio: 1; object-fit: cover; object-position: 50% 28%; border-radius: 1rem; filter: grayscale(1) contrast(1.05); flex: none; }
-.hero-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); }
+.hero-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; padding: 1.25rem max(0px, 5.25rem - var(--gutter)) 0 0; border-top: 1px solid var(--line); color: var(--muted); }
 .hero-foot nav { display: flex; gap: 1.5rem; }
 .hero-foot a, .footer a, .mail { display: inline-block; padding: 0.55rem 0; }
 .hero-foot a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.3em; }
@@ -232,7 +233,7 @@ section { padding: var(--space) var(--gutter); background: var(--bg); color: var
 .contact-form .ok { color: var(--lime); }
 .contact-form .err { color: #ffa38f; }
 
-.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.75rem var(--gutter); border-top: 1px solid var(--line); color: var(--muted); }
+.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.75rem var(--gutter) 6rem; border-top: 1px solid var(--line); color: var(--muted); }
 .footer nav { display: flex; flex-wrap: wrap; gap: 1.5rem; }
 .footer a:hover { color: var(--lime); }
 .footer .top { display: inline-flex; align-items: center; gap: 0.4rem; }
@@ -280,6 +281,28 @@ section { padding: var(--space) var(--gutter); background: var(--bg); color: var
 .cursor[data-on="off"] i { opacity: 0; }
 .cursor[data-on="link"] i { scale: 1.45; }
 .cursor[data-on="view"] i { scale: 2.3; background: var(--lime); color: var(--ink); font-size: 0.5rem; mix-blend-mode: normal; }
+
+/* Mini Harshith. He is part of the page and scrolls with it; only his own outline takes clicks. */
+.mini { position: absolute; inset: 0; z-index: 15; overflow: clip; pointer-events: none; }
+.mini-stage { position: absolute; left: 0; top: 0; width: 620px; height: 420px; opacity: 0; transition: opacity 0.35s; will-change: transform; }
+.mini-stage[data-shown="true"] { opacity: 1; }
+.mini-stage canvas { width: 100%; height: 100%; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.mini-touch { position: absolute; left: 50%; bottom: 76px; width: calc(var(--u) * 0.66); height: calc(var(--u) * 1.8); translate: -50% 0; pointer-events: auto; cursor: grab; touch-action: none; }
+.mini-touch:active { cursor: grabbing; }
+.mini-stage[data-mood="flying"] .mini-touch, .mini-stage[data-mood="guiding"] .mini-touch { pointer-events: none; }
+.mini-bubble { position: absolute; bottom: calc(76px + var(--u) * 1.62); left: calc(50% + var(--u) * 0.3); width: max-content; max-width: 14.5rem; padding: 0.6rem 0.95rem; border-radius: 1.1rem 1.1rem 1.1rem 0.25rem; background: var(--lime); color: var(--ink); font-size: 1rem; font-weight: 600; line-height: 1.3; animation: bubble 0.35s var(--ease) both; transform-origin: 0 100%; }
+.mini-bubble[data-side="left"] { left: auto; right: calc(50% + var(--u) * 0.3); border-radius: 1.1rem 1.1rem 0.25rem 1.1rem; transform-origin: 100% 100%; }
+.mini-bubble[data-side="top"] { left: 50%; right: auto; bottom: calc(76px + var(--u) * 1.88); max-width: 11rem; translate: -50% 0; text-align: center; border-radius: 1.1rem; transform-origin: 50% 100%; }
+.mini-still { position: absolute; translate: -50% -100%; width: auto; }
+@keyframes bubble { from { opacity: 0; transform: scale(0.7); } }
+
+.dock { position: fixed; right: 1rem; bottom: 1rem; z-index: 18; display: grid; justify-items: end; gap: 0.6rem; }
+.dock-face { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; overflow: hidden; border-radius: 50%; background: var(--lime); color: var(--ink); cursor: pointer; box-shadow: 0 4px 18px #0006; transition: scale 0.25s var(--ease); }
+.dock-face:hover { scale: 1.07; }
+.dock-face img { width: 100%; height: 100%; object-fit: cover; }
+.dock-menu { display: grid; padding: 0.4rem; border-radius: 1.1rem; background: var(--ink-2); color: var(--paper); box-shadow: 0 10px 40px #0008; }
+.dock-menu button { display: flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; padding: 0 1.1rem 0 0.9rem; border-radius: 0.8rem; font-weight: 600; font-size: 1rem; cursor: pointer; }
+.dock-menu button:hover { background: #ece7dc1a; }
 
 /* Motion */
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s var(--ease) var(--delay, 0ms), transform 0.8s var(--ease) var(--delay, 0ms); }

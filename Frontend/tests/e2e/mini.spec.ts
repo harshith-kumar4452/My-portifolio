@@ -1,0 +1,148 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const SCREENS = [
+  { name: "desktop", viewport: { width: 1440, height: 900 } },
+  { name: "tablet", viewport: { width: 820, height: 1180 }, hasTouch: true },
+  { name: "phone", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
+];
+const STOPS = ["home", "about", "leadership", "achievements", "stack", "education", "contact"];
+
+const stage = (page: Page) => page.locator(".mini-stage");
+
+/** Skips the opening, which has its own test. */
+async function open(page: Page, path = "/") {
+  await page.addInitScript(() => sessionStorage.setItem("hk-intro", "1"));
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(path);
+  return errors;
+}
+
+/** Measured separately from the site's own placement code: his outline against every visible word and control. */
+const covered = (page: Page) =>
+  page.evaluate(() => {
+    const outline = document.querySelector(".mini-touch")?.getBoundingClientRect();
+    if (!outline) return { shown: false, over: [] as string[], blocked: [] as string[] };
+    const me = { l: outline.left + 6, r: outline.right - 6, t: outline.top + 6, b: outline.bottom - 2 };
+    const hit = (r: DOMRect) => r.width > 1 && r.left < me.r && r.right > me.l && r.top < me.b && r.bottom > me.t;
+    const over: string[] = [];
+    const words = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    while (words.nextNode()) {
+      const node = words.currentNode;
+      if (!node.textContent?.trim() || node.parentElement?.closest(".sr-only, [aria-hidden=true]")) continue;
+      range.selectNodeContents(node);
+      if ([...range.getClientRects()].some(hit)) over.push(node.textContent.trim().slice(0, 40));
+    }
+    const blocked: string[] = [];
+    document.querySelectorAll<HTMLElement>("main a, main button, main input, main textarea").forEach((el) => {
+      const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (y < 70 || y > innerHeight || !r.width) return;
+      const top = document.elementFromPoint(x, y);
+      if (top?.closest(".mini")) blocked.push(el.textContent!.trim());
+    });
+    return { shown: true, over, blocked };
+  });
+
+for (const screen of SCREENS) {
+  const { name, ...device } = screen;
+  test(`stays clear of everything on a ${name}`, async ({ browser }) => {
+    const page = await (await browser.newContext(device)).newPage();
+    const errors = await open(page);
+    await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
+    const hello = (await page.locator(".mini-bubble").boundingBox({ timeout: 8000 }))!;
+    expect(hello.x, "greeting stays on screen").toBeGreaterThanOrEqual(0);
+    expect(hello.x + hello.width).toBeLessThanOrEqual(device.viewport.width);
+    let seen = 0;
+    for (const id of STOPS) {
+      await page.evaluate((id) => document.getElementById(id)!.scrollIntoView({ behavior: "instant", block: "start" }), id);
+      await page.waitForTimeout(1100);
+      // On his feet, wherever he decided to go. Flying past is allowed.
+      await expect.poll(async () => stage(page).getAttribute("data-mood"), { timeout: 9000 }).not.toMatch(/flying|walking|running/);
+      const result = await covered(page);
+      if (result.shown) seen++;
+      expect(result.over, `${id}: words behind him`).toEqual([]);
+      expect(result.blocked, `${id}: controls behind him`).toEqual([]);
+    }
+    expect(seen).toBeGreaterThanOrEqual(name === "phone" ? 3 : 5);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("keeps himself busy, and stops when asked to stay still", async ({ page }) => {
+  await open(page);
+  await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
+  const moods = new Set<string>();
+  for (let i = 0; i < 100 && moods.size < 5; i++) {
+    moods.add((await stage(page).getAttribute("data-mood"))!);
+    await page.waitForTimeout(300);
+  }
+  expect([...moods].length, [...moods].join()).toBeGreaterThanOrEqual(4);
+  await page.getByRole("button", { name: "Mini Harshith controls" }).click();
+  await page.getByRole("button", { name: "Keep him still" }).click();
+  await page.waitForTimeout(600);
+  for (let i = 0; i < 28; i++) {
+    expect(await stage(page).getAttribute("data-mood")).toBe("resting");
+    await page.waitForTimeout(500);
+  }
+});
+
+test("can be hidden for good and brought back", async ({ page }) => {
+  let models = 0;
+  page.on("request", (r) => { if (r.url().endsWith(".glb")) models++; });
+  await open(page);
+  await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
+  await page.getByRole("button", { name: "Mini Harshith controls" }).click();
+  await page.getByRole("button", { name: "Hide him" }).click();
+  await expect(stage(page)).toHaveCount(0);
+  await page.reload();
+  await page.waitForTimeout(3500);
+  await expect(stage(page)).toHaveCount(0);
+  expect(models).toBe(1);
+  await page.getByRole("button", { name: "Mini Harshith controls" }).click();
+  await page.getByRole("button", { name: "Bring him back" }).click();
+  await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
+});
+
+test("follows the visitor to a case study without loading again", async ({ page }) => {
+  let models = 0;
+  page.on("request", (r) => { if (r.url().endsWith(".glb")) models++; });
+  const errors = await open(page);
+  await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
+  await page.locator('a[href="/projects/maarg"]').first().click();
+  await page.waitForURL("**/projects/maarg");
+  await page.waitForTimeout(4500);
+  expect((await covered(page)).over).toEqual([]);
+  expect(models).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test("can be picked up and put down", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
+  await expect(stage(page)).toHaveAttribute("data-mood", "resting", { timeout: 12_000 });
+  const from = (await page.locator(".mini-touch").boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(from.x - 60, from.y - 160, { steps: 12 });
+  await page.waitForTimeout(300);
+  const held = (await page.locator(".mini-touch").boundingBox())!;
+  expect(Math.hypot(held.x - from.x, held.y - from.y)).toBeGreaterThan(80);
+  await page.mouse.up();
+  await expect(stage(page)).toHaveAttribute("data-mood", "resting", { timeout: 9000 });
+  expect((await covered(page)).over).toEqual([]);
+});
+
+test("is a picture, with no 3D download, when motion is reduced", async ({ browser }) => {
+  const page = await (await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } })).newPage();
+  let models = 0;
+  page.on("request", (r) => { if (r.url().endsWith(".glb")) models++; });
+  await open(page);
+  const still = page.locator(".mini-still");
+  await expect(still).toBeVisible({ timeout: 6000 });
+  expect(await still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(200);
+  await page.waitForTimeout(1500);
+  expect(models).toBe(0);
+});

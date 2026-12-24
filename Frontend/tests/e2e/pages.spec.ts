@@ -1,0 +1,29 @@
+import { expect, test } from "@playwright/test";
+
+const CASE_STUDIES = ["maarg", "wanderly", "agrichain", "gensathi"];
+
+test("every picture exists, whatever the image cache says", async ({ request }) => {
+  const files = new Set<string>();
+  for (const path of ["/", ...CASE_STUDIES.map((s) => `/projects/${s}`)]) {
+    const html = await (await request.get(path)).text();
+    for (const m of html.matchAll(/\/_next\/image\?url=([^&"\s]+)/g)) files.add(decodeURIComponent(m[1]));
+    for (const m of html.matchAll(/<img[^>]+src="(\/(?!_next\/image)[^"]+)"/g)) files.add(m[1]);
+  }
+  expect(files.size).toBeGreaterThan(6);
+  for (const file of files) {
+    const res = await request.get(file, { maxRedirects: 0 });
+    expect(res.status(), file).toBe(200);
+    expect(res.headers()["content-type"], file).toContain("image/");
+    // A width nobody has asked for yet, so the picture has to be made now.
+    const fresh = await request.get(`/_next/image?url=${encodeURIComponent(file)}&w=256&q=75`);
+    expect(fresh.status(), `${file} resized`).toBe(200);
+  }
+});
+
+test("old addresses still lead somewhere", async ({ request }) => {
+  for (const [from, to] of [["/work/maarg", "/projects/maarg"], ["/about", "/#about"], ["/contact", "/#contact"]]) {
+    const res = await request.get(from, { maxRedirects: 0 });
+    expect(res.status(), from).toBe(307);
+    expect(res.headers().location, from).toContain(to);
+  }
+});

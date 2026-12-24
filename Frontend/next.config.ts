@@ -7,7 +7,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/about", destination: "/#about", permanent: false },
-      { source: "/work/:slug", destination: "/projects/:slug", permanent: false },
+      // Letters and dashes only, so the pictures kept in public/work are not redirected as well.
+      { source: "/work/:slug([a-z-]+)", destination: "/projects/:slug", permanent: false },
       { source: "/skills", destination: "/#stack", permanent: false },
       { source: "/projects", destination: "/#work", permanent: false },
       { source: "/achievements", destination: "/#achievements", permanent: false },

@@ -1,4 +1,5 @@
 // A playable Rubik's cube. Drag a face to turn a layer, drag around it to rotate the view.
+import { shadersReady } from '@/lib/shaders-ready';
 import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -262,7 +263,7 @@ export function createScene(canvas, still, onChange) {
   });
   let disposed = false;
   // Compile off the main thread where the browser can, then start.
-  renderer.compileAsync(scene, camera).then(() => {
+  shadersReady(renderer, scene, camera).then(() => {
     if (!disposed) watcher.observe(canvas);
   });
 

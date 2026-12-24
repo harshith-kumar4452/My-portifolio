@@ -1,0 +1,101 @@
+{
+  "clips": {
+    "idle": {
+      "seconds": 5.0,
+      "loop": true
+    },
+    "walk": {
+      "seconds": 0.95,
+      "loop": true
+    },
+    "run": {
+      "seconds": 0.62,
+      "loop": true
+    },
+    "jump": {
+      "seconds": 1.2,
+      "loop": false
+    },
+    "fly": {
+      "seconds": 1.6,
+      "loop": true
+    },
+    "hover": {
+      "seconds": 2.4,
+      "loop": true
+    },
+    "land": {
+      "seconds": 0.9,
+      "loop": false
+    },
+    "wave": {
+      "seconds": 2.4,
+      "loop": false
+    },
+    "point_left": {
+      "seconds": 2.6,
+      "loop": true
+    },
+    "point_right": {
+      "seconds": 2.6,
+      "loop": true
+    },
+    "present": {
+      "seconds": 2.6,
+      "loop": true
+    },
+    "thumbs": {
+      "seconds": 2.0,
+      "loop": false
+    },
+    "think": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "listen": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "talk": {
+      "seconds": 3.4,
+      "loop": true
+    },
+    "celebrate": {
+      "seconds": 1.5,
+      "loop": true
+    },
+    "dance": {
+      "seconds": 1.9,
+      "loop": true
+    },
+    "stretch": {
+      "seconds": 3.4,
+      "loop": false
+    },
+    "sit": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "laptop": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "dribble": {
+      "seconds": 1.0,
+      "loop": true
+    },
+    "kick": {
+      "seconds": 1.3,
+      "loop": false
+    },
+    "juggle": {
+      "seconds": 1.3,
+      "loop": true
+    }
+  },
+  "speed": {
+    "walk": 0.47,
+    "run": 1.57,
+    "dribble": 1.068
+  }
+}
