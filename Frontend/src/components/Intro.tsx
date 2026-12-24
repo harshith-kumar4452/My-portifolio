@@ -3,8 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 
 export const INTRO_DONE = "harshith:intro-done";
-/** Runs before first paint, so a returning visitor never sees the opening flash past. */
-export const INTRO_SCRIPT = `try{if(sessionStorage.getItem("hk-intro")||location.pathname!=="/"||location.hash||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("no-intro")}catch(e){document.documentElement.classList.add("no-intro")}`;
+/**
+ * Runs before first paint, so a returning visitor never sees the opening flash past.
+ * It also makes Skip work before the rest of the page's scripts have arrived.
+ */
+export const INTRO_SCRIPT = `addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".intro button"))document.documentElement.classList.add("no-intro")});try{if(sessionStorage.getItem("hk-intro")||location.pathname!=="/"||location.hash||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("no-intro")}catch(e){document.documentElement.classList.add("no-intro")}`;
 
 const WORD = "HARSHITH";
 
@@ -37,12 +40,14 @@ export function Intro() {
       if (document.readyState === "complete") done();
       else addEventListener("load", () => done(), { once: true });
     });
-    const lettering = new Promise<void>((done) => setTimeout(done, 1100));
+    // Both limits count from the start of the page load, so slow scripts never add to the wait.
+    const until = (ms: number) => Math.max(0, ms - performance.now());
+    const lettering = new Promise<void>((done) => setTimeout(done, until(1300)));
     const jobs = [document.fonts.ready, loaded, lettering];
     let ready = 0;
     jobs.forEach((job) => job.then(() => setProgress(Math.round((++ready / jobs.length) * 100))));
     Promise.all(jobs).then(() => finish(false));
-    const limit = setTimeout(() => finish(false), 2500); // a slow connection never traps anyone here
+    const limit = setTimeout(() => finish(false), until(2500)); // a slow connection never traps anyone here
 
     const onKey = () => finish(false);
     addEventListener("keydown", onKey);

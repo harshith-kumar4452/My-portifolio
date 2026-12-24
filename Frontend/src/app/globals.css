@@ -257,7 +257,7 @@ section { padding: var(--space) var(--gutter); background: var(--bg); color: var
 .missing h1 { font-size: clamp(2.6rem, 7vw, 6rem); }
 
 /* Opening titles */
-.intro { position: fixed; inset: 0; z-index: 40; display: grid; align-content: center; padding: var(--gutter); background: var(--lime); color: var(--ink); animation: intro-failsafe 0s 6s forwards; }
+.intro { position: fixed; inset: 0; z-index: 40; display: grid; align-content: center; padding: var(--gutter); background: var(--lime); color: var(--ink); animation: intro-failsafe 0s 5s forwards; }
 .no-intro .intro { display: none; }
 .intro-on, .intro-on body { overflow: hidden; }
 .intro-word { display: flex; overflow: hidden; font-size: 14.6vw; font-weight: 800; font-stretch: 125%; line-height: 0.95; letter-spacing: -0.05em; }

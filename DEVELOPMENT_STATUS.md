@@ -38,7 +38,7 @@ Production build, Chrome, at 1440, 820 and 390 px wide.
 
 - No console errors, no sideways overflow, no touch target under 32 px.
 - Every menu link lands on its section, including from a case study. Old addresses redirect.
-- Opening: skippable by button or key, once per session, never longer than 2.5 s plus its exit. Not shown with reduced motion, without JavaScript, or on deep links.
+- Opening: skippable by button or key, once per session. Measured from page start to fully gone: 2.2 s here, 3.7 s with the processor slowed four times. Not shown with reduced motion, without JavaScript, or on deep links.
 - Maarg's held section steps 0 to 4 going down and back up again. On phones and with reduced motion it is an ordinary list.
 - Not tested on a physical phone.
 
