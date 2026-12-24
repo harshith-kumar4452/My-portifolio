@@ -70,7 +70,7 @@ for (const screen of SCREENS) {
   });
 }
 
-test("keeps himself busy, and stops when asked to stay still", async ({ page }) => {
+test("keeps himself busy", async ({ page }) => {
   await open(page);
   await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
   const moods = new Set<string>();
@@ -79,9 +79,14 @@ test("keeps himself busy, and stops when asked to stay still", async ({ page }) 
     await page.waitForTimeout(300);
   }
   expect([...moods].length, [...moods].join()).toBeGreaterThanOrEqual(4);
+});
+
+test("stays still when asked", async ({ page }) => {
+  await open(page);
+  await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
   await page.getByRole("button", { name: "Mini Harshith controls" }).click();
   await page.getByRole("button", { name: "Keep him still" }).click();
-  await page.waitForTimeout(600);
+  await expect(stage(page)).toHaveAttribute("data-mood", "resting", { timeout: 5000 });
   for (let i = 0; i < 28; i++) {
     expect(await stage(page).getAttribute("data-mood")).toBe("resting");
     await page.waitForTimeout(500);

@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { PROJECTS } from "@/lib/data";
+import { getContent, visible } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: `${SITE_URL}/` }, ...PROJECTS.map((p) => ({ url: `${SITE_URL}/projects/${p.slug}` }))];
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { projects } = visible(await getContent());
+  return ["/", "/projects", ...projects.filter((p) => p.featured).map((p) => `/projects/${p.id}`)].map((path) => ({ url: SITE_URL + path }));
 }

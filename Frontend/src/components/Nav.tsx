@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { NAV } from "@/lib/site";
 
-export function Nav() {
+export function Nav({ items }: { items: { id: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
 
@@ -35,7 +34,7 @@ export function Nav() {
         {open ? "Close" : "Menu"}
       </button>
       <nav id="menu" className={open ? "open" : ""} aria-label="Main">
-        {NAV.map((n) => (
+        {items.map((n) => (
           <Link key={n.id} href={`/#${n.id}`} aria-current={active === n.id ? "true" : undefined} onClick={() => setOpen(false)}>
             {n.label}
           </Link>

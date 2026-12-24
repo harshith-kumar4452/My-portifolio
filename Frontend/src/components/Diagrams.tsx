@@ -32,10 +32,10 @@ export function MaargGraph() {
   );
 }
 
-export function Flow({ steps }: { steps: [string, string][] }) {
+export function Flow({ steps }: { steps: { title: string; text: string }[] }) {
   return (
     <ol className="flow">
-      {steps.map(([title, text], i) => (
+      {steps.map(({ title, text }, i) => (
         <li key={title}>
           <span>{String(i + 1).padStart(2, "0")}</span>
           <strong>{title}</strong>

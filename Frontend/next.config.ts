@@ -10,7 +10,6 @@ const nextConfig: NextConfig = {
       // Letters and dashes only, so the pictures kept in public/work are not redirected as well.
       { source: "/work/:slug([a-z-]+)", destination: "/projects/:slug", permanent: false },
       { source: "/skills", destination: "/#stack", permanent: false },
-      { source: "/projects", destination: "/#work", permanent: false },
       { source: "/achievements", destination: "/#achievements", permanent: false },
       { source: "/contact", destination: "/#contact", permanent: false },
     ];

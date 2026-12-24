@@ -6,27 +6,29 @@ import { Experience } from "@/components/Experience";
 import { Intro, INTRO_SCRIPT } from "@/components/Intro";
 import { MiniHarshith } from "@/components/mini/MiniHarshith";
 import { Nav } from "@/components/Nav";
-import { SITE, SITE_URL } from "@/lib/site";
+import { getContent, visible } from "@/lib/content";
+import { SITE_URL } from "@/lib/site";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 
-const TITLE = "Harshith Kumar | Software Engineer, AI & ML and Full-Stack Developer";
-const DESC =
-  "Harshith Kumar is a Computer Science student in Hyderabad, specialising in Data Science, who builds AI and full-stack products such as Maarg and Wanderly.";
-
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: { default: TITLE, template: "%s | Harshith Kumar" },
-  description: DESC,
-  authors: [{ name: SITE.fullName }],
-  icons: { icon: { url: "/assets/img/favicon.svg", type: "image/svg+xml" }, apple: "/assets/img/apple-touch-icon.png" },
-  openGraph: { type: "website", siteName: SITE.name, title: TITLE, description: DESC, url: "/" },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESC },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { profile: p } = await getContent();
+  const title = `${p.name} | ${p.roles.join(", ")}`, description = p.description;
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: title, template: `%s | ${p.name}` },
+    description,
+    authors: [{ name: p.fullName }],
+    icons: { icon: { url: "/assets/img/favicon.svg", type: "image/svg+xml" }, apple: "/assets/img/apple-touch-icon.png" },
+    openGraph: { type: "website", siteName: p.name, title, description, url: "/" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#181715" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const c = visible(await getContent());
   return (
     <html lang="en" className={archivo.variable} suppressHydrationWarning>
       <head>
@@ -39,9 +41,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip" href="#main">Skip to content</a>
         <Intro />
         <Experience />
-        <Nav />
+        <Nav items={c.sections.filter((x) => x.menu).map(({ id, label }) => ({ id, label }))} />
         <main id="main">{children}</main>
-        <Footer />
+        <Footer profile={c.profile} />
         <MiniHarshith />
       </body>
     </html>

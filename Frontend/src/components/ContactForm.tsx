@@ -1,12 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { SITE } from "@/lib/site";
 
 type Status = { kind: "idle" | "sending" | "ok" | "err"; msg: string };
 
 /** Posts to the existing /api/contact endpoint, which validates and stores the message. */
-export function ContactForm() {
+export function ContactForm({ email }: { email: string }) {
   const [status, setStatus] = useState<Status>({ kind: "idle", msg: "" });
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -26,7 +25,7 @@ export function ContactForm() {
       setStatus({ kind: "ok", msg: "Thank you. Your message was sent." });
     } catch (err) {
       const reason = err instanceof Error ? err.message : "Your message could not be sent.";
-      setStatus({ kind: "err", msg: `${reason} You can also email ${SITE.email}.` });
+      setStatus({ kind: "err", msg: `${reason} You can also email ${email}.` });
     }
   };
 

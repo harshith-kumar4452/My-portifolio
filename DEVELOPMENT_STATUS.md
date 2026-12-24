@@ -10,7 +10,7 @@ A stage is marked **Done** only after its checks have been run. Anything unverif
 | 3 | Cinematic opening and scrolling | Done |
 | 4 | Mini Harshith, made in Blender | Done |
 | 5 | Character behaviour on the site | Done |
-| 6 | Interactive skills and project pages | Not started |
+| 6 | Interactive skills and project pages | Done |
 | 7 | AI portfolio guide (text and voice) | Not started |
 | 8 | Portfolio Studio (`/admin`) and database | Not started |
 | 9 | Security, performance, accessibility, release | Not started |
@@ -23,9 +23,9 @@ The written brief ends partway through Stage 5. Stages 5 to 9 are derived from i
 |---|---|---|
 | Framework | Keep Next.js, React and TypeScript in `Frontend/` | Already deployed. Gives project routes, server endpoints and `/admin` without a second app. |
 | Motion | GSAP with ScrollTrigger, and Lenis | One scroll system. No second animation library. |
-| 3D | Three.js. React Three Fiber and Rapier for the skills scene | The cube already runs on plain Three.js and stays that way. |
+| 3D | Three.js everywhere, and Rapier physics for the skills | React Three Fiber was built in and then taken out: one mesh and three lights did not need a second React renderer. It cost 400 KB of script and about 160 ms to start. |
 | Character | Built by Python scripts in Blender 5.3, exported to GLB | Repeatable, editable, and works on a laptop without a graphics card. |
-| Content | One published-content module, read by both pages and guide | The guide cannot drift from the site. |
+| Content | One published-content module with one zod schema, read by pages, guide and (Stage 8) the studio | The guide cannot drift from the site. |
 | Database | Supabase (Postgres, Auth, Storage) with row level security | As briefed. The site falls back to bundled content when it is not configured. |
 | Contact form | Keep the existing MongoDB endpoint | It works in production. |
 | Guide | Allowlisted, validated tools. Rule-based first, language model when a key is present | Works with no key and no cost. The model can never call anything outside the list. |
@@ -62,16 +62,32 @@ Source, rebuild steps and reference sheets are in [`character/`](character/READM
 - Found and fixed on the way: the redirect for old case-study addresses also caught the picture files in `public/work`. Now tested.
 - Not tested on a physical phone.
 
+## Stage 6: checks run
+
+**Skills.** 36 technologies as balls that fall, collide, can be thrown, and line up by group. Choosing one shows what it is, where it was used and what it goes with. A skill with no public project says so.
+
+- The physics runs without a screen, so it is tested on its own (9 tests): balls stay inside, line up on their names, never get stuck behind one another, come to rest, survive a change of window size.
+- The engine (583 KB sent) is fetched only on large screens, only as the section comes near. Phones, slow connections and data saving get a plain list and a button to ask for 3D. Reduced motion gets the list. If the engine fails to load, the list takes over.
+- Setting it up blocked the page for about 1,040 ms in five pieces at first, and now for one piece of 63 ms. Once the balls settle, nothing is drawn.
+- 60 frames a second at 1440 px while balls are thrown. Checked at 360, 390, 820, 1024 and 1440 px: no skill's details touch the pile.
+
+**Projects.** `/projects` lists everything with filters for type and technology that live in the address. Four case studies cover problem, approach, features, architecture, a working demo, decisions, difficulties, current state and next steps.
+
+- Each demo runs the project's own logic: Maarg's delay formula, GenSathi's duplicate check by distance, AgriChain's record fingerprint, Wanderly's guide without its language model. 10 unit tests.
+- Every claim was checked against the repositories. Weak points are stated on the page, such as Maarg's risk model being a weak predictor so far.
+- 38 unit and 24 browser tests pass. No console errors, broken pictures or sideways overflow at 360, 390 and 1440 px.
+- Not tested on a physical phone.
+
 ## Content audit
 
 | Item | Source | State |
 |---|---|---|
 | B.Tech CSE (Honors), Data Science, 2024 to 2028, CGPA 9.1 | Résumé and old site | Verified |
 | IIT Madras online B.S. | Résumé | Verified. Level and CGPA are not, so they are not shown |
-| Maarg, Wanderly, AgriChain, GenSathi, Learning Hub, Campus Pocket | Repositories read | Verified against code |
+| Maarg, Wanderly, AgriChain, GenSathi, Learning Hub, Campus Pocket, Campus Vehicle, Knowledge Assistant | Repositories read | Verified against code |
 | Three awards | Brief and old site | Owner's statement. Not on the résumé |
 | Three leadership roles | Brief | Owner's statement. Not on the résumé |
-| Java, C++, MySQL | Brief | Owner's statement. No public project found |
+| Java, C, C++, MySQL, Docker, XGBoost, LightGBM | Brief | Owner's statement. No public project found, and the site says so |
 | Certifications, work experience | None found | Sections stay hidden until there is content |
 
 ## Needs the owner

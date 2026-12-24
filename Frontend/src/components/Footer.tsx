@@ -1,15 +1,15 @@
 import { ArrowUp } from "lucide-react";
-import { SITE } from "@/lib/site";
+import type { Content } from "@/lib/content/schema";
 
-export function Footer() {
+export function Footer({ profile: p }: { profile: Content["profile"] }) {
   return (
     <footer className="footer">
-      <p>© {new Date().getFullYear()} {SITE.name}, {SITE.location}</p>
+      <p>© {new Date().getFullYear()} {p.name}, {p.location}</p>
       <nav aria-label="Social">
-        <a href={SITE.github}>GitHub</a>
-        <a href={SITE.linkedin}>LinkedIn</a>
-        <a href={SITE.leetcode}>LeetCode</a>
-        <a href={`mailto:${SITE.email}`}>Email</a>
+        <a href={p.github}>GitHub</a>
+        <a href={p.linkedin}>LinkedIn</a>
+        <a href={p.leetcode}>LeetCode</a>
+        <a href={`mailto:${p.email}`}>Email</a>
       </nav>
       <a className="top" href="#main">Back to top <ArrowUp size={16} aria-hidden /></a>
     </footer>

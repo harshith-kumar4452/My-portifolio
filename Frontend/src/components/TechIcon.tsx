@@ -1,13 +1,13 @@
 import {
-  siC, siCplusplus, siCss, siDocker, siExpress, siFastapi, siFirebase, siGit, siGithub, siHtml5, siJavascript,
+  siC, siCplusplus, siCss, siDocker, siExpress, siFastapi, siFirebase, siGit, siGithub, siGooglegemini, siHtml5, siJavascript,
   siJupyter, siLangchain, siMongodb, siMysql, siNextdotjs, siNodedotjs, siNumpy, siOpenjdk, siPandas, siPostgresql,
   siPython, siPytorch, siReact, siScikitlearn, siSqlite, siSupabase, siTailwindcss, siThreedotjs, siTypescript, siVercel,
 } from "simple-icons";
 
 const ICONS: Record<string, { path: string }> = {
   Python: siPython, JavaScript: siJavascript, TypeScript: siTypescript, Java: siOpenjdk, C: siC, "C++": siCplusplus,
-  "scikit-learn": siScikitlearn, PyTorch: siPytorch, LangChain: siLangchain, Pandas: siPandas, NumPy: siNumpy,
-  React: siReact, "Next.js": siNextdotjs, "Tailwind CSS": siTailwindcss, "Three.js": siThreedotjs, HTML: siHtml5, CSS: siCss,
+  "scikit-learn": siScikitlearn, PyTorch: siPytorch, LangChain: siLangchain, "Gemini API": siGooglegemini, pandas: siPandas, NumPy: siNumpy,
+  React: siReact, "React Native": siReact, "Next.js": siNextdotjs, "Tailwind CSS": siTailwindcss, "Three.js": siThreedotjs, HTML: siHtml5, CSS: siCss,
   "Node.js": siNodedotjs, Express: siExpress, FastAPI: siFastapi,
   PostgreSQL: siPostgresql, MongoDB: siMongodb, MySQL: siMysql, SQLite: siSqlite, Firebase: siFirebase, Supabase: siSupabase,
   Git: siGit, GitHub: siGithub, Docker: siDocker, Jupyter: siJupyter, Vercel: siVercel,
