@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/Footer";
-import { SmoothScroll } from "@/components/Motion";
+import { Experience } from "@/components/Experience";
+import { Intro, INTRO_SCRIPT } from "@/components/Intro";
 import { Nav } from "@/components/Nav";
 import { SITE, SITE_URL } from "@/lib/site";
 
@@ -26,15 +27,17 @@ export const viewport: Viewport = { themeColor: "#181715" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={archivo.variable} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
         <noscript>
-          <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
+          <style>{`.reveal{opacity:1!important;transform:none!important}.intro{display:none}`}</style>
         </noscript>
       </head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
-        <SmoothScroll />
+        <Intro />
+        <Experience />
         <Nav />
         <main id="main">{children}</main>
         <Footer />

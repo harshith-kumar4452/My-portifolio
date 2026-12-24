@@ -1,18 +1,8 @@
 "use client";
 
-import Lenis from "lenis";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-export function SmoothScroll() {
-  useEffect(() => {
-    if (reduced()) return;
-    const lenis = new Lenis({ anchors: true, autoRaf: true });
-    return () => lenis.destroy();
-  }, []);
-  return null;
-}
 
 /** Lifts its children in when they reach the screen. */
 export function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
@@ -21,7 +11,7 @@ export function Reveal({ children, className = "", delay = 0 }: { children: Reac
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
+      if (!e.isIntersecting && e.boundingClientRect.top > 0) return; // also show anything already scrolled past
       el.classList.add("in");
       io.disconnect();
     }, { rootMargin: "0px 0px -8% 0px" });

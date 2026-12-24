@@ -26,10 +26,10 @@ function ProjectText({ p }: { p: Project }) {
   return (
     <Reveal className="project-text">
       <p className="category">{p.category}</p>
-      <h3><Link href={`/work/${p.slug}`}>{p.name}</Link></h3>
+      <h3><Link href={`/projects/${p.slug}`}>{p.name}</Link></h3>
       <p className="summary">{p.summary}</p>
       <div className="links">
-        <Link className="btn solid" href={`/work/${p.slug}`} aria-label={`Read the ${p.name} case study`}>Read case study</Link>
+        <Link className="btn solid" href={`/projects/${p.slug}`} aria-label={`Read the ${p.name} case study`}>Read case study</Link>
         {p.live && <a className="btn" href={p.live} aria-label={`Open ${p.name} live`}>Live site <ArrowUpRight size={17} aria-hidden /></a>}
         {p.code && <a className="btn" href={p.code} aria-label={`${p.name} code on GitHub`}>Code <ArrowUpRight size={17} aria-hidden /></a>}
       </div>
@@ -40,7 +40,7 @@ function ProjectText({ p }: { p: Project }) {
 /** A screenshot that opens the case study. The heading is the real link, so this one stays out of the tab order. */
 function Shot({ p, i, sizes }: { p: Project; i: number; sizes: string }) {
   return (
-    <Link className="shot" href={`/work/${p.slug}`} tabIndex={-1}>
+    <Link className="shot" href={`/projects/${p.slug}`} tabIndex={-1}>
       <Image src={p.shots[i].src} alt={p.shots[i].alt} width={1440} height={900} sizes={sizes} />
     </Link>
   );
@@ -64,16 +64,17 @@ export default function Home() {
           </div>
           <div className="links">
             <a className="btn solid" href="#work">Explore projects <ArrowDown size={17} aria-hidden /></a>
-            <a className="btn" href="#contact">Contact me</a>
+            <a className="btn" href={SITE.resume}>View résumé</a>
+            <a className="btn" href="#contact">Contact</a>
           </div>
         </div>
         <Cube />
         <div className="hero-foot">
           <p>Software Engineer, AI &amp; ML Developer, Full-Stack Developer</p>
           <nav aria-label="Profiles">
-            <a href={SITE.resume}>Résumé</a>
             <a href={SITE.github}>GitHub</a>
             <a href={SITE.linkedin}>LinkedIn</a>
+            <a href={SITE.leetcode}>LeetCode</a>
           </nav>
         </div>
       </section>
@@ -100,8 +101,15 @@ export default function Home() {
         <Reveal><h2>Selected work</h2></Reveal>
 
         <article className="project p-maarg">
-          <ProjectText p={maarg} />
-          <Reveal className="maarg-graph" delay={120}><MaargGraph /></Reveal>
+          <div className="maarg-story" data-steps={maarg.architecture.length}>
+            <ProjectText p={maarg} />
+            <div className="maarg-graph">
+              <MaargGraph />
+              <ol>
+                {maarg.architecture.map(([title, text]) => <li key={title}><strong>{title}.</strong> {text}</li>)}
+              </ol>
+            </div>
+          </div>
           <Parallax className="frame"><Shot p={maarg} i={0} sizes="(max-width: 900px) 100vw, 90vw" /></Parallax>
         </article>
 

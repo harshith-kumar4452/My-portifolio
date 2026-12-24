@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${p.name} case study`,
     description: p.summary,
-    alternates: { canonical: `/work/${slug}` },
-    openGraph: { title: `${p.name} case study`, description: p.summary, url: `/work/${slug}`, images },
+    alternates: { canonical: `/projects/${slug}` },
+    openGraph: { title: `${p.name} case study`, description: p.summary, url: `/projects/${slug}`, images },
   };
 }
 
@@ -79,7 +79,7 @@ export default async function CaseStudy({ params }: Props) {
         </Reveal>
       </div>
 
-      <Link className="next" href={`/work/${next.slug}`}><span>Next project</span><strong>{next.name}</strong></Link>
+      <Link className="next" href={`/projects/${next.slug}`}><span>Next project</span><strong>{next.name}</strong></Link>
     </article>
   );
 }

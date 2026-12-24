@@ -30,7 +30,7 @@ export function Nav() {
 
   return (
     <header className="nav">
-      <Link className="brand" href="/#home">Harshith<i>.</i></Link>
+      <Link className="brand" href="/#home" aria-label="Harshith, home">HARSHITH</Link>
       <button type="button" className="menu-button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
         {open ? "Close" : "Menu"}
       </button>

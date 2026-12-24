@@ -6,8 +6,8 @@ A stage is marked **Done** only after its checks have been run. Anything unverif
 | Stage | Scope | State |
 |---|---|---|
 | 1 | Discovery and architecture | Done |
-| 2 | Design system and responsive foundation | In progress |
-| 3 | Cinematic opening and scrolling | Not started |
+| 2 | Design system and responsive foundation | Done |
+| 3 | Cinematic opening and scrolling | Done |
 | 4 | Mini Harshith, made in Blender | Not started |
 | 5 | Character behaviour on the site | Not started |
 | 6 | Interactive skills and project pages | Not started |
@@ -31,6 +31,16 @@ The written brief ends partway through Stage 5. Stages 5 to 9 are derived from i
 | Guide | Allowlisted, validated tools. Rule-based first, language model when a key is present | Works with no key and no cost. The model can never call anything outside the list. |
 | LangGraph | Not used unless guided tours outgrow a small state machine | The brief asks to avoid unnecessary frameworks. |
 | Voice | Browser speech first. OpenAI Realtime once a key and spending limit exist | Free fallback, no surprise bills. |
+
+## Stages 2 and 3: checks run
+
+Production build, Chrome, at 1440, 820 and 390 px wide.
+
+- No console errors, no sideways overflow, no touch target under 32 px.
+- Every menu link lands on its section, including from a case study. Old addresses redirect.
+- Opening: skippable by button or key, once per session, never longer than 2.5 s plus its exit. Not shown with reduced motion, without JavaScript, or on deep links.
+- Maarg's held section steps 0 to 4 going down and back up again. On phones and with reduced motion it is an ordinary list.
+- Not tested on a physical phone.
 
 ## Content audit
 
