@@ -54,6 +54,13 @@ class Joint {
   }
 }
 
+/** The models are stored packed, because most hosts, Vercel included, send this kind of file as it is. */
+async function unpack(url: string) {
+  const file = await fetch(url);
+  if (!file.ok || !file.body) throw new Error(`${url}: ${file.status}`);
+  return new Response(file.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+}
+
 export class Figure {
   /** Direction his body faces, in radians. 0 is towards the visitor, positive is to the right of the screen. */
   yaw = 0;
@@ -87,7 +94,7 @@ export class Figure {
 
   static async load(canvas: HTMLCanvasElement, url: string, ratio: number) {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    const figure = new Figure(canvas, await loader.loadAsync(url), ratio);
+    const figure = new Figure(canvas, await loader.parseAsync(await unpack(url), ""), ratio);
     // Shaders are prepared off the main thread and pictures sent over one at a time, so his arrival does not stall scrolling.
     await shadersReady(figure.renderer, figure.scene, figure.camera);
     for (const texture of figure.textures) {

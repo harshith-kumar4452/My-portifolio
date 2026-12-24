@@ -95,7 +95,7 @@ test("stays still when asked", async ({ page }) => {
 
 test("can be hidden for good and brought back", async ({ page }) => {
   let models = 0;
-  page.on("request", (r) => { if (r.url().endsWith(".glb")) models++; });
+  page.on("request", (r) => { if (r.url().endsWith(".glb.gz")) models++; });
   await open(page);
   await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
   await page.getByRole("button", { name: "Mini Harshith controls" }).click();
@@ -112,7 +112,7 @@ test("can be hidden for good and brought back", async ({ page }) => {
 
 test("follows the visitor to a case study without loading again", async ({ page }) => {
   let models = 0;
-  page.on("request", (r) => { if (r.url().endsWith(".glb")) models++; });
+  page.on("request", (r) => { if (r.url().endsWith(".glb.gz")) models++; });
   const errors = await open(page);
   await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
   await page.locator('a[href="/projects/maarg"]').first().click();
@@ -143,7 +143,7 @@ test("can be picked up and put down", async ({ page }) => {
 test("is a picture, with no 3D download, when motion is reduced", async ({ browser }) => {
   const page = await (await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } })).newPage();
   let models = 0;
-  page.on("request", (r) => { if (r.url().endsWith(".glb")) models++; });
+  page.on("request", (r) => { if (r.url().endsWith(".glb.gz")) models++; });
   await open(page);
   const still = page.locator(".mini-still");
   await expect(still).toBeVisible({ timeout: 6000 });

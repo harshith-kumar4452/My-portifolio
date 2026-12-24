@@ -48,7 +48,7 @@ Source, rebuild steps and reference sheets are in [`character/`](character/READM
 
 - Looked at from the front, three-quarter, side and back; eight expressions; all 23 movements frame by frame; close-ups of the hands.
 - Both models load on the site with their joints, movements and face shapes intact. Blinking and lip shapes seen working in the browser.
-- 278 KB for computers and 161 KB for phones, as sent. No photograph is stored in the repository's character folder or in the models.
+- 270 KB for computers and 155 KB for phones. The files are stored packed, because Vercel does not compress 3D models itself. No photograph is stored in the repository's character folder or in the models.
 - Likeness was matched to the one portrait available. The reference sheets are renders of the model, not separate concept drawings.
 
 ## Stage 5: checks run

@@ -37,11 +37,11 @@ npm install --no-save @gltf-transform/core @gltf-transform/extensions @gltf-tran
 ```
 
 ```powershell
-node pack.mjs out/mini-harshith-high.glb ../Frontend/public/character/mini-harshith.glb 512
+node pack.mjs out/mini-harshith-high.glb ../Frontend/public/character/mini-harshith.glb.gz 512
 ```
 
 ```powershell
-node pack.mjs out/mini-harshith-low.glb ../Frontend/public/character/mini-harshith-lite.glb 256
+node pack.mjs out/mini-harshith-low.glb ../Frontend/public/character/mini-harshith-lite.glb.gz 256
 ```
 
 If a clip's name, length or speed changed, copy `out/clips.json` to `Frontend/src/lib/mini/clips.json`.
@@ -62,8 +62,8 @@ is then ready in well under a minute, only grainier.
 
 ## Sizes
 
-| | Triangles | File | Sent compressed |
+| | Triangles | Unpacked | Sent |
 | --- | --- | --- | --- |
-| `mini-harshith.glb` (computers) | 34,952 | 958 KB | 278 KB |
-| `mini-harshith-lite.glb` (phones, modest computers) | 17,632 | 737 KB | 161 KB |
+| `mini-harshith.glb.gz` (computers) | 34,952 | 958 KB | 270 KB |
+| `mini-harshith-lite.glb.gz` (phones, modest computers) | 17,632 | 737 KB | 155 KB |
 | `mini-harshith.webp` (motion turned off, or no 3D) | – | 34 KB | |

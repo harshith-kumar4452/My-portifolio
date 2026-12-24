@@ -66,7 +66,7 @@ export function MiniHarshith() {
       const [{ Director }, { Figure }] = await Promise.all([import("@/lib/mini/director"), import("@/lib/mini/figure")]);
       if (stopped) return;
       const ratio = Math.min(devicePixelRatio, kind === "full" ? 1.75 : 1.5);
-      const figure = await Figure.load(canvas.current!, `/character/mini-harshith${kind === "lite" ? "-lite" : ""}.glb`, ratio);
+      const figure = await Figure.load(canvas.current!, `/character/mini-harshith${kind === "lite" ? "-lite" : ""}.glb.gz`, ratio);
       if (stopped) return figure.dispose();
       const d = new Director(layer.current!, figure, {
         onMood: setMood,
