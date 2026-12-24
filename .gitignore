@@ -1,0 +1,5 @@
+
+# test output
+/Frontend/test-results/
+/Frontend/playwright-report/
+__pycache__/
