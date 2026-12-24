@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Harshith Kumar: portfolio
 
-## Getting Started
-
-First, run the development server:
+Next.js (App Router), TypeScript, Three.js. Needs Node 20.9 or newer.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
+npm start        # serve the production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where things are
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `src/lib/data.ts`: projects, achievements, leadership, skills, education. Edit text here.
+- `src/lib/site.ts`: name, email, profile links, navigation.
+- `src/app/page.tsx`: home page. `src/app/work/[slug]/page.tsx`: case studies.
+- `src/app/globals.css`: colours, type and layout.
+- `src/components/cube-scene.js`: the playable Rubik's cube.
+- `src/app/api/contact/route.ts`: saves contact messages to MongoDB.
+- `public/work/`: project screenshots.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Settings
 
-## Learn More
+Copy `.env.example` to `.env.local` and set `MONGODB_URI` for the contact form. Without it the form shows an error
+and offers the email address instead. Set the same variables in Vercel. `NEXT_PUBLIC_SITE_URL` is optional and
+overrides the address used in sitemap and sharing tags.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+On Vercel, the project's root directory is `Frontend`.
