@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Play } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ComponentType } from "react";
@@ -25,6 +25,7 @@ export function Hero({ c: { profile: p } }: { c: Content }) {
           <a className="btn solid" href="#work">Explore projects <ArrowDown size={17} aria-hidden /></a>
           <a className="btn" href={p.resume}>View résumé</a>
           <a className="btn" href="#contact">Contact</a>
+          <a className="btn" href="#about" data-ask="Give me the quick tour">One-minute tour <Play size={15} aria-hidden /></a>
         </div>
       </div>
       <Cube />

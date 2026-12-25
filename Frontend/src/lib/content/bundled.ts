@@ -46,6 +46,8 @@ export const BUNDLED: z.input<typeof Content> = {
     {
       id: "maarg",
       name: "Maarg",
+      aliases: ["marg", "mark", "marga", "maargh", "logistics project"],
+      say: "Maarg finds misplaced shipments and sends them home on vehicles already heading that way.",
       featured: true,
       tags: ["AI", "Logistics", "Full stack"],
       summary: "Finds misplaced shipments and sends them home on vehicles already heading that way.",
@@ -97,6 +99,8 @@ export const BUNDLED: z.input<typeof Content> = {
     {
       id: "wanderly",
       name: "Wanderly",
+      aliases: ["wander lee", "wonderly", "travel project", "trip planner"],
+      say: "Wanderly lets you explore every state of India on a 3D map, then turns one into a day-by-day plan.",
       featured: true,
       tags: ["AI", "Travel", "Full stack"],
       summary: "Explore India's 28 states and 8 Union Territories, then turn one into a day-by-day plan.",
@@ -139,6 +143,8 @@ export const BUNDLED: z.input<typeof Content> = {
     {
       id: "agrichain",
       name: "AgriChain",
+      aliases: ["agree chain", "agri chain", "farming project", "blockchain project"],
+      say: "AgriChain follows a batch of produce from the farmer to the shelf, with a QR code and a record anyone can check.",
       featured: true,
       tags: ["Blockchain", "Supply chain", "Full stack"],
       summary: "Follows a batch of produce from farmer to shelf with QR codes and a verifiable record.",
@@ -169,6 +175,8 @@ export const BUNDLED: z.input<typeof Content> = {
     {
       id: "gensathi",
       name: "GenSathi",
+      aliases: ["spirit", "jan sathi", "gen saathi", "civic project"],
+      say: "GenSathi lets citizens report local problems with a photo and a pin, and administrators close them with proof.",
       featured: true,
       tags: ["Civic tech", "Full stack"],
       summary: "Citizens report local problems with a photo and a pin. Administrators close them with proof.",
@@ -204,6 +212,8 @@ export const BUNDLED: z.input<typeof Content> = {
     {
       id: "learning-hub",
       name: "Learning Hub",
+      aliases: ["roadmap tracker", "roadmaps tracker", "mock interviewer"],
+      say: "Learning Hub puts learning roadmaps, daily coding picks and an AI mock interviewer in one place.",
       featured: false,
       tags: ["AI", "Education", "Full stack"],
       summary: "Learning roadmaps, daily coding picks and an AI mock interviewer in one place.",
@@ -215,6 +225,8 @@ export const BUNDLED: z.input<typeof Content> = {
     {
       id: "knowledge-assistant",
       name: "Knowledge Assistant",
+      aliases: ["build with rag", "rag assistant", "rag project", "document assistant"],
+      say: "Knowledge Assistant answers questions from a company’s own documents and says where each answer came from.",
       featured: false,
       tags: ["AI", "Data"],
       summary: "Answers questions from a company’s own documents and cites where each answer came from.",
@@ -224,6 +236,8 @@ export const BUNDLED: z.input<typeof Content> = {
     {
       id: "campus-pocket",
       name: "Campus Pocket",
+      aliases: ["campus app", "parent portal"],
+      say: "Campus Pocket is a mobile academic portal for parents and students.",
       featured: false,
       tags: ["Mobile", "Education"],
       summary: "An academic portal app for parents and students.",
@@ -233,6 +247,8 @@ export const BUNDLED: z.input<typeof Content> = {
     {
       id: "campus-vehicle",
       name: "Campus Vehicle",
+      aliases: ["campus vehicles", "parking project", "vehicle registration"],
+      say: "Campus Vehicle registers vehicles on a university campus and tracks parking and speeding violations.",
       featured: false,
       tags: ["Full stack", "Education"],
       summary: "Registers vehicles on a university campus and tracks parking and speeding violations.",
@@ -246,40 +262,41 @@ export const BUNDLED: z.input<typeof Content> = {
       { project: "maarg", how: "All nine engines, the API and their tests" },
       { project: "knowledge-assistant", how: "The whole pipeline, from reading documents to cited answers" },
     ] },
-    { id: "javascript", name: "JavaScript", group: "Languages", about: "Runs in every browser, and on servers through Node.js.", related: ["typescript", "nodejs", "react"], used: [
+    { id: "javascript", name: "JavaScript", aliases: ["js"], group: "Languages", about: "Runs in every browser, and on servers through Node.js.", related: ["typescript", "nodejs", "react"], used: [
       { project: "maarg", how: "Four portals and live maps, written without a framework" },
       { project: "learning-hub", how: "Both the pages and the server" },
     ] },
-    { id: "typescript", name: "TypeScript", group: "Languages", about: "JavaScript with types, so mistakes show up before visitors meet them.", related: ["javascript", "react", "nextjs"], used: [
+    { id: "typescript", name: "TypeScript", aliases: ["ts"], group: "Languages", about: "JavaScript with types, so mistakes show up before visitors meet them.", related: ["javascript", "react", "nextjs"], used: [
       { project: "wanderly", how: "The whole application" },
       { project: "gensathi", how: "The whole application" },
       { project: "agrichain", how: "The whole application" },
       { project: "campus-pocket", how: "The whole mobile app" },
     ] },
     { id: "java", name: "Java", group: "Languages", about: "Strict and dependable, and a common choice for large systems and data structures.", related: ["cpp"] },
-    { id: "c", name: "C", group: "Languages", about: "Close to the machine. Good for learning how memory really works.", related: ["cpp"] },
-    { id: "cpp", name: "C++", group: "Languages", about: "Fast, and a favourite for algorithms and contest problems.", related: ["c"] },
-    { id: "sql", name: "SQL", group: "Languages", about: "Asks a database precise questions and sets rules for its data.", related: ["postgresql", "supabase", "mysql"], used: [
+    { id: "c", name: "C", aliases: ["c language", "c programming"], group: "Languages", about: "Close to the machine. Good for learning how memory really works.", related: ["cpp"] },
+    { id: "cpp", name: "C++", aliases: ["cpp", "c plus plus"], group: "Languages", about: "Fast, and a favourite for algorithms and contest problems.", related: ["c"] },
+    { id: "sql", name: "SQL", aliases: ["sequel"], group: "Languages", about: "Asks a database precise questions and sets rules for its data.", related: ["postgresql", "supabase", "mysql"], used: [
       { project: "wanderly", how: "Tables for profiles, trips and sign-ups, with rules about who may read them" },
       { project: "campus-vehicle", how: "Registration tables and access rules" },
     ] },
 
-    { id: "scikit-learn", name: "scikit-learn", group: "AI and data", about: "Classic machine learning: classification, regression and honest evaluation.", related: ["pandas", "numpy", "python"], used: [
+    { id: "scikit-learn", name: "scikit-learn", aliases: ["sklearn", "scikit"], group: "AI and data", about: "Classic machine learning: classification, regression and honest evaluation.", related: ["pandas", "numpy", "python"], used: [
       { project: "maarg", how: "A random forest that scores each leg’s risk of misplacement" },
     ] },
-    { id: "xgboost", name: "XGBoost", group: "AI and data", about: "Boosted decision trees, strong on tables of data.", related: ["lightgbm", "scikit-learn"] },
-    { id: "lightgbm", name: "LightGBM", group: "AI and data", about: "Boosted trees that train quickly on large tables.", related: ["xgboost", "scikit-learn"] },
-    { id: "pytorch", name: "PyTorch", group: "AI and data", about: "Builds and runs neural networks.", related: ["python", "rag"], used: [
+    { id: "xgboost", name: "XGBoost", aliases: ["extreme gradient boosting"], group: "AI and data", about: "Boosted decision trees, strong on tables of data.", related: ["lightgbm", "scikit-learn"] },
+    { id: "lightgbm", name: "LightGBM", aliases: ["light gradient boosting"], group: "AI and data", about: "Boosted trees that train quickly on large tables.", related: ["xgboost", "scikit-learn"] },
+    { id: "pytorch", name: "PyTorch", aliases: ["torch"], group: "AI and data", about: "Builds and runs neural networks.", related: ["python", "rag"], used: [
       { project: "knowledge-assistant", how: "Runs the model that turns passages into vectors" },
     ] },
+    { id: "tensorflow", name: "TensorFlow", aliases: ["tensor flow"], group: "AI and data", about: "Google’s library for building and training neural networks.", related: ["pytorch", "scikit-learn"] },
     { id: "langchain", name: "LangChain", group: "AI and data", about: "Building blocks for applications around language models.", related: ["rag", "python"], used: [
       { project: "knowledge-assistant", how: "Splits long documents into overlapping passages" },
     ] },
-    { id: "rag", name: "RAG", group: "AI and data", about: "Retrieval-augmented generation: find the right passages first, then answer only from them.", related: ["langchain", "gemini-api"], used: [
+    { id: "rag", name: "RAG", aliases: ["retrieval augmented generation"], group: "AI and data", about: "Retrieval-augmented generation: find the right passages first, then answer only from them.", related: ["langchain", "gemini-api"], used: [
       { project: "knowledge-assistant", how: "Finds the passages that matter, then answers with citations" },
       { project: "wanderly", how: "Jimmy answers only with places found in the travel guide" },
     ] },
-    { id: "gemini-api", name: "Gemini API", group: "AI and data", about: "Google’s language models, called from a server.", related: ["rag"], used: [
+    { id: "gemini-api", name: "Gemini API", aliases: ["gemini", "google gemini"], group: "AI and data", about: "Google’s language models, called from a server.", related: ["rag"], used: [
       { project: "wanderly", how: "Reads a visitor’s words and picks the right tool" },
       { project: "learning-hub", how: "Runs and scores mock interviews" },
     ] },
@@ -290,7 +307,7 @@ export const BUNDLED: z.input<typeof Content> = {
       { project: "maarg", how: "The numerical work in the training pipeline" },
     ] },
 
-    { id: "react", name: "React", group: "Frontend", about: "Builds interfaces from small parts that keep themselves up to date.", related: ["nextjs", "typescript", "react-native"], used: [
+    { id: "react", name: "React", aliases: ["reactjs"], group: "Frontend", about: "Builds interfaces from small parts that keep themselves up to date.", related: ["nextjs", "typescript", "react-native"], used: [
       { project: "wanderly", how: "Every page, including the 3D map" },
       { project: "learning-hub", how: "Roadmaps, calendar and the mock interviewer" },
       { project: "gensathi", how: "The report form, live maps and admin queue" },
@@ -304,43 +321,43 @@ export const BUNDLED: z.input<typeof Content> = {
     { id: "react-native", name: "React Native", group: "Frontend", about: "One codebase for Android and iPhone apps.", related: ["react", "typescript"], used: [
       { project: "campus-pocket", how: "The parent, student and teacher app" },
     ] },
-    { id: "tailwind-css", name: "Tailwind CSS", group: "Frontend", about: "Styling written next to the markup, which keeps a design consistent.", related: ["css", "react"], used: [
+    { id: "tailwind-css", name: "Tailwind CSS", aliases: ["tailwind"], group: "Frontend", about: "Styling written next to the markup, which keeps a design consistent.", related: ["css", "react"], used: [
       { project: "wanderly", how: "The whole design" },
       { project: "gensathi", how: "The whole design" },
       { project: "agrichain", how: "The whole design" },
     ] },
-    { id: "threejs", name: "Three.js", group: "Frontend", about: "Real 3D in the browser.", related: ["javascript", "react"], used: [
+    { id: "threejs", name: "Three.js", aliases: ["webgl"], group: "Frontend", about: "Real 3D in the browser.", related: ["javascript", "react"], used: [
       { project: "wanderly", how: "A 3D map of India you can turn and click" },
     ] },
-    { id: "html", name: "HTML", group: "Frontend", about: "The structure of every page, and most of its accessibility.", related: ["css", "javascript"], used: [
+    { id: "html", name: "HTML", aliases: ["html5"], group: "Frontend", about: "The structure of every page, and most of its accessibility.", related: ["css", "javascript"], used: [
       { project: "maarg", how: "Every portal page, written by hand" },
     ] },
-    { id: "css", name: "CSS", group: "Frontend", about: "Layout, colour and motion.", related: ["html", "tailwind-css"], used: [
+    { id: "css", name: "CSS", aliases: ["css3"], group: "Frontend", about: "Layout, colour and motion.", related: ["html", "tailwind-css"], used: [
       { project: "maarg", how: "The portals’ look, written by hand" },
     ] },
 
-    { id: "nodejs", name: "Node.js", group: "Backend", about: "JavaScript on the server.", related: ["express", "javascript"], used: [
+    { id: "nodejs", name: "Node.js", aliases: ["node"], group: "Backend", about: "JavaScript on the server.", related: ["express", "javascript"], used: [
       { project: "learning-hub", how: "The server and its tests" },
     ] },
-    { id: "express", name: "Express", group: "Backend", about: "A small, well-known way to build web servers.", related: ["nodejs", "rest-apis", "mongodb"], used: [
+    { id: "express", name: "Express", aliases: ["express.js"], group: "Backend", about: "A small, well-known way to build web servers.", related: ["nodejs", "rest-apis", "mongodb"], used: [
       { project: "learning-hub", how: "Sign-in, roadmaps, interviews and calendar sync" },
     ] },
-    { id: "fastapi", name: "FastAPI", group: "Backend", about: "Python APIs that check their own inputs.", related: ["python", "rest-apis", "postgresql"], used: [
+    { id: "fastapi", name: "FastAPI", aliases: ["fast api"], group: "Backend", about: "Python APIs that check their own inputs.", related: ["python", "rest-apis", "postgresql"], used: [
       { project: "maarg", how: "The API and live updates behind all four portals" },
     ] },
-    { id: "rest-apis", name: "REST APIs", group: "Backend", about: "A common language for pages and servers to talk to each other.", related: ["fastapi", "express"], used: [
+    { id: "rest-apis", name: "REST APIs", aliases: ["rest api", "restful", "apis"], group: "Backend", about: "A common language for pages and servers to talk to each other.", related: ["fastapi", "express"], used: [
       { project: "maarg", how: "Shipments, hubs, auctions and maps" },
       { project: "learning-hub", how: "Progress, tasks and interviews" },
     ] },
 
-    { id: "postgresql", name: "PostgreSQL", group: "Databases", about: "A dependable database that keeps related data correct.", related: ["sql", "supabase", "sqlite"], used: [
+    { id: "postgresql", name: "PostgreSQL", aliases: ["postgres", "postgre"], group: "Databases", about: "A dependable database that keeps related data correct.", related: ["sql", "supabase", "sqlite"], used: [
       { project: "maarg", how: "The production database" },
     ] },
-    { id: "mongodb", name: "MongoDB", group: "Databases", about: "Stores flexible documents instead of fixed tables.", related: ["express", "nodejs"], used: [
+    { id: "mongodb", name: "MongoDB", aliases: ["mongo"], group: "Databases", about: "Stores flexible documents instead of fixed tables.", related: ["express", "nodejs"], used: [
       { project: "learning-hub", how: "Progress, tasks and interview history" },
     ] },
-    { id: "mysql", name: "MySQL", group: "Databases", about: "One of the most widely used relational databases.", related: ["sql"] },
-    { id: "sqlite", name: "SQLite", group: "Databases", about: "A whole database in one file. Handy for development.", related: ["sql", "postgresql"], used: [
+    { id: "mysql", name: "MySQL", aliases: ["my sequel"], group: "Databases", about: "One of the most widely used relational databases.", related: ["sql"] },
+    { id: "sqlite", name: "SQLite", aliases: ["sequel lite"], group: "Databases", about: "A whole database in one file. Handy for development.", related: ["sql", "postgresql"], used: [
       { project: "maarg", how: "The development database, swapped for PostgreSQL with one setting" },
     ] },
     { id: "firebase", name: "Firebase", group: "Databases", about: "Sign-in, live data and file storage from Google.", related: ["supabase"], used: [
@@ -348,13 +365,13 @@ export const BUNDLED: z.input<typeof Content> = {
       { project: "agrichain", how: "Sign-in and live batch records" },
       { project: "maarg", how: "Sign-in" },
     ] },
-    { id: "supabase", name: "Supabase", group: "Databases", about: "PostgreSQL with sign-in and storage around it.", related: ["postgresql", "sql"], used: [
+    { id: "supabase", name: "Supabase", aliases: ["superbase", "supa base"], group: "Databases", about: "PostgreSQL with sign-in and storage around it.", related: ["postgresql", "sql"], used: [
       { project: "wanderly", how: "Accounts, saved trips and access rules" },
       { project: "campus-pocket", how: "The school’s records" },
       { project: "campus-vehicle", how: "Registrations and uploaded documents" },
     ] },
 
-    { id: "git", name: "Git", group: "Tools", about: "Keeps the full history of a project, so any change can be read, compared or undone.", related: ["github"], used: [
+    { id: "git", name: "Git", aliases: ["version control"], group: "Tools", about: "Keeps the full history of a project, so any change can be read, compared or undone.", related: ["github"], used: [
       { project: "maarg", how: "Every change to the platform, one commit at a time" },
       { project: "knowledge-assistant", how: "Every change to the pipeline" },
     ] },
@@ -365,7 +382,7 @@ export const BUNDLED: z.input<typeof Content> = {
       { project: "agrichain", how: "Public code" },
     ] },
     { id: "docker", name: "Docker", group: "Tools", about: "Packs an application with everything it needs to run.", related: ["postgresql"] },
-    { id: "jupyter", name: "Jupyter", group: "Tools", about: "Notebooks that mix code, results and notes.", related: ["python", "pandas"], used: [
+    { id: "jupyter", name: "Jupyter", aliases: ["jupyter notebook", "jupiter notebook"], group: "Tools", about: "Notebooks that mix code, results and notes.", related: ["python", "pandas"], used: [
       { project: "maarg", how: "The training notebook for the risk model" },
     ] },
     { id: "vercel", name: "Vercel", group: "Tools", about: "Puts a website online each time its code changes.", related: ["nextjs", "github"], used: [
@@ -397,10 +414,65 @@ export const BUNDLED: z.input<typeof Content> = {
   experience: [],
 
   guide: {
-    greeting: "Hi! I’m Mini Harshith, his portfolio guide. Ask me about his projects, or let me show you around.",
-    suggestions: ["Show me his AI projects", "Give me the quick tour", "What has he won?", "How do I contact him?"],
-    facts: [],
-    quickTour: [],
-    fullTour: [],
+    greeting: "Hi! I’m Mini Harshith, the AI guide to Harshith’s portfolio. Ask me anything about his work, or take the quick tour.",
+    tone: "Friendly, quick and plain, like a good host showing a guest around. Short sentences, the point first. A light touch of humour is fine. No sales talk, no superlatives, no exclamation marks in a row.",
+    suggestions: ["Show me his best AI projects", "Give me the quick tour", "What has he won?", "How can I contact him?"],
+    facts: [
+      {
+        question: "Does he have experience in cloud computing?",
+        also: ["Has he used AWS or Azure?", "Does he know Google Cloud?", "What cloud platforms does he know?", "Has he deployed anything to the cloud?"],
+        answer: "No cloud platform such as AWS or Azure is listed here. The nearest are Vercel for hosting, and Firebase and Supabase as hosted back ends. All three are used in real projects.",
+      },
+      {
+        question: "Is he available for an internship or a job?",
+        also: ["Is he looking for work?", "Is he open to work?", "When can he start?", "What is his notice period?", "Does he do freelance work?", "Would he relocate?", "Can he work remotely?"],
+        answer: "This site does not say, so please ask him. What it does say is that his B.Tech runs until 2028, so he is still studying. The contact form reaches him directly.",
+      },
+      {
+        question: "How was this website built?",
+        also: ["What is this site made with?", "What technology does this portfolio use?", "How was this portfolio made?", "Who made this website?"],
+        answer: "It is a Next.js site written in TypeScript. The 3D scenes use Three.js, and I was modelled and animated in Blender. The cube, the skill balls and the project demos all run in your browser.",
+      },
+      {
+        question: "How were you made?",
+        also: ["Who made you?", "How were you animated?", "Are you a 3D model?"],
+        answer: "I was modelled, rigged and animated in Blender, with a likeness taken from the portrait on this site. Three.js draws me here. My play is chosen by a small set of rules, so it costs nothing.",
+      },
+      {
+        question: "How do you know the answers?",
+        also: ["How do you work?", "Where do your answers come from?", "Can you make things up?", "Are you ChatGPT?", "Which AI model are you?"],
+        answer: "I answer from what Harshith has published on this site, and say so when something is not covered. I can also move around the page and show you things.",
+      },
+      {
+        question: "Does he write tests?",
+        also: ["Does he test his code?", "What about testing?", "Does he do unit testing?", "Testing"],
+        answer: "Yes. Maarg’s own log shows 711 automated tests passing, and Learning Hub has a test suite too.",
+      },
+      {
+        question: "Can I try Maarg online?",
+        also: ["Is Maarg live?", "Where is the Maarg website?"],
+        answer: "Maarg has no public link. Its code is on GitHub, and its case study has screenshots and a small working demo of how it prices delay.",
+      },
+    ],
+    quickTour: [
+      { section: "about", say: "This is Harshith Kumar, a Computer Science student in Hyderabad specialising in Data Science. He is working towards two degrees at once, and builds software alongside both." },
+      { section: "work", project: "maarg", say: "Maarg is the project to start with. It finds misplaced shipments and sends them home on vehicles already heading that way. Every plan comes with a reason." },
+      { section: "work", project: "wanderly", say: "Wanderly is live. You explore India on a 3D map, then get a day-by-day plan. Its guide can only name places from a curated travel guide, so it cannot invent one." },
+      { section: "achievements", say: "Three results in five months: first place at CONVERGENCE 2K25, and second at two hackathons." },
+      { section: "stack", say: "These are his tools. Pick any one to see which project used it. If there is no public project for it yet, it says so." },
+      { section: "contact", say: "That is the short version. Write here and the message goes straight to Harshith. The résumé is one click away too." },
+    ],
+    fullTour: [
+      { section: "about", say: "This is Harshith Kumar, a Computer Science student in Hyderabad specialising in Data Science. His projects start with a problem he can point at: lost parcels, trips that take twenty browser tabs, potholes nobody follows up on." },
+      { section: "work", project: "maarg", say: "Maarg finds misplaced shipments and sends them home on vehicles already heading that way. It prices every hour of delay in rupees, so different plans can be compared fairly." },
+      { section: "work", project: "wanderly", say: "Wanderly is live. You explore India on a 3D map, then get a day-by-day plan. Its guide can only name places from a curated travel guide, so it cannot invent one." },
+      { section: "work", project: "agrichain", say: "AgriChain follows a batch of produce from the farmer to the shelf. Each hand-off is scanned from a QR code, and an optional blockchain fingerprint shows if a record was changed later." },
+      { section: "work", project: "gensathi", say: "GenSathi lets citizens report local problems with a photo and a pin. It warns when the same problem is already open within 150 metres, and before-and-after photos are needed to close a report." },
+      { section: "leadership", say: "Away from the code, he is Vice Chair of CSI SBC at VNR VJIET, designs for VJ DataQuesters, and helped organise the orientation for juniors." },
+      { section: "achievements", say: "Three results in five months: first place at CONVERGENCE 2K25, and second at two hackathons." },
+      { section: "stack", say: "These are his tools. Pick any one to see which project used it. If there is no public project for it yet, it says so." },
+      { section: "education", say: "Two degrees at once: a B.Tech in Computer Science at VNR VJIET, where his CGPA is 9.1, and an online B.S. in Data Science with IIT Madras." },
+      { section: "contact", say: "That is everything. Write here and the message goes straight to Harshith. His résumé, GitHub and LinkedIn are here too." },
+    ],
   },
 };

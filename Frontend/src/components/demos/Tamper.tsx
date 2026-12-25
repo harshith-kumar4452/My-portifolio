@@ -13,7 +13,7 @@ export default function Tamper() {
   const same = now === STORED;
 
   return (
-    <section className="demo light">
+    <section className="demo light" id="demo">
       <div className="demo-words">
         <h2>Change one thing. Get caught.</h2>
         <p>When a batch is anchored, only a fingerprint of its record goes on the blockchain. Edit the record below and compare. This is the same calculation AgriChain does; the batch is an example.</p>

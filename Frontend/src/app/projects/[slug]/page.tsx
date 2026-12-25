@@ -57,6 +57,7 @@ export default async function CaseStudy({ params }: Props) {
         <div className="links">
           {p.live && <a className="btn solid" href={p.live}>Open live site <ArrowUpRight size={17} aria-hidden /></a>}
           {p.code && <a className={p.live ? "btn" : "btn solid"} href={p.code}>View code <ArrowUpRight size={17} aria-hidden /></a>}
+          <a className="btn" href="#how-it-works" data-ask="">Ask his AI guide</a>
         </div>
       </header>
 
@@ -68,18 +69,18 @@ export default async function CaseStudy({ params }: Props) {
       {p.note && <p className="note">{p.note}</p>}
 
       <div className="pair">
-        <Reveal><h2>The problem</h2><p>{p.problem}</p></Reveal>
-        <Reveal delay={80}><h2>The approach</h2><p>{p.solution}</p></Reveal>
+        <Reveal id="problem"><h2>The problem</h2><p>{p.problem}</p></Reveal>
+        <Reveal id="approach" delay={80}><h2>The approach</h2><p>{p.solution}</p></Reveal>
       </div>
 
       {p.features.length > 0 && (
-        <div className="does">
+        <div className="does" id="features">
           <h2>What it does</h2>
           <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
         </div>
       )}
 
-      <section className="how">
+      <section className="how" id="how-it-works">
         <h2>How it works</h2>
         {p.id === "maarg" && <MaargGraph />}
         <Flow steps={p.steps} />
@@ -88,7 +89,7 @@ export default async function CaseStudy({ params }: Props) {
       {p.demo && <Demo kind={p.demo} />}
 
       {p.shots.length > 1 && (
-        <div className="gallery">
+        <div className="gallery" id="screenshots">
           {p.shots.slice(1).map((s) => (
             <Reveal key={s.src} className="frame"><Image src={s.src} alt={s.alt} width={1440} height={900} sizes="(max-width: 900px) 100vw, 50vw" /></Reveal>
           ))}
@@ -96,26 +97,26 @@ export default async function CaseStudy({ params }: Props) {
       )}
 
       {p.decisions.length > 0 && (
-        <div className="decisions">
+        <div className="decisions" id="decisions">
           <h2>Decisions worth explaining</h2>
           <dl>{p.decisions.map((d) => <Reveal key={d.title}><dt>{d.title}</dt><dd>{d.text}</dd></Reveal>)}</dl>
         </div>
       )}
 
       <div className="pair">
-        {p.challenges.length > 0 && <Reveal><h2>What was hard</h2><ul className="plain">{p.challenges.map((c) => <li key={c}>{c}</li>)}</ul></Reveal>}
+        {p.challenges.length > 0 && <Reveal id="challenges"><h2>What was hard</h2><ul className="plain">{p.challenges.map((c) => <li key={c}>{c}</li>)}</ul></Reveal>}
         <Reveal delay={80}>
-          {p.results.length > 0 && <><h2>Where it stands</h2><ul className="plain">{p.results.map((c) => <li key={c}>{c}</li>)}</ul></>}
-          {p.next.length > 0 && <><h2 className={p.results.length ? "spaced" : undefined}>What I would do next</h2><ul className="plain">{p.next.map((c) => <li key={c}>{c}</li>)}</ul></>}
+          {p.results.length > 0 && <div id="results"><h2>Where it stands</h2><ul className="plain">{p.results.map((c) => <li key={c}>{c}</li>)}</ul></div>}
+          {p.next.length > 0 && <div id="next-steps" className={p.results.length ? "spaced" : undefined}><h2>What I would do next</h2><ul className="plain">{p.next.map((c) => <li key={c}>{c}</li>)}</ul></div>}
         </Reveal>
       </div>
 
       <div className="pair made">
-        <div>
+        <div id="built-with">
           <h2>Built with</h2>
           <ul>{p.stack.map((t) => <li key={t}><Link href={`/projects?tech=${encodeURIComponent(t)}`}>{t}</Link></li>)}</ul>
         </div>
-        {p.role && <div><h2>My part</h2><p>{p.role}</p></div>}
+        {p.role && <div id="role"><h2>My part</h2><p>{p.role}</p></div>}
       </div>
 
       <Link className="next" href={`/projects/${next.id}`}><span>Next project</span><strong>{next.name}</strong></Link>

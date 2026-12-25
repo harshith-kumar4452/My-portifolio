@@ -57,8 +57,7 @@ export class Director {
   private settleAt = Infinity;
   private bubbleUntil = 0;
   private off: (() => void)[] = [];
-  /** Set by the guide while it is open: the part of the screen it covers. */
-  panel: Box | null = null;
+  private panel: Element | null = null;
 
   constructor(private layer: HTMLElement, private figure: Figure, private events: DirectorEvents, ratio: number) {
     this.ratio = ratio;
@@ -224,18 +223,28 @@ export class Director {
 
   private blocked() {
     const extra: Box[] = [{ left: 0, right: innerWidth, top: 0, bottom: NAV }];
-    if (this.panel) extra.push(this.panel);
+    // He may stand on top of the guide's window, but not behind it.
+    const panel = this.panel?.getBoundingClientRect();
+    if (panel) extra.push({ left: panel.left, right: panel.right, top: panel.top + 10, bottom: panel.bottom });
     const dock = document.querySelector(".dock")?.getBoundingClientRect();
     if (dock?.width) extra.push(dock);
     return readObstacles(extra);
   }
 
-  private find(near?: { x: number; y: number }): { spot: Spot; scale: number } | null {
+  /** Somewhere that covers nothing. Pointing needs more room, for his arm. */
+  private find(near?: { x: number; y: number }, pointing = false): { spot: Spot; scale: number } | null {
     const boxes = this.blocked(), grounds = readGrounds();
+    const panel = this.panel?.getBoundingClientRect();
+    if (panel) {
+      grounds.push({ y: panel.top, left: panel.left, right: panel.right });
+      near ??= { x: panel.left + Math.min(110, panel.width * 0.3), y: panel.top }; // above his name
+    }
     const from = this.shown ? { x: this.pos.x - scrollX, y: this.pos.y - scrollY } : null;
     for (const shrink of [1, 0.78]) {
       const scale = this.idealScale() * shrink;
-      const spot = findSpot({ view: { width: innerWidth, height: innerHeight }, top: NAV, boxes, grounds, size: this.size(scale), from, near });
+      const size = this.size(scale);
+      if (pointing) size.w = 1.12 * scale;
+      const spot = findSpot({ view: { width: innerWidth, height: innerHeight }, top: NAV, boxes, grounds, size, from, near });
       if (spot) return { spot, scale };
     }
     return null;
@@ -243,6 +252,7 @@ export class Director {
 
   /** Ties a spot on screen to the smallest section that holds it. */
   private tie(spot: Spot, el?: Element): Anchor {
+    if (!el && this.panel && Math.abs(this.panel.getBoundingClientRect().top - spot.y) < 1) el = this.panel;
     if (!el) {
       let area = Infinity;
       document.querySelectorAll("main section, main article, main header, main > div, .maarg-story, .footer").forEach((c) => {
@@ -391,7 +401,7 @@ export class Director {
 
   /** A short, once-only response to the section in front of the visitor. */
   private react(arrived = false) {
-    if (this.brain.paused || this.brain.helping || document.activeElement?.matches("input, textarea")) return;
+    if (this.brain.paused || this.brain.helping || this.panel || document.activeElement?.matches("input, textarea")) return;
     const section = document.elementsFromPoint(innerWidth / 2, innerHeight / 2).map((e) => e.closest("main section[id]")).find(Boolean);
     const id = section?.id;
     if (!section || !id || this.seen.has(id) || !REACTIONS[id]) return;
@@ -423,12 +433,14 @@ export class Director {
     if (want) void this.pastime(want);
   }
 
-  pastime(p: Pastime) {
+  /** Something to do for fun. Asked for by a visitor, it is not put off by anything else he was doing. */
+  pastime(p: Pastime, asked = false) {
     const a = this.anchor;
     if (!a) return Promise.resolve(false);
     const far = a.right - a.dx > a.dx - a.left ? a.right : a.left;
     const some = (min: number, max: number) => min + Math.random() * (max - min);
-    return this.run(Brain.moodOf(p), async (signal) => {
+    return this.run(asked ? "guiding" : Brain.moodOf(p), async (signal) => {
+      if (asked) this.pass(Brain.moodOf(p));
       switch (p) {
         case "stroll": {
           const there = a.dx + Math.sign(far - a.dx) * some(110, 320);
@@ -540,16 +552,26 @@ export class Director {
     });
   }
 
+  /** Finishes a flight that was cut short, so that he never stops to talk in mid-air. */
+  private async land(signal: AbortSignal) {
+    if (this.anchor) return;
+    const place = this.find();
+    if (place) await this.travel(signal, this.tie(place.spot), place.scale);
+  }
+
   greet(text?: string) {
     return this.run("greeting", async (signal) => {
+      await this.land(signal);
+      this.pass("greeting");
       this.figure.face("joy");
       if (text) this.say(text, 4);
       await this.clip(signal, "wave");
     });
   }
 
-  /** Speaks in a bubble beside him, where it hides nothing. Small talk is skipped if there is no such place. */
+  /** Speaks in a bubble beside him, where it hides nothing. Small talk is skipped if there is no such place, or if his window is open. */
   say(text: string, seconds: number, must = false) {
+    if (this.panel) return;
     const side = this.bubbleSide(text, must);
     if (!side) return;
     this.bubbleUntil = this.now + seconds;
@@ -606,12 +628,21 @@ export class Director {
 
   // ------------------------------------------------------------ working for the guide
 
+  /** The guide's window has opened, changed size or closed. */
+  cover(panel: Element | null) {
+    if (panel && !this.panel) this.hush();
+    this.panel = panel;
+    this.settleAt = this.now + 0.12;
+  }
+
   /** Holds one of the helping moods until the returned function is called. */
   hold(mood: "listening" | "thinking" | "speaking") {
     const [clip, face]: [ClipName, FaceName] =
       mood === "listening" ? ["listen", "curious"] : mood === "thinking" ? ["think", "thinking"] : ["talk", "happy"];
     let held = true;
     void this.run(mood, async (signal) => {
+      await this.land(signal);
+      this.pass(mood);
       this.figure.face(face);
       this.figure.play(clip);
       await this.until(signal, () => !held);
@@ -628,7 +659,8 @@ export class Director {
   async guideTo(el: Element, seconds = 3) {
     return this.run("guiding", async (signal) => {
       const r = el.getBoundingClientRect();
-      const place = this.find({ x: r.left > innerWidth * 0.4 ? r.left - 60 : r.right + 60, y: clamp(r.bottom, NAV + 200, innerHeight - 20) });
+      const beside = { x: r.left > innerWidth * 0.4 ? r.left - 60 : r.right + 60, y: clamp(r.bottom, NAV + 200, innerHeight - 20) };
+      const roomy = this.find(beside, true), place = roomy ?? this.find(beside);
       if (place) {
         const here = { x: this.pos.x - scrollX, y: this.pos.y - scrollY };
         const moved = Math.hypot(here.x - place.spot.x, here.y - place.spot.y) > 90;
@@ -636,12 +668,15 @@ export class Director {
       }
       this.pass("presenting");
       this.figure.face("happy");
-      await this.clip(signal, this.pointAt(el), seconds / CLIPS.point_left.seconds);
+      const point = this.pointAt(el);
+      await this.clip(signal, roomy ? point : "present", seconds / CLIPS.point_left.seconds);
     });
   }
 
   act(clip: "wave" | "thumbs" | "celebrate" | "dance" | "jump" | "present") {
     return this.run("guiding", async (signal) => {
+      await this.land(signal);
+      this.pass(clip === "wave" ? "greeting" : "celebrating");
       this.figure.face(clip === "present" ? "happy" : "joy");
       await this.clip(signal, clip, CLIPS[clip].loop ? 2 : 1);
     });

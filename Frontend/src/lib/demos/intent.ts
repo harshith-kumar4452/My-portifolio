@@ -1,3 +1,4 @@
+import { ranker } from "@/lib/search";
 import { GUIDE } from "./guide";
 
 /**
@@ -21,38 +22,15 @@ const KINDS: Record<string, string> = {
 };
 const STOP = new Set("a an and are as at be best can do for from go good has have i in is it me my near of on or place places some somewhere suggest tell that the there to visit want what where which with would you".split(" "));
 
-export const words = (text: string) =>
-  text.toLowerCase().normalize("NFKD").replace(/[^a-z0-9\s]/g, " ").split(/\s+/)
-    .filter((w) => w.length > 1 && !STOP.has(w))
-    .map((w) => (w.length > 4 && w.endsWith("es") ? w.slice(0, -2) : w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w));
-
 // A match in the name counts three times and in the state twice.
-const DOCS = GUIDE.flatMap(({ state, places }) => places.map(([place, kind, note]) => {
-  const all = words([place, place, place, state, state, KINDS[kind], note].join(" "));
-  const counts = new Map<string, number>();
-  for (const w of all) counts.set(w, (counts.get(w) ?? 0) + 1);
-  return { place, state, note, counts, length: all.length };
-}));
-export const PLACES = DOCS.length;
-const AVERAGE = DOCS.reduce((n, d) => n + d.length, 0) / DOCS.length;
-const K1 = 1.4, B = 0.75;
+const rank = ranker(GUIDE.flatMap(({ state, places }) => places.map(([place, kind, note]) => (
+  { of: { place, state, note }, text: [place, place, place, state, state, KINDS[kind], note].join(" ") }
+))), STOP);
+export const PLACES = GUIDE.reduce((n, g) => n + g.places.length, 0);
 
-export function search(question: string, state?: string): Hit[] {
-  const terms = [...new Set(words(question))];
-  if (!terms.length) return [];
-  return DOCS.filter((d) => !state || d.state === state).map((d) => {
-    let score = 0, matched = 0;
-    for (const t of terms) {
-      const n = d.counts.get(t);
-      if (!n) continue;
-      matched++;
-      const having = DOCS.filter((x) => x.counts.has(t)).length;
-      score += (Math.log(1 + (DOCS.length - having + 0.5) / (having + 0.5)) * n * (K1 + 1)) / (n + K1 * (1 - B + (B * d.length) / AVERAGE));
-    }
-    // Half the words must match, or one stray word would return a confident wrong answer.
-    return { place: d.place, state: d.state, note: d.note, score: matched / terms.length >= 0.5 ? score : 0 };
-  }).filter((h) => h.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
-}
+/** Half the words must match, or one stray word would return a confident wrong answer. */
+export const search = (question: string, state?: string): Hit[] =>
+  rank(question, (d) => !state || d.state === state).filter((h) => h.share >= 0.5).slice(0, 3).map(({ of, score }) => ({ ...of, score }));
 
 export function answer(question: string): Answer {
   const text = question.toLowerCase();

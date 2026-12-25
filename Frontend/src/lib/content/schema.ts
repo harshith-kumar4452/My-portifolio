@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TOOL_NAMES } from "@/lib/guide/tools";
 
 /**
  * The shape of everything the portfolio says. The pages, the guide and the Studio all use these definitions,
@@ -11,6 +12,8 @@ const Url = z.url({ protocol: /^https$/, error: "Use a full address starting wit
 /** A file served by this site, or by the project's own storage. */
 export const Picture = z.string().max(400).regex(/^(\/(?!\/)|https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/)[\w\-./%]+\.(webp|avif|jpe?g|png)$/i, "Choose an uploaded picture");
 const Step = z.object({ title: line(40), text: line(400) });
+/** Other names and spellings people use. The guide listens for them; the pages do not show them. */
+const Aliases = lines(10, 40);
 
 export const Profile = z.object({
   name: line(60),
@@ -37,7 +40,10 @@ export const DEMOS = ["delay", "nearby", "tamper", "intent"] as const;
 export const Project = z.object({
   id: Id,
   name: line(60),
+  aliases: Aliases,
   summary: line(200),
+  /** How the guide introduces it out loud, in one full sentence. Without it he reads the summary. */
+  say: line(240).optional(),
   tags: z.array(line(30)).min(1).max(5),
   stack: z.array(line(40)).min(1).max(16),
   /** Featured projects get a place on the home page and a case study. The rest are listed with a link. */
@@ -64,6 +70,7 @@ export const GROUPS = ["Languages", "AI and data", "Frontend", "Backend", "Datab
 export const Skill = z.object({
   id: Id,
   name: line(40),
+  aliases: Aliases,
   group: z.enum(GROUPS),
   /** What it is good for, in one sentence. */
   about: line(240),
@@ -94,10 +101,16 @@ const TourStop = z.object({ section: z.enum(SECTIONS), project: Id.optional(), s
 
 export const Guide = z.object({
   greeting: line(200),
+  /** How he should sound. Only the language model reads this, and it never leaves the server. */
+  tone: line(400),
+  /** The paid services, for when a key is set. Off means he answers by his own rules and the browser's own speech. */
+  service: z.object({ text: z.boolean(), voice: z.boolean() }).default({ text: true, voice: true }),
+  /** What he may do on the page. */
+  tools: z.array(z.enum(TOOL_NAMES)).max(TOOL_NAMES.length).default([...TOOL_NAMES]),
   /** Shown as buttons when the conversation starts. */
   suggestions: z.array(line(80)).max(6),
   /** Extra facts the owner approves for answers, beyond what the pages already say. */
-  facts: z.array(z.object({ question: line(160), answer: line(600) })).max(60),
+  facts: z.array(z.object({ question: line(160), also: lines(12, 160), answer: line(600) })).max(60),
   quickTour: z.array(TourStop).max(8),
   fullTour: z.array(TourStop).max(14),
 });

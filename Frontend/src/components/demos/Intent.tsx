@@ -16,7 +16,7 @@ export default function Intent() {
   const submit = (e: FormEvent) => { e.preventDefault(); if (text.trim()) setAsked(text.trim()); };
 
   return (
-    <section className="demo light">
+    <section className="demo light" id="demo">
       <div className="demo-words">
         <h2>Ask, and see where the answer comes from</h2>
         <p>Wanderly&rsquo;s guide never answers from memory. This is the version that runs when the language model is away: rules pick a tool, keyword ranking searches {PLACES} places from the real guide, and the reply uses only what was found.</p>

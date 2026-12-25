@@ -11,7 +11,7 @@ A stage is marked **Done** only after its checks have been run. Anything unverif
 | 4 | Mini Harshith, made in Blender | Done |
 | 5 | Character behaviour on the site | Done |
 | 6 | Interactive skills and project pages | Done |
-| 7 | AI portfolio guide (text and voice) | Not started |
+| 7 | AI portfolio guide (text and voice) | Done. The two paid OpenAI services are written and tested against a stand-in, not yet against OpenAI |
 | 8 | Portfolio Studio (`/admin`) and database | Not started |
 | 9 | Security, performance, accessibility, release | Not started |
 
@@ -77,6 +77,19 @@ Source, rebuild steps and reference sheets are in [`character/`](character/READM
 - Every claim was checked against the repositories. Weak points are stated on the page, such as Maarg's risk model being a weak predictor so far.
 - 38 unit and 24 browser tests pass. No console errors, broken pictures or sideways overflow at 360, 390 and 1440 px.
 - Not tested on a physical phone.
+
+## Stage 7: checks run
+
+Mini Harshith answers questions, moves the page and points. He is a labelled AI guide, not Harshith.
+
+- **What he knows** is the published content and nothing else, read from the same source as the pages. He says so when something is not on the site. The owner's private settings are not sent to the browser.
+- **What he can do** is a list of 13 actions. Every argument is checked against the content, whoever asks: the rules, the language model or the voice model. There is no action that changes, deletes or signs in.
+- **Without a key** he works by rules and the browser's own voice, for free. 85 tests cover questions, follow-ups, orders, misspellings, tricks and questions with no answer.
+- **With a key**, questions the rules are unsure of go to a language model on the server. An answer with a number, address or claim that is not on the site is thrown out. Voice calls go straight from the browser to OpenAI; the key never leaves the server.
+- **Limits**: 12 questions in 10 minutes and 60 a day per visitor, 600 a day for the site; 3 calls in 10 minutes and 8 a day per visitor, 25 a day for the site; four minutes a call, ended early after 45 quiet seconds. Until Stage 8 each server counts for itself, so the budget set at OpenAI is the only hard stop.
+- **Privacy**: a note says where the sound goes before the microphone is opened, once for each service. Nothing said or typed is stored or logged here.
+- 189 unit and 41 browser tests pass, among them: the example in the brief, a tour that waits when the visitor scrolls, keyboard only, phone, reduced motion, no 3D, a blocked microphone, and a live call with a second endpoint in place of OpenAI, checking that the microphone closes with it.
+- Not checked: real OpenAI answers, a real voice call, a physical phone, a real microphone.
 
 ## Content audit
 

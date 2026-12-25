@@ -60,7 +60,7 @@ export function ProjectIndex({ projects }: { projects: Row[] }) {
       {shown.length === 0 && <p className="none">Nothing matches both. Try one filter at a time.</p>}
       <ul className="rows">
         {shown.map((p) => (
-          <li key={p.id} data-shot={p.shot ? true : undefined}>
+          <li key={p.id} id={`project-${p.id}`} data-shot={p.shot ? true : undefined}>
             <div>
               <h2>{p.featured ? <Link href={`/projects/${p.id}`}>{p.name}</Link> : <a href={p.live ?? p.code}>{p.name}</a>}</h2>
               <p className="summary">{p.summary}</p>

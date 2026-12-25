@@ -1,25 +1,9 @@
+import { spend, visitor } from "@/lib/limits";
 import { contactMessages } from "@/lib/mongodb";
 
 export const runtime = "nodejs";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-// Best-effort per-instance rate limit: 5 messages per IP per hour.
-const hits = new Map<string, number[]>();
-const WINDOW_MS = 60 * 60 * 1000;
-const MAX_HITS = 5;
-
-function limited(ip: string) {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= MAX_HITS) {
-    hits.set(ip, recent);
-    return true;
-  }
-  recent.push(now);
-  hits.set(ip, recent);
-  return false;
-}
 
 const bad = (error: string, status = 400) => Response.json({ ok: false, error }, { status });
 
@@ -42,8 +26,7 @@ export async function POST(request: Request) {
   if (!EMAIL_RE.test(email) || email.length > 200) return bad("Please enter a valid email address.");
   if (message.length < 10 || message.length > 5000) return bad("Your message should be 10–5000 characters.");
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-  if (limited(ip)) return bad("Too many messages. Please try again later.", 429);
+  if (!spend([{ key: `contact:${visitor(request)}`, most: 5, minutes: 60 }])) return bad("Too many messages. Please try again later.", 429);
 
   try {
     const col = await contactMessages();

@@ -23,7 +23,7 @@ export function Experience() {
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
-    setScroller((el) => lenis.scrollTo(el as HTMLElement));
+    setScroller((el, offset) => lenis.scrollTo(el as HTMLElement, { offset }));
 
     const ring = cursor.current;
     const cleanups: (() => void)[] = [];

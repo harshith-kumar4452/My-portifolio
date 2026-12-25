@@ -12,7 +12,7 @@ export default function Delay() {
   const when = s.hours > 0 ? `${s.hours} ${s.hours === 1 ? "hour" : "hours"} left` : s.hours === 0 ? "due now" : `${-s.hours} ${s.hours === -1 ? "hour" : "hours"} late`;
 
   return (
-    <section className="demo light">
+    <section className="demo light" id="demo">
       <div className="demo-words">
         <h2>What does an hour of delay cost?</h2>
         <p>Maarg turns urgency into a temperature, then into rupees per hour, so every plan can be compared in one unit. This is its formula, running in your browser. Move the parcel closer to its deadline.</p>

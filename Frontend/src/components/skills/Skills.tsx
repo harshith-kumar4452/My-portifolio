@@ -53,6 +53,13 @@ export function Skills({ title, skills, icons, projects }: Props) {
     setChosen(id);
   }, [skills]);
 
+  // The guide opens skills this way.
+  useEffect(() => {
+    const show = (e: Event) => pick((e as CustomEvent<string>).detail);
+    addEventListener("hk:skill", show);
+    return () => removeEventListener("hk:skill", show);
+  }, [pick]);
+
   const openGroup = (g: Skill["group"]) => {
     if (g === group) { setGroup(null); setChosen(null); return; }
     // Start with the skill that has the most behind it.
@@ -113,7 +120,7 @@ export function Skills({ title, skills, icons, projects }: Props) {
             <ul>
               {skills.filter((s) => s.group === g).map((s) => (
                 <li key={s.id}>
-                  <button type="button" aria-expanded={s.id === chosen} onClick={() => (s.id === chosen && !play ? setChosen(null) : pick(s.id))}>
+                  <button type="button" data-skill={s.id} aria-expanded={s.id === chosen} onClick={() => (s.id === chosen && !play ? setChosen(null) : pick(s.id))}>
                     <span className="skill-ball" data-slot={s.id}>{icons[s.id]}</span>
                     <span>{s.name}</span>
                   </button>
@@ -132,7 +139,7 @@ function Detail({ skill, all, projects, onPick }: { skill: Skill; all: Skill[]; 
   const used = skill.used.filter((u) => projects[u.project]);
   const related = skill.related.flatMap((id) => all.filter((s) => s.id === id));
   return (
-    <div className="skill-detail" aria-live="polite">
+    <div className="skill-detail" data-about={skill.id} aria-live="polite">
       <div>
         <h4>{skill.name}</h4>
         <p>{skill.about}</p>

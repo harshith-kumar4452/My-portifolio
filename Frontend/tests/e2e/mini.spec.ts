@@ -18,6 +18,16 @@ async function open(page: Page, path = "/") {
   return errors;
 }
 
+/** Opens his window and the controls in it. */
+async function controls(page: Page) {
+  await expect(async () => {
+    const dock = page.getByRole("button", { name: /^Ask me/ });
+    if (await dock.isVisible()) await dock.click({ timeout: 1000 });
+    await expect(page.getByRole("button", { name: "Mini Harshith controls" })).toBeVisible({ timeout: 2500 });
+  }).toPass({ timeout: 25_000 });
+  await page.getByRole("button", { name: "Mini Harshith controls" }).click();
+}
+
 /** Measured separately from the site's own placement code: his outline against every visible word and control. */
 const covered = (page: Page) =>
   page.evaluate(() => {
@@ -84,8 +94,9 @@ test("keeps himself busy", async ({ page }) => {
 test("stays still when asked", async ({ page }) => {
   await open(page);
   await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
-  await page.getByRole("button", { name: "Mini Harshith controls" }).click();
+  await controls(page);
   await page.getByRole("button", { name: "Keep him still" }).click();
+  await page.getByRole("button", { name: "Close the guide" }).click();
   await expect(stage(page)).toHaveAttribute("data-mood", "resting", { timeout: 5000 });
   for (let i = 0; i < 28; i++) {
     expect(await stage(page).getAttribute("data-mood")).toBe("resting");
@@ -98,14 +109,14 @@ test("can be hidden for good and brought back", async ({ page }) => {
   page.on("request", (r) => { if (r.url().endsWith(".glb.gz")) models++; });
   await open(page);
   await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
-  await page.getByRole("button", { name: "Mini Harshith controls" }).click();
+  await controls(page);
   await page.getByRole("button", { name: "Hide him" }).click();
   await expect(stage(page)).toHaveCount(0);
   await page.reload();
   await page.waitForTimeout(3500);
   await expect(stage(page)).toHaveCount(0);
   expect(models).toBe(1);
-  await page.getByRole("button", { name: "Mini Harshith controls" }).click();
+  await controls(page);
   await page.getByRole("button", { name: "Bring him back" }).click();
   await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
 });

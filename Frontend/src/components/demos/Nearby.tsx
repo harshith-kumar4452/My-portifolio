@@ -36,7 +36,7 @@ export default function Nearby() {
   };
 
   return (
-    <section className="demo light">
+    <section className="demo light" id="demo">
       <div className="demo-words">
         <h2>Has someone already reported it?</h2>
         <p>Drop your pin near another report. Under {NEAR} metres, GenSathi shows the earlier one and lets the citizen decide. Fixed reports are ignored. The streets here are made up; the distance formula is the one it uses.</p>
