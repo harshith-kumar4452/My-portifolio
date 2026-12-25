@@ -1,0 +1,154 @@
+"use client";
+
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import { DEMOS, type Content, type Project as P } from "@/lib/content/schema";
+import { Area, Choice, Group, Lines, RowTools, Rows, Switch, Text } from "../fields";
+import { Attached, Dialog, Picture, Thumb } from "../files";
+import { idFor, move, without } from "../paths";
+import { Go } from "../Shell";
+import { useStudio } from "../store";
+
+/** Takes a project out, and everything elsewhere that points to it. */
+const drop = (d: Content, id: string): Content => {
+  const stops = (list: Content["guide"]["quickTour"]) => list.filter((t) => t.project !== id);
+  return {
+    ...d, projects: d.projects.filter((p) => p.id !== id), skills: d.skills.map((s) => (s.used.some((u) => u.project === id) ? { ...s, used: s.used.filter((u) => u.project !== id) } : s)),
+    guide: { ...d.guide, quickTour: stops(d.guide.quickTour), fullTour: stops(d.guide.fullTour) },
+  };
+};
+
+function useDrop() {
+  const s = useStudio(), was = s.draft;
+  return (p: P) => s.remove(p.name || "the new project", (d) => drop(d, p.id), (d) => ({ ...d, projects: was.projects, skills: was.skills, guide: { ...d.guide, quickTour: was.guide.quickTour, fullTour: was.guide.fullTour } }));
+}
+
+function Add({ onClose }: { onClose(): void }) {
+  const s = useStudio(), [name, setName] = useState("");
+  const id = idFor(name, s.draft.projects.map((p) => p.id));
+  return (
+    <Dialog title="Add a project" onClose={onClose}>
+      <form onSubmit={(e) => {
+        e.preventDefault();
+        const made: P = { id, name: name.trim(), aliases: [], summary: "", tags: [], stack: [], featured: false, archived: false, features: [], steps: [], decisions: [], challenges: [], results: [], next: [], shots: [] };
+        s.edit((d) => ({ ...d, projects: [...d.projects, made] }));
+        onClose();
+        s.go(`projects/${id}`, `projects.${s.draft.projects.length}.summary`);
+      }}>
+        <div className="field">
+          <label htmlFor="new-name">Name</label>
+          <input id="new-name" value={name} required maxLength={60} onChange={(e) => setName(e.target.value)} />
+          <p className="help">{name.trim() ? `Its address will end in /projects/${id}` : "Nobody sees it until you publish."}</p>
+        </div>
+        <button className="button main">Add project</button>
+      </form>
+    </Dialog>
+  );
+}
+
+export function Projects() {
+  const s = useStudio(), take = useDrop(), [adding, setAdding] = useState(false), list = s.draft.projects;
+  return (
+    <>
+      <div className="lead">
+        <p>The site shows them in this order. Featured ones come first and have a case study.</p>
+        <button type="button" className="button" onClick={() => setAdding(true)}><Plus aria-hidden />Add a project</button>
+      </div>
+      <ol className="rows projects">
+        {list.map((p, i) => (
+          <li key={p.id} data-changed={s.pending.some((c) => c.page === "projects" && (c.what === p.name || c.what.startsWith(`${p.name}, `))) || undefined} data-off={p.archived || undefined}>
+            <Go to={`projects/${p.id}`} className="project">
+              <Thumb src={p.shots[0]?.src} />
+              <span><strong>{p.name || "New project"}</strong><span>{p.summary || "No summary yet"}</span></span>
+              <em>{p.archived ? "Archived" : p.featured ? "Featured" : "In the list"}</em>
+            </Go>
+            <RowTools name={p.name} i={i} of={list.length} onMove={(to) => s.set("projects", move(list, i, to))} onRemove={() => take(p)} />
+          </li>
+        ))}
+      </ol>
+      {adding && <Add onClose={() => setAdding(false)} />}
+    </>
+  );
+}
+
+const DEMO: Record<(typeof DEMOS)[number], string> = { delay: "How a delay spreads (Maarg)", nearby: "What is close to a place (Wanderly)", tamper: "Changing a record on a chain (AgriChain)", intent: "What a spoken request means (GenSathi)" };
+
+export function Project({ id }: { id: string }) {
+  const s = useStudio(), take = useDrop(), i = s.draft.projects.findIndex((p) => p.id === id), p = s.draft.projects[i], at = `projects.${i}`;
+  if (!p) return <p className="empty">There is no project at this address. <Go to="projects">Back to the projects</Go></p>;
+  const whole = s.problems.get(at), known = s.live.projects.some((x) => x.id === id), page = `/projects/${id}`, study = p.featured && !p.archived;
+  const rename = (next: string) => {
+    s.edit((d) => ({
+      ...d, projects: d.projects.map((x) => (x.id === id ? { ...x, id: next } : x)), skills: d.skills.map((k) => ({ ...k, used: k.used.map((u) => (u.project === id ? { ...u, project: next } : u)) })),
+      guide: { ...d.guide, quickTour: d.guide.quickTour.map((t) => (t.project === id ? { ...t, project: next } : t)), fullTour: d.guide.fullTour.map((t) => (t.project === id ? { ...t, project: next } : t)) },
+    }));
+    s.go(`projects/${next}`);
+  };
+  return (
+    <>
+      {whole && <p className="aside bad">{whole}.</p>}
+      <Group title="On the site" text={known ? <>Its address ends in <strong>{page}</strong>. That stays, because shared links would break.</> : <>Not published yet. Its address will end in <strong>{page}</strong>.</>} where={study ? page : p.archived ? undefined : `/#project-${id}`}>
+        <Switch at={`${at}.featured`} />
+        <Switch at={`${at}.archived`} />
+        {!known && <Address key={id} now={id} onChange={rename} />}
+      </Group>
+      <Group title="Basics">
+        <Text at={`${at}.name`} />
+        <Area at={`${at}.summary`} rows={2} />
+        <Lines at={`${at}.tags`} rows={3} />
+        <Lines at={`${at}.stack`} rows={6} />
+        <Text at={`${at}.code`} type="url" optional placeholder="https://github.com/" />
+        <Text at={`${at}.live`} type="url" optional placeholder="https://" />
+      </Group>
+      <Group title="Pictures and video" text="The first screenshot leads the case study and the home page." where={study ? page : undefined}>
+        <Rows at={`${at}.shots`} add="Add a screenshot" max={8} blank={{ src: "", alt: "" }} sub={(x) => x.alt}>
+          {(here) => <><Picture at={`${here}.src`} /><Text at={`${here}.alt`} /></>}
+        </Rows>
+        <Text at={`${at}.note`} optional />
+        <Attached at={`${at}.video`} kind="video"><Text at={`${at}.video.about`} /></Attached>
+      </Group>
+      <Group title="The story" text={p.featured ? undefined : "Only a featured project has a case study that shows this. The guide can use it either way."} where={study ? `${page}#problem` : undefined}>
+        <Area at={`${at}.problem`} rows={4} optional />
+        <Area at={`${at}.solution`} rows={4} optional />
+        <Lines at={`${at}.features`} rows={5} />
+        <Area at={`${at}.role`} rows={2} optional />
+      </Group>
+      <Group title="How it works" where={study ? `${page}#how-it-works` : undefined}>
+        <Rows at={`${at}.steps`} add="Add a step" max={8} blank={{ title: "", text: "" }} sub={(x) => x.text}>
+          {(here) => <><Text at={`${here}.title`} /><Area at={`${here}.text`} rows={2} /></>}
+        </Rows>
+        <Attached at={`${at}.diagram`} kind="picture"><Text at={`${at}.diagram.alt`} /></Attached>
+        <Choice at={`${at}.demo`} none="None" options={DEMOS.map((value) => ({ value, label: DEMO[value] }))} />
+        <Rows at={`${at}.decisions`} add="Add a decision" max={6} blank={{ title: "", text: "" }} sub={(x) => x.text}>
+          {(here) => <><Text at={`${here}.title`} /><Area at={`${here}.text`} /></>}
+        </Rows>
+      </Group>
+      <Group title="Looking back" where={study ? `${page}#results` : undefined}>
+        <Lines at={`${at}.challenges`} />
+        <Lines at={`${at}.results`} />
+        <Lines at={`${at}.next`} rows={3} />
+      </Group>
+      <Group title="For the guide" text="Not shown on the pages.">
+        <Area at={`${at}.say`} rows={2} optional />
+        <Lines at={`${at}.aliases`} rows={3} />
+      </Group>
+      <div className="end"><button type="button" className="button danger" onClick={() => { take(p); s.go("projects"); }}>Remove this project</button></div>
+    </>
+  );
+}
+
+/** Before the first publish the address can still be changed. */
+function Address({ now, onChange }: { now: string; onChange(id: string): void }) {
+  const s = useStudio(), [text, setText] = useState(now), taken = without(s.draft.projects.map((p) => p.id), s.draft.projects.findIndex((p) => p.id === now));
+  const next = text.trim() ? idFor(text, taken) : now;
+  return (
+    <div className="field">
+      <label htmlFor="address">Address</label>
+      <p className="help" id="address-help">The end of its link. Once it is published it cannot change.</p>
+      <div className="beside">
+        <input id="address" value={text} maxLength={48} aria-describedby="address-help" onChange={(e) => setText(e.target.value)} />
+        <button type="button" className="button" disabled={next === now} onClick={() => onChange(next)}>Use {next}</button>
+      </div>
+    </div>
+  );
+}

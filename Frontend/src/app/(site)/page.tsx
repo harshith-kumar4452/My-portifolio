@@ -16,16 +16,16 @@ export default async function Home() {
     description: c.profile.intro,
     knowsAbout: c.skills.filter((s) => s.used.length).map((s) => s.name),
     alumniOf: c.education.map((e) => ({ "@type": "CollegeOrUniversity", name: e.school })),
-    address: { "@type": "PostalAddress", addressLocality: "Hyderabad", addressCountry: "IN" },
+    homeLocation: { "@type": "Place", name: c.profile.location },
     sameAs: [c.profile.github, c.profile.linkedin, c.profile.leetcode],
   };
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />
       <Hero c={c} />
-      {c.sections.map(({ id, title }) => {
-        const Part = PARTS[id];
-        return <Part key={id} c={c} title={title} />;
+      {c.sections.map((section) => {
+        const Part = PARTS[section.id];
+        return <Part key={section.id} c={c} section={section} />;
       })}
     </>
   );

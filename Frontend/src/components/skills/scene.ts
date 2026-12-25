@@ -1,7 +1,7 @@
 import { DirectionalLight, HemisphereLight, InstancedMesh, NeutralToneMapping, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import { whenStill } from "@/lib/scroll";
 import { shadersReady } from "@/lib/shaders-ready";
-import { Kit, type BallLook } from "./kit";
+import { Kit, picturesReady, type BallLook } from "./kit";
 import { FOV, Pit, PX, type Slot } from "./pit";
 
 const FINEST = 1.75; // more pixels than this cost a lot and show little
@@ -32,6 +32,7 @@ export class BallScene {
   static async open(stage: HTMLElement, balls: BallLook[], onPick: (id: string) => void) {
     await whenStill();
     const pit = new Pit(balls.map((b) => b.id), { w: stage.clientWidth, h: stage.clientHeight });
+    await picturesReady(stage);
     await whenStill();
     const kit = new Kit(balls, stage);
     await whenStill();

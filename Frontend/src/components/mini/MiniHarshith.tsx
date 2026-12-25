@@ -1,12 +1,13 @@
 "use client";
 
-import { EyeOff, Hand, Pause, Play, Volleyball } from "lucide-react";
+import { Eye, EyeOff, Hand, Pause, Play, Volleyball } from "lucide-react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { INTRO_DONE } from "@/components/Intro";
 import type { Avatar } from "@/lib/content/schema";
+import { countOnce } from "@/lib/count";
 import type { Director, Side } from "@/lib/mini/director";
 import type { Mood } from "@/lib/mini/brain";
 import { findSpot, readGrounds, readObstacles } from "@/lib/mini/places";
@@ -34,7 +35,14 @@ function budget(): "full" | "lite" | "still" {
   return modest ? "lite" : "full";
 }
 
-export function MiniHarshith({ avatar }: { avatar: Avatar }) {
+type Props = {
+  avatar: Avatar;
+  /** Whether he is on the page at all, and whether he can be asked things. */
+  character: boolean;
+  guide: boolean;
+};
+
+export function MiniHarshith({ avatar, character, guide }: Props) {
   const layer = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const director = useRef<Director | null>(null);
@@ -50,7 +58,7 @@ export function MiniHarshith({ avatar }: { avatar: Avatar }) {
   const dock = useRef<HTMLButtonElement>(null);
   const path = usePathname();
   const firstPath = useRef(path);
-  const hidden = prefs?.hidden ?? true;
+  const hidden = !character || (prefs?.hidden ?? true);
 
   // Preferences live in this browser only.
   useEffect(() => { queueMicrotask(() => setPrefs(readPrefs())); }, []);
@@ -142,9 +150,10 @@ export function MiniHarshith({ avatar }: { avatar: Avatar }) {
 
   useEffect(() => { if (prefs) director.current?.setPaused(prefs.paused); }, [prefs]);
 
-  const absent = useCallback(() => (director.current ? undefined : readPrefs().hidden ? "hidden" : "still"), []);
+  const absent = useCallback(() => (!character ? "off" : director.current ? undefined : readPrefs().hidden ? "hidden" : "still"), [character]);
   const show = useCallback((question?: string) => {
     if (question) setFirst({ text: question });
+    countOnce("guide");
     setMet(true);
     setOpen(true);
   }, []);
@@ -153,8 +162,18 @@ export function MiniHarshith({ avatar }: { avatar: Avatar }) {
     requestAnimationFrame(() => dock.current?.focus({ preventScroll: true }));
   }, []);
 
+  // Without the guide, his button opens his controls instead. Escape or a click elsewhere closes them.
+  useEffect(() => {
+    if (guide || !open) return;
+    const away = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === "Escape" : !dock.current?.parentElement?.contains(e.target as Node)) close(); };
+    addEventListener("keydown", away);
+    addEventListener("pointerdown", away);
+    return () => { removeEventListener("keydown", away); removeEventListener("pointerdown", away); };
+  }, [guide, open, close]);
+
   // A link anywhere on the site can put a question to him. Without JavaScript it is an ordinary link.
   useEffect(() => {
+    if (!guide) return;
     const ask = (e: MouseEvent) => {
       const link = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-ask]") : null;
       if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -164,7 +183,7 @@ export function MiniHarshith({ avatar }: { avatar: Avatar }) {
     };
     addEventListener("click", ask, true);
     return () => removeEventListener("click", ask, true);
-  }, [show]);
+  }, [guide, show]);
 
   // Press to talk to him, drag to move him.
   const hold = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -183,7 +202,7 @@ export function MiniHarshith({ avatar }: { avatar: Avatar }) {
       box.removeEventListener("pointerup", up);
       box.removeEventListener("pointercancel", up);
       if (grip) grip.drop();
-      else { void d.greet(); show(); }
+      else { void d.greet(); if (guide) show(); }
     };
     box.addEventListener("pointermove", move);
     box.addEventListener("pointerup", up);
@@ -191,6 +210,22 @@ export function MiniHarshith({ avatar }: { avatar: Avatar }) {
   };
 
   if (!prefs) return null;
+  const controls = character && (
+    <>
+      {ready && !hidden && (
+        <>
+          <button type="button" onClick={() => void director.current?.greet("Hello!")}><Hand size={18} aria-hidden /> Say hello</button>
+          <button type="button" onClick={() => void director.current?.pastime("juggle", true)}><Volleyball size={18} aria-hidden /> Play football</button>
+          <button type="button" aria-pressed={prefs.paused} onClick={() => change({ paused: !prefs.paused })}>
+            {prefs.paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />} {prefs.paused ? "Let him move" : "Keep him still"}
+          </button>
+        </>
+      )}
+      <button type="button" onClick={() => change({ hidden: !hidden })}>
+        {hidden ? <Eye size={18} aria-hidden /> : <EyeOff size={18} aria-hidden />} {hidden ? "Bring him back" : "Hide him"}
+      </button>
+    </>
+  );
   return (
     <>
       {!hidden && (
@@ -204,32 +239,26 @@ export function MiniHarshith({ avatar }: { avatar: Avatar }) {
           {still && <img className="mini-still" src={avatar.still} alt="" style={still} />}
         </div>
       )}
-      <div className="dock" hidden={open}>
-        <button
-          type="button" className="dock-face" ref={dock} aria-expanded={open} aria-controls={met ? "guide" : undefined}
-          aria-label="Ask me. Opens Mini Harshith, the AI guide to this portfolio"
-          onClick={() => show()} onPointerEnter={() => void fetchGuide()} onFocus={() => void fetchGuide()}
-        >
-          <Image src={avatar.face} alt="" width={112} height={112} />
-          <span>Ask me</span>
-        </button>
-      </div>
-      {met && <Guide face={avatar.face} director={director} ready={ready} open={open} first={first} absent={absent} onClose={close} controls={
-        <>
-          {ready && !hidden && (
-            <>
-              <button type="button" onClick={() => void director.current?.greet("Hello!")}><Hand size={18} aria-hidden /> Say hello</button>
-              <button type="button" onClick={() => void director.current?.pastime("juggle", true)}><Volleyball size={18} aria-hidden /> Play football</button>
-              <button type="button" aria-pressed={prefs.paused} onClick={() => change({ paused: !prefs.paused })}>
-                {prefs.paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />} {prefs.paused ? "Let him move" : "Keep him still"}
-              </button>
-            </>
-          )}
-          <button type="button" onClick={() => change({ hidden: !hidden })}>
-            <EyeOff size={18} aria-hidden /> {hidden ? "Bring him back" : "Hide him"}
+      {guide ? (
+        <div className="dock" hidden={open}>
+          <button
+            type="button" className="dock-face" ref={dock} aria-expanded={open} aria-controls={met ? "guide" : undefined}
+            aria-label="Ask me. Opens Mini Harshith, the AI guide to this portfolio"
+            onClick={() => show()} onPointerEnter={() => void fetchGuide()} onFocus={() => void fetchGuide()}
+          >
+            <Image src={avatar.face} alt="" width={112} height={112} />
+            <span>Ask me</span>
           </button>
-        </>
-      } />}
+        </div>
+      ) : (
+        <div className="dock">
+          <div className="guide-more" id="mini-more" role="group" aria-label="Mini Harshith controls" hidden={!open}>{controls}</div>
+          <button type="button" className="dock-face" ref={dock} aria-expanded={open} aria-controls="mini-more" aria-label="Mini Harshith controls" onClick={() => setOpen(!open)}>
+            <Image src={avatar.face} alt="" width={112} height={112} />
+          </button>
+        </div>
+      )}
+      {met && <Guide face={avatar.face} director={director} ready={ready} open={open} first={first} absent={absent} onClose={close} controls={controls} />}
     </>
   );
 }

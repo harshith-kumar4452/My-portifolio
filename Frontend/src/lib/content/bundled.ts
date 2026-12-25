@@ -1,9 +1,9 @@
 import type { z } from "zod";
-import type { Content } from "./schema";
+import { Content } from "./schema";
 
 /**
- * The content that ships with the site. It is used until something is published from the Studio, and again if the
- * database cannot be reached. Claims about projects are limited to what their repositories contain.
+ * The content that ships with the site. It is used until something is published from the Studio, and after that for
+ * whatever the published content does not have yet. Claims about projects are limited to what their repositories contain.
  */
 const GH = "https://github.com/harshith-kumar4452";
 
@@ -39,7 +39,7 @@ export const BUNDLED: z.input<typeof Content> = {
     { id: "certifications", label: "Certificates", title: "Certifications", shown: false, menu: false },
     { id: "stack", label: "Stack", title: "What I build with", shown: true, menu: true },
     { id: "education", label: "Education", title: "Two degrees, one timetable", shown: true, menu: false },
-    { id: "contact", label: "Contact", title: "Have an idea?", shown: true, menu: true },
+    { id: "contact", label: "Contact", title: "Have an idea?", accent: "Let’s build it.", shown: true, menu: true },
   ],
 
   projects: [
@@ -476,3 +476,5 @@ export const BUNDLED: z.input<typeof Content> = {
     ],
   },
 };
+
+export const bundled = Content.parse(BUNDLED);

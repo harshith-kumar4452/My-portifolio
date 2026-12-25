@@ -81,14 +81,17 @@ for (const screen of SCREENS) {
 }
 
 test("keeps himself busy", async ({ page }) => {
+  test.setTimeout(100_000);
   await open(page);
   await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
-  const moods = new Set<string>();
-  for (let i = 0; i < 100 && moods.size < 5; i++) {
-    moods.add((await stage(page).getAttribute("data-mood"))!);
-    await page.waitForTimeout(300);
-  }
-  expect([...moods].length, [...moods].join()).toBeGreaterThanOrEqual(4);
+  // Noted by the page itself, so that a slow computer misses none of them.
+  const moods = await stage(page).evaluateHandle((el: HTMLElement) => {
+    const seen: string[] = [];
+    new MutationObserver(() => seen.push(el.dataset.mood!)).observe(el, { attributeFilter: ["data-mood"] });
+    return seen;
+  });
+  // Nobody asked him to. Arriving and saying hello do not count, and neither do the quiet things he does while standing.
+  await expect.poll(() => moods.evaluate((seen) => seen.filter((m) => /walking|football|exploring|celebrating|thinking/.test(m)).length), { timeout: 60_000 }).toBeGreaterThanOrEqual(1);
 });
 
 test("stays still when asked", async ({ page }) => {

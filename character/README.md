@@ -19,8 +19,8 @@ feet that stay planted, hands that reach what they touch, a ball that rolls exac
 | `mini-harshith.blend` | The finished, rigged and animated character, ready to open and edit |
 | `reference/` | All four sides, faces, movements and wardrobe |
 
-**To change his looks, use the avatar editor in the Studio.** It needs none of this. Come here to change his shape or
-his movements.
+His colours, hair, clothes and habits are settings of the site (`avatar` in the content), so changing them needs none of
+this. The form for them in the Studio is still to be built. Come here to change his shape or his movements.
 
 Added to the original design: short hair, glasses, the t-shirt worn on its own, and bending toes, back and laptop lid.
 They are extras in the editor; the original outfit is what he wears by default. No photograph is stored here or inside

@@ -12,10 +12,14 @@ A stage is marked **Done** only after its checks have been run. Anything unverif
 | 5 | Character behaviour on the site | Done |
 | 6 | Interactive skills and project pages | Done |
 | 7 | AI portfolio guide (text and voice) | Done. The two paid OpenAI services are written and tested against a stand-in, not yet against OpenAI |
-| 8 | Portfolio Studio (`/admin`) and database | Not started |
-| 9 | Security, performance, accessibility, release | Not started |
+| 8 | Portfolio Studio (`/admin`) and database | Done, except the avatar editor. Tested against a stand-in for Supabase, not yet against a real project |
+| 9 | Security, performance, accessibility, release | Moved into the last phase of the new brief below |
 
 The written brief ends partway through Stage 5. Stages 5 to 9 are derived from its sections 9 to 23.
+
+**New direction, 25 December 2026.** The owner's new brief turns the site into an interactive 3D workspace with a realistic
+avatar, narration, technical case studies and visitor analytics. It is built on a branch of its own, on top of the content,
+guide and Studio made here. This branch keeps the present design as it is.
 
 ## Stage 1: decisions
 
@@ -93,6 +97,19 @@ Mini Harshith answers questions, moves the page and points. He is a labelled AI 
 - **Privacy**: a note says where the sound goes before the microphone is opened, once for each service. Nothing said or typed is stored or logged here.
 - 208 unit and 41 browser tests pass, among them: the example in the brief, a tour that waits when the visitor scrolls, keyboard only, phone, reduced motion, no 3D, a blocked microphone, and a live call with a second endpoint in place of OpenAI, checking that the microphone closes with it.
 - Not checked: real OpenAI answers, a real voice call, a physical phone, a real microphone.
+
+## Stage 8: checks run
+
+The Studio edits everything on the site: profile, projects, skills, achievements, résumé, files, the guide, sections and
+colour. Draft, preview, check, publish, history and restore. Visitors and the guide read the same published version.
+
+- **Who gets in.** One owner, checked by the server for every page and every action, and again by the database's own rules. Tried as nobody, as someone else with a valid account, with a stolen preview cookie and with an altered session: 18 tests go through every action. Eight wrong passwords in 15 minutes close the door for a while.
+- **The database** runs its real migration in the tests, on Postgres inside Node. Its tables cannot be reached from outside at all; the functions that can be called give drafts, files and counts to the owner only.
+- **Files** go straight from the browser to private storage. The server then reads the first bytes, throws away anything that is not what it claims, and copies a file to the public side only when it is published. Pictures are made smaller, and what a camera writes into them, such as the place, is left behind.
+- **Counts** say how often something was opened, never by whom. No cookie, no address, nothing that was typed.
+- 269 unit tests, 41 browser tests of the site and 24 of the Studio pass, on desktop and at 390 px.
+- Found and fixed on the way: pages could be drawn twice for slow visitors (19 of 36 cold previews before, 0 of 40 after); text typed before the Studio had loaded could be lost; saving while the preview was loading left it empty; the same question could be under two approved answers.
+- Not checked: a real Supabase project, a physical phone.
 
 ## Content audit
 

@@ -6,36 +6,38 @@ import { notFound } from "next/navigation";
 import { Demo } from "@/components/demos/Demo";
 import { Flow, MaargGraph } from "@/components/Diagrams";
 import { Reveal } from "@/components/Motion";
-import { getContent, visible } from "@/lib/content";
+import { getContent, getLive, visible } from "@/lib/content";
+import type { Content } from "@/lib/content/schema";
 import { SITE_URL } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
-const studies = async () => visible(await getContent()).projects.filter((p) => p.featured);
+const studies = (c: Content) => visible(c).projects.filter((p) => p.featured);
 
-export const generateStaticParams = async () => (await studies()).map(({ id }) => ({ slug: id }));
+export const generateStaticParams = async () => studies(await getLive()).map(({ id }) => ({ slug: id }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const p = (await studies()).find((x) => x.id === slug);
+  const c = await getContent(), p = studies(c).find((x) => x.id === slug);
   if (!p) return {};
-  const title = `${p.name} case study`;
+  const title = `${p.name} case study`, images = [p.shots[0]?.src ?? c.profile.share.src];
   return {
     title,
     description: p.summary,
     alternates: { canonical: `/projects/${slug}` },
-    openGraph: { type: "article", title, description: p.summary, url: `/projects/${slug}`, images: [p.shots[0]?.src ?? "/opengraph-image.jpg"] },
+    openGraph: { type: "article", title, description: p.summary, url: `/projects/${slug}`, images },
+    twitter: { card: "summary_large_image", title, description: p.summary, images },
   };
 }
 
 export default async function CaseStudy({ params }: Props) {
   const { slug } = await params;
-  const all = await studies();
+  const c = await getContent(), { profile } = c;
+  const all = studies(c);
   const i = all.findIndex((x) => x.id === slug);
   if (i < 0) notFound();
   const p = all[i];
   const next = all[(i + 1) % all.length];
-  const { profile } = await getContent();
   const about = {
     "@context": "https://schema.org",
     "@type": p.code ? "SoftwareSourceCode" : "SoftwareApplication",
@@ -57,7 +59,7 @@ export default async function CaseStudy({ params }: Props) {
         <div className="links">
           {p.live && <a className="btn solid" href={p.live}>Open live site <ArrowUpRight size={17} aria-hidden /></a>}
           {p.code && <a className={p.live ? "btn" : "btn solid"} href={p.code}>View code <ArrowUpRight size={17} aria-hidden /></a>}
-          <a className="btn" href="#how-it-works" data-ask="">Ask his AI guide</a>
+          {c.site.guide && <a className="btn" href="#how-it-works" data-ask="">Ask his AI guide</a>}
         </div>
       </header>
 
@@ -84,7 +86,15 @@ export default async function CaseStudy({ params }: Props) {
         <h2>How it works</h2>
         {p.id === "maarg" && <MaargGraph />}
         <Flow steps={p.steps} />
+        {p.diagram && <Reveal className="frame drawing"><Image src={p.diagram.src} alt={p.diagram.alt} width={1440} height={900} sizes="(max-width: 900px) 100vw, 90vw" /></Reveal>}
       </section>
+
+      {p.video && (
+        <figure className="film" id="video">
+          <video src={p.video.src} controls playsInline preload="metadata" aria-label={p.video.about} />
+          <figcaption>{p.video.about}</figcaption>
+        </figure>
+      )}
 
       {p.demo && <Demo kind={p.demo} />}
 
@@ -104,10 +114,10 @@ export default async function CaseStudy({ params }: Props) {
       )}
 
       <div className="pair">
-        {p.challenges.length > 0 && <Reveal id="challenges"><h2>What was hard</h2><ul className="plain">{p.challenges.map((c) => <li key={c}>{c}</li>)}</ul></Reveal>}
+        {p.challenges.length > 0 && <Reveal id="challenges"><h2>What was hard</h2><ul className="plain">{p.challenges.map((x) => <li key={x}>{x}</li>)}</ul></Reveal>}
         <Reveal delay={80}>
-          {p.results.length > 0 && <div id="results"><h2>Where it stands</h2><ul className="plain">{p.results.map((c) => <li key={c}>{c}</li>)}</ul></div>}
-          {p.next.length > 0 && <div id="next-steps" className={p.results.length ? "spaced" : undefined}><h2>What I would do next</h2><ul className="plain">{p.next.map((c) => <li key={c}>{c}</li>)}</ul></div>}
+          {p.results.length > 0 && <div id="results"><h2>Where it stands</h2><ul className="plain">{p.results.map((x) => <li key={x}>{x}</li>)}</ul></div>}
+          {p.next.length > 0 && <div id="next-steps" className={p.results.length ? "spaced" : undefined}><h2>What I would do next</h2><ul className="plain">{p.next.map((x) => <li key={x}>{x}</li>)}</ul></div>}
         </Reveal>
       </div>
 

@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { ProjectIndex } from "@/components/ProjectIndex";
 import { getContent, visible } from "@/lib/content";
 
-const description = "Every project by Harshith Kumar, by type and by technology.";
-export const metadata: Metadata = {
-  title: "Projects",
-  description,
-  alternates: { canonical: "/projects" },
-  openGraph: { title: "Projects", description, url: "/projects", images: ["/opengraph-image.jpg"] },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { profile: p } = await getContent(), title = "Projects", description = `Every project by ${p.name}, by type and by technology.`, images = [p.share.src];
+  return {
+    title, description, alternates: { canonical: "/projects" },
+    openGraph: { type: "website", title, description, url: "/projects", images }, twitter: { card: "summary_large_image", title, description, images },
+  };
+}
 
 export default async function Projects() {
   const { projects } = visible(await getContent());

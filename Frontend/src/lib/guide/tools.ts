@@ -17,7 +17,7 @@ export type Call = { tool: ToolName; value?: string };
 export const HOME_PARTS = { cube: "the cube", portrait: "his picture", "contact-form": "the contact form", email: "his email address" };
 export const CASE_PARTS = {
   problem: "the problem", approach: "the approach", features: "what it does", "how-it-works": "how it works", demo: "the working demo",
-  screenshots: "the screenshots", decisions: "the decisions", challenges: "what was hard", results: "where it stands",
+  video: "the video", screenshots: "the screenshots", decisions: "the decisions", challenges: "what was hard", results: "where it stands",
   "next-steps": "what comes next", "built-with": "what it is built with", role: "his part",
 };
 const PARTS: Record<string, string> = { ...HOME_PARTS, ...CASE_PARTS };
@@ -89,6 +89,14 @@ export function check(name: unknown, args: unknown, c: Content): Call | null {
 /** The same check for a call written as { tool, value }. */
 export const checkCall = (call: { tool: string; value?: string | null }, c: Content) =>
   check(call.tool, { [Object.hasOwn(TOOLS, call.tool) ? TOOLS[call.tool as ToolName].arg ?? "" : ""]: call.value }, c);
+
+/** What a call brings up, for the owner's counts. Nothing for calls that only move him. */
+export function brings({ tool, value }: Call) {
+  if (tool === "show_project" || tool === "explain_project") return `project/${value}`;
+  if (tool === "show_skill") return `skill/${value}`;
+  const section = { navigate_to_section: value, show_achievements: "achievements", show_certifications: "certifications", show_contact: "contact" }[tool as string];
+  return section ? `section/${section}` : null;
+}
 
 export const receipt = (call: Call, c: Content) => TOOLS[call.tool].done?.(c, call.value ?? "") ?? null;
 

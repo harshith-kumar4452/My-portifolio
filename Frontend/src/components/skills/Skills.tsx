@@ -7,7 +7,9 @@ import type { Skill } from "@/lib/content/schema";
 import type { BallScene } from "./scene";
 
 type Props = {
-  title: string;
+  heading: ReactNode;
+  /** Whether they may be thrown about in 3D at all. */
+  balls: boolean;
   skills: Skill[];
   icons: Record<string, ReactNode>;
   projects: Record<string, { name: string; href: string }>;
@@ -30,7 +32,7 @@ const saving = () => {
 const playsByItself = () => matchMedia("(min-width: 901px)").matches && allowsMotion() && !saving() && hasWebGL();
 const mayPlay = () => allowsMotion() && hasWebGL();
 
-export function Skills({ title, skills, icons, projects }: Props) {
+export function Skills({ heading, balls: allowed, skills, icons, projects }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const automatic = useSyncExternalStore(nothing, playsByItself, () => false);
   const possible = useSyncExternalStore(nothing, mayPlay, () => false);
@@ -40,7 +42,7 @@ export function Skills({ title, skills, icons, projects }: Props) {
   const [group, setGroup] = useState<Skill["group"] | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
 
-  const play = !failed && (automatic || asked);
+  const play = allowed && !failed && (automatic || asked);
   const groups = useMemo(() => [...new Set(skills.map((s) => s.group))], [skills]);
   const balls = useMemo(() => skills.map((s) => ({ id: s.id, name: s.name, color: COLORS[s.group] })), [skills]);
   const lined = useMemo(() => skills.filter((s) => s.group === group).map((s) => s.id), [skills, group]);
@@ -97,7 +99,7 @@ export function Skills({ title, skills, icons, projects }: Props) {
 
   return (
     <div className="skills" data-play={play || undefined} data-ready={(play && !!scene) || undefined}>
-      <Reveal><h2>{title}</h2></Reveal>
+      <Reveal>{heading}</Reveal>
 
       {play && (
         <div className="skill-tabs" role="group" aria-label="Kinds of skill">
@@ -108,7 +110,7 @@ export function Skills({ title, skills, icons, projects }: Props) {
           ))}
         </div>
       )}
-      {!play && possible && (
+      {!play && allowed && possible && (
         <button type="button" className="btn skill-ask" onClick={() => setAsked(true)}>Play with these in 3D</button>
       )}
 

@@ -1,0 +1,5 @@
+{
+  "about": "Accounts that exist only in the stand-in on this computer. They open nothing anywhere else.",
+  "owner": { "email": "owner@studio.test", "password": "local-owner-quiff-41" },
+  "stranger": { "email": "stranger@studio.test", "password": "local-stranger-quiff-17" }
+}

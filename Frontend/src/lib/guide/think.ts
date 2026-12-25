@@ -31,7 +31,7 @@ export type Context = {
   section?: string;
   touring?: boolean;
   /** Why he cannot move, if he cannot: hidden by the visitor, or only a picture on this device. */
-  absent?: "hidden" | "still";
+  absent?: "hidden" | "still" | "off";
   /** What the last answer was about, and what it offered. */
   topic?: Topic;
   offered?: string[];
@@ -385,9 +385,10 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
   const contact = () => section("contact", `The quickest way is the form here, which goes straight to him, or email at ${profile.email}. He is also on LinkedIn, GitHub and LeetCode.`, {
     links: [mail, socials.linkedin, socials.github, socials.leetcode], next: ["Show me his résumé", "Is he available for an internship?", "Give me the quick tour"],
   });
-  const privacy = service.text
+  const privacy = (service.text
     ? "I answer most questions inside your browser. When I am not sure, the question goes to OpenAI to be worded, without your name or address. This site keeps no copy of what you ask."
-    : "Your questions are answered inside your browser and are not sent anywhere. If you use the microphone, your browser turns speech into text, and some browsers send the sound to their maker to do that.";
+    : "Your questions are answered inside your browser and are not sent anywhere. If you use the microphone, your browser turns speech into text, and some browsers send the sound to their maker to do that.")
+    + (c.site.counting ? " The site counts visits and how often things are opened or asked for, but not by whom." : "");
   const minutes = (stops: Content["guide"]["quickTour"]) => {
     const m = Math.round(stops.reduce((n, s) => n + s.say.split(" ").length / 150 + 0.04, 0));
     return m <= 1 ? "a minute" : howMany(m, "minute");
@@ -604,6 +605,7 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
     if (length <= 7) for (const [move, re, text] of MOVE_WORDS) if (re.test(q)) {
       const next = openers().slice(0, 3);
       if (ctx.absent === "hidden") return reply("You have me hidden. Bring me back from the controls and ask again.", { next });
+      if (ctx.absent === "off") return reply("On this site I am only words, so I owe you that one.", { next });
       if (ctx.absent) return reply("I cannot move on this device right now, so I owe you that one.", { next });
       return reply(text, { calls: [go("trigger_character_animation", move)], next });
     }

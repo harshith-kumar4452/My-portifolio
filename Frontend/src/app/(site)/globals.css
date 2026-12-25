@@ -45,6 +45,7 @@ h1, h2, h3, .brand, .award strong, .next strong {
 h2 { font-size: clamp(2.3rem, 5.6vw, 5.4rem); max-width: 14ch; }
 h3 { font-size: clamp(1.35rem, 2vw, 1.9rem); line-height: 1.12; letter-spacing: -0.02em; }
 em { font-style: normal; color: var(--lime); }
+.light em { color: var(--ink); background: var(--lime); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 0.12em; }
 p { text-wrap: pretty; }
 ::selection { background: var(--lime); color: var(--ink); }
 :focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; border-radius: 4px; }
@@ -213,6 +214,9 @@ section { padding: var(--space) var(--gutter); background: var(--bg); color: var
 .award.first strong { color: var(--lime); }
 .award p, .award time { color: var(--muted); }
 .award p { margin-top: 0.4rem; }
+.proof { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; }
+.award .proof a { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.25rem; color: var(--fg); font-weight: 600; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.3em; }
+.award .proof a:hover { text-decoration-color: var(--lime); }
 
 /* Skills. As a list, every group is open. In play, the balls live in the stage and one group lines up at a time. */
 .stack { padding-top: 0; scroll-margin-top: 2.5rem; }
@@ -260,7 +264,7 @@ section { padding: var(--space) var(--gutter); background: var(--bg); color: var
 [data-play] .skill-group > ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4rem, 8.6rem)); gap: 1rem 0; }
 [data-play] .skill-group > ul button { display: grid; justify-items: center; gap: 0.55rem; width: 100%; font-size: 1.05rem; line-height: 1.25; text-align: center; }
 [data-play] .skill-ball { display: grid; place-items: center; width: 100%; height: 7.2rem; }
-[data-play] .skill-ball svg { width: 5.4rem; height: 5.4rem; padding: 1.4rem; border-radius: 50%; background: var(--ball); color: var(--ink); }
+[data-play] .skill-ball :is(svg, img) { width: 5.4rem; height: 5.4rem; padding: 1.4rem; border-radius: 50%; background: var(--ball); color: var(--ink); object-fit: contain; }
 [data-ready] .skill-ball > * { visibility: hidden; }
 [data-play] .skill-detail { margin-top: 1.5rem; }
 
@@ -297,6 +301,10 @@ section { padding: var(--space) var(--gutter); background: var(--bg); color: var
 .plain li { padding: 0.8rem 0; border-top: 1px solid var(--line); }
 .how { display: grid; gap: clamp(2.5rem, 5vw, 4rem); padding-block: clamp(4rem, 9vw, 8rem); }
 .how .graph { max-width: 60rem; }
+.drawing { padding: clamp(0.75rem, 2vw, 2rem); background: #fff; }
+.film { padding: 0 var(--gutter); }
+.film video { width: 100%; max-height: 82svh; border-radius: 1rem; background: #000; }
+.film figcaption { margin-top: 0.8rem; color: var(--muted); }
 .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; padding: clamp(4rem, 9vw, 8rem) var(--gutter) 0; }
 .back { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin-bottom: 0.5rem; font-weight: 600; }
 .back svg { transition: translate 0.3s var(--ease); }
@@ -442,6 +450,12 @@ section { padding: var(--space) var(--gutter); background: var(--bg); color: var
 .dock-face:hover { scale: 1.05; }
 .dock-face img { width: 3.5rem; height: 3.5rem; border-radius: 50%; object-fit: cover; }
 .dock-face span { padding: 0 1.25rem 0 0.55rem; }
+.dock .guide-more { right: 0; color: var(--paper); }
+
+/* Only for the owner, while a draft is being looked at */
+.preview-bar { position: fixed; left: 1rem; bottom: 1rem; z-index: 25; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; max-width: calc(100vw - 7rem); padding: 0.6rem 0.6rem 0.6rem 1.3rem; border-radius: 1.8rem; background: #fff; color: var(--ink); box-shadow: 0 4px 24px #0007; font-weight: 600; }
+.preview-bar .btn { min-height: 2.75rem; border-color: #18171540; }
+.preview-bar .btn:hover { background: var(--ink); color: #fff; }
 
 /* The guide: a low bar, so that the page stays in view above it. Its top edge is Mini Harshith's stage. */
 .guide { position: fixed; right: 1rem; bottom: calc(1rem + var(--keys, 0px)); z-index: 18; display: grid; grid-template-columns: 14.5rem minmax(0, 1fr) auto; width: min(62rem, 100vw - 2rem); border: 1px solid var(--line); border-radius: 1.5rem; background: var(--ink-2); color: var(--paper); box-shadow: 0 24px 70px #000a; animation: guide-in 0.35s var(--ease) both; }
@@ -564,7 +578,7 @@ section { padding: var(--space) var(--gutter); background: var(--bg); color: var
   [data-play] .skill-stage { min-height: 52rem; padding-bottom: 13rem; }
   [data-play] .skill-group > ul { grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr)); }
   [data-play] .skill-ball { height: 4.6rem; }
-  [data-play] .skill-ball svg { width: 3.4rem; height: 3.4rem; padding: 0.85rem; }
+  [data-play] .skill-ball :is(svg, img) { width: 3.4rem; height: 3.4rem; padding: 0.85rem; }
   .education .when { margin-bottom: 1rem; }
   .award { grid-template-columns: 1fr; gap: 0.7rem; }
 }

@@ -2,7 +2,7 @@ import type { Content } from "@/lib/content/schema";
 import type { Hearing } from "./speech";
 import { sleep, type inFront } from "./stage";
 import { createGuide, type Context, type Control, type Link, type Reply, type Topic } from "./think";
-import { check, checkCall, receipt, type Call } from "./tools";
+import { brings, check, checkCall, receipt, type Call } from "./tools";
 
 /**
  * One visitor's conversation with the guide: what has been said, what he is doing now, the tour, and whose turn it is.
@@ -58,6 +58,8 @@ export type Parts = {
   consult(question: string, history: Turn[], page: string | undefined, signal: AbortSignal): Promise<Pick<Reply, "text" | "calls" | "next"> | null>;
   connect(on: LiveEvents, signal: AbortSignal): Promise<LiveCall>;
   close(): void;
+  /** For the owner's counts: that something was asked and what it brought up, never the question. */
+  count?(event: "question" | "call" | "asked", subject?: string): void;
 };
 export type LiveEvents = {
   status(status: Status): void;
@@ -168,6 +170,7 @@ export class Session {
     const context: Context = { ...this.parts.body.front(), touring: !!this.state.tour, topic: this.topic, offered: this.state.next, asked: this.asked };
     const rules = this.guide.think(q, context);
     if (rules.control) return this.obey(rules.control);
+    this.parts.count?.("question");
     const history = this.history();
     this.add({ mine: true, text: q });
     this.asked = [...this.asked, q].slice(-20);
@@ -188,10 +191,15 @@ export class Session {
   private async answer(reply: Reply, signal: AbortSignal) {
     const tour = reply.calls.find((c) => c.tool === "start_quick_tour" || c.tool === "start_guided_tour");
     if (tour) return this.tour(tour.tool === "start_quick_tour" ? "quickTour" : "fullTour");
+    this.note(reply.calls);
     this.topic = reply.topic ?? this.topic;
     const id = this.add({ text: reply.text, links: reply.links, calls: reply.calls });
     this.set({ next: [...(this.state.tour ? [CONTINUE] : []), ...reply.next].slice(0, 4) });
     await this.deliver(id, reply.text, reply.calls, signal);
+  }
+
+  private note(calls: Call[]) {
+    for (const what of new Set(calls.map(brings))) if (what) this.parts.count?.("asked", what);
   }
 
   /** Says a line and does what goes with it at the same time. */
@@ -391,6 +399,7 @@ export class Session {
       }, line.signal);
       if (line.signal.aborted) return call.end();
       this.call = call;
+      this.parts.count?.("call");
       this.set({ live: true, muted: false, status: "listening" });
       pose();
     } catch (e) {
@@ -417,6 +426,7 @@ export class Session {
       const stops = content.guide[call.tool === "start_quick_tour" ? "quickTour" : "fullTour"];
       return `Lead the tour yourself. At each stop call show_project or navigate_to_section first, then say the line in your own words, then go straight on to the next stop. Stop at once if the visitor speaks. Stops: ${JSON.stringify(stops)}`;
     }
+    this.note([call]);
     const signal = this.run.signal;
     const work = body.act([call], signal).then(([worked]) => worked).finally(finished);
     const done = await Promise.race([work, sleep(1500, signal).then(() => true, () => false)]);

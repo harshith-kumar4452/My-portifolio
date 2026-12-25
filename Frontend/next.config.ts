@@ -1,8 +1,23 @@
 import type { NextConfig } from "next";
 
+/** Where uploaded files are kept, once the Studio is connected. Pictures from anywhere else are refused. */
+const store = process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL) : null;
+
+const local = store?.hostname === "127.0.0.1"; // the stand-in on the owner's own computer
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  images: { formats: ["image/avif", "image/webp"] },
+  // What is published to the stand-in is gone when it stops, so no page made from it may stay behind.
+  experimental: { isrFlushToDisk: !local },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    ...(store && {
+      remotePatterns: ["public/site", "sign/studio"].map((place) => ({
+        protocol: store.protocol.slice(0, -1) as "http" | "https", hostname: store.hostname, port: store.port, pathname: `/storage/v1/object/${place}/**`,
+      })),
+      dangerouslyAllowLocalIP: local,
+    }),
+  },
   // The previous site had separate pages; keep those links working.
   async redirects() {
     return [

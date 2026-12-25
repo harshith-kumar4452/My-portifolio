@@ -103,6 +103,10 @@ export function short(name: string) {
   return capitals.length > 1 && capitals.length < 5 ? capitals : name.slice(0, 3);
 }
 
+/** Waits for the logos that are pictures. One that does not arrive is replaced by letters. */
+export const picturesReady = (stage: HTMLElement) =>
+  Promise.all([...stage.querySelectorAll<HTMLImageElement>("[data-slot] img")].map((img) => img.decode().catch(() => {})));
+
 /** All the logos on one sheet. Their shapes come from the icons already on the page, so nothing is downloaded twice. */
 function sheet(looks: BallLook[], across: number, stage: HTMLElement | null) {
   const canvas = document.createElement("canvas");
@@ -115,8 +119,11 @@ function sheet(looks: BallLook[], across: number, stage: HTMLElement | null) {
     c.fillRect(0, 0, CELL, CELL);
     const { r, g, b } = new THREE.Color(color);
     c.fillStyle = 0.21 * r + 0.72 * g + 0.07 * b > 0.24 ? INK : "#ffffff";
-    const path = stage?.querySelector(`[data-slot="${id}"] path`)?.getAttribute("d");
-    if (path) {
+    const slot = stage?.querySelector(`[data-slot="${id}"]`), path = slot?.querySelector("path")?.getAttribute("d"), picture = slot?.querySelector("img");
+    if (picture?.naturalWidth) {
+      const { naturalWidth: w, naturalHeight: h } = picture, fit = (CELL * 0.6) / Math.max(w, h);
+      c.drawImage(picture, (CELL - w * fit) / 2, (CELL - h * fit) / 2, w * fit, h * fit);
+    } else if (path) {
       const size = CELL * 0.55;
       c.translate((CELL - size) / 2, (CELL - size) / 2);
       c.scale(size / 24, size / 24);

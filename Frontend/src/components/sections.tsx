@@ -8,24 +8,27 @@ import { Flow, MaargGraph } from "@/components/Diagrams";
 import { Parallax, Reveal } from "@/components/Motion";
 import { Skills } from "@/components/skills/Skills";
 import { TechIcon } from "@/components/TechIcon";
-import type { Content, Project, SectionId } from "@/lib/content/schema";
+import type { Content, Project, Section, SectionId } from "@/lib/content/schema";
 
-type Props = { c: Content; title: string };
+type Props = { c: Content; section: Section };
 
-export function Hero({ c: { profile: p } }: { c: Content }) {
+const Title = ({ section: { title, accent } }: { section: Section }) => <h2>{title}{accent && <> <em>{accent}</em></>}</h2>;
+
+export function Hero({ c }: { c: Content }) {
+  const { profile: p } = c, shown = (id: SectionId) => c.sections.some((s) => s.id === id);
   return (
     <section className="hero" id="home">
       <div className="hero-text">
         <h1>{p.headline} <em>{p.accent}</em></h1>
         <div className="hero-intro">
-          <Image src="/assets/img/harshith.webp" alt={p.name} width={640} height={853} sizes="112px" loading="eager" />
+          <Image src={p.photo.src} alt={p.name} width={640} height={853} sizes="112px" loading="eager" />
           <p>{p.intro}</p>
         </div>
         <div className="links">
-          <a className="btn solid" href="#work">Explore projects <ArrowDown size={17} aria-hidden /></a>
+          {shown("work") && <a className="btn solid" href="#work">Explore projects <ArrowDown size={17} aria-hidden /></a>}
           <a className="btn" href={p.resume}>View résumé</a>
-          <a className="btn" href="#contact">Contact</a>
-          <a className="btn" href="#about" data-ask="Give me the quick tour">One-minute tour <Play size={15} aria-hidden /></a>
+          {shown("contact") && <a className="btn" href="#contact">Contact</a>}
+          {c.site.guide && c.guide.quickTour.length > 0 && <a className="btn" href="#about" data-ask="Give me the quick tour">One-minute tour <Play size={15} aria-hidden /></a>}
         </div>
       </div>
       <Cube />
@@ -45,7 +48,7 @@ function About({ c: { profile: p } }: Props) {
   return (
     <section className="about light" id="about">
       <Parallax className="portrait">
-        <Image src="/assets/img/harshith.webp" alt="Harshith sitting at a table with arms folded" width={640} height={853} sizes="(max-width: 800px) 100vw, 40vw" />
+        <Image src={p.photo.src} alt={p.photo.alt} width={640} height={853} sizes="(max-width: 800px) 100vw, 40vw" />
       </Parallax>
       <Reveal className="about-text">
         <h2>{p.aboutTitle}</h2>
@@ -115,11 +118,11 @@ function Featured({ p }: { p: Project }) {
   );
 }
 
-function Work({ c, title }: Props) {
+function Work({ c, section }: Props) {
   const more = c.projects.filter((p) => !p.featured);
   return (
     <section className="work" id="work">
-      <Reveal><h2>{title}</h2></Reveal>
+      <Reveal><Title section={section} /></Reveal>
       {c.projects.filter((p) => p.featured).map((p) => <Featured key={p.id} p={p} />)}
       <div className="more">
         {more.length > 0 && <h3>Also built</h3>}
@@ -141,10 +144,10 @@ function Work({ c, title }: Props) {
   );
 }
 
-function Experience({ c, title }: Props) {
+function Experience({ c, section }: Props) {
   return (
     <section className="leadership light" id="experience">
-      <Reveal><h2>{title}</h2></Reveal>
+      <Reveal><Title section={section} /></Reveal>
       <ol>
         {c.experience.map((e, i) => (
           <li key={e.role + e.org}><Reveal delay={i * 80}><h3>{e.role}</h3><p className="org">{e.org}, {e.when}</p><p>{e.text}</p></Reveal></li>
@@ -154,10 +157,10 @@ function Experience({ c, title }: Props) {
   );
 }
 
-function Leadership({ c, title }: Props) {
+function Leadership({ c, section }: Props) {
   return (
     <section className="leadership light" id="leadership">
-      <Reveal><h2>{title}</h2></Reveal>
+      <Reveal><Title section={section} /></Reveal>
       <ol>
         {c.leadership.map((l, i) => (
           <li key={l.role + l.org}><Reveal delay={i * 80}><h3>{l.role}</h3><p className="org">{l.org}</p><p>{l.text}</p></Reveal></li>
@@ -167,16 +170,27 @@ function Leadership({ c, title }: Props) {
   );
 }
 
-function Achievements({ c, title }: Props) {
+/** Where a result or a certificate can be checked. */
+function Proof({ of: { title, link, file } }: { of: Pick<Content["achievements"][number], "title" | "link" | "file"> }) {
+  if (!link && !file) return null;
+  return (
+    <p className="proof">
+      {link && <a href={link} aria-label={`Verify ${title}`}>Verify <ArrowUpRight size={16} aria-hidden /></a>}
+      {file && <a href={file} aria-label={`Certificate for ${title}`}>Certificate <ArrowUpRight size={16} aria-hidden /></a>}
+    </p>
+  );
+}
+
+function Achievements({ c, section }: Props) {
   return (
     <section className="achievements" id="achievements">
-      <Reveal><h2>{title}</h2></Reveal>
+      <Reveal><Title section={section} /></Reveal>
       <ol>
         {c.achievements.map((a) => (
           <li key={a.title}>
             <Reveal className={a.place === "1st place" ? "award first" : "award"}>
               <strong>{a.place}</strong>
-              <div><h3>{a.title}</h3><p>{a.text}</p></div>
+              <div><h3>{a.title}</h3><p>{a.text}</p><Proof of={a} /></div>
               <time>{a.date}</time>
             </Reveal>
           </li>
@@ -186,16 +200,16 @@ function Achievements({ c, title }: Props) {
   );
 }
 
-function Certifications({ c, title }: Props) {
+function Certifications({ c, section }: Props) {
   return (
     <section className="achievements" id="certifications">
-      <Reveal><h2>{title}</h2></Reveal>
+      <Reveal><Title section={section} /></Reveal>
       <ol>
         {c.certifications.map((a) => (
           <li key={a.title + a.issuer}>
             <Reveal className="award">
-              <h3>{a.link ? <a href={a.link}>{a.title}</a> : a.title}</h3>
-              <p>{a.issuer}</p>
+              <h3>{a.title}</h3>
+              <div><p>{a.issuer}</p><Proof of={a} /></div>
               <time>{a.date}</time>
             </Reveal>
           </li>
@@ -205,23 +219,24 @@ function Certifications({ c, title }: Props) {
   );
 }
 
-function Stack({ c, title }: Props) {
+function Stack({ c, section }: Props) {
   return (
     <section className="stack" id="stack">
       <Skills
-        title={title}
+        heading={<Title section={section} />}
+        balls={c.site.balls}
         skills={c.skills}
-        icons={Object.fromEntries(c.skills.map((s) => [s.id, <TechIcon key={s.id} name={s.name} />]))}
+        icons={Object.fromEntries(c.skills.map((s) => [s.id, <TechIcon key={s.id} name={s.name} own={s.icon} />]))}
         projects={Object.fromEntries(c.projects.map((p) => [p.id, { name: p.name, href: p.featured ? `/projects/${p.id}` : (p.live ?? p.code ?? "/projects") }]))}
       />
     </section>
   );
 }
 
-function Education({ c, title }: Props) {
+function Education({ c, section }: Props) {
   return (
     <section className="education light" id="education">
-      <Reveal><h2>{title}</h2></Reveal>
+      <Reveal><Title section={section} /></Reveal>
       <ol>
         {c.education.map((e, i) => (
           <li key={e.school}>
@@ -238,11 +253,11 @@ function Education({ c, title }: Props) {
   );
 }
 
-function Contact({ c: { profile: p }, title }: Props) {
+function Contact({ c: { profile: p }, section }: Props) {
   return (
     <section className="contact" id="contact">
       <Reveal className="contact-text">
-        <h2>{title} <em>Let&rsquo;s build it.</em></h2>
+        <Title section={section} />
         <a className="mail" href={`mailto:${p.email}`}>{p.email}</a>
         <div className="links">
           <a className="btn" href={p.github}>GitHub</a>

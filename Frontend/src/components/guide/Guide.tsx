@@ -7,6 +7,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
 import type { Content } from "@/lib/content/schema";
+import { count, countOnce } from "@/lib/count";
 import { connect } from "@/lib/guide/live";
 import { Session, type Ear, type Line, type Parts, type Status } from "@/lib/guide/session";
 import { canListen, canSpeak, listen, say } from "@/lib/guide/speech";
@@ -23,7 +24,7 @@ type Props = {
   /** Something to ask as soon as the window opens. */
   first: { text: string } | null;
   /** Why he cannot move, if he cannot. */
-  absent(): "hidden" | "still" | undefined;
+  absent(): "hidden" | "still" | "off" | undefined;
   /** Buttons for Mini Harshith himself: keep still, hide and so on. */
   controls: ReactNode;
   onClose(): void;
@@ -71,7 +72,7 @@ export default function Guide({ face, director, ready, open, first, absent, cont
     fetch("/api/guide").then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).then(({ content, service }: { content: Content; service: { text: boolean; voice: boolean } }) => {
       if (!live) return;
       const mouth = () => director.current?.mouth;
-      const reach = { go: (path: string) => router.push(path), him: () => director.current, panel: () => panel.current, resume: () => setResume(content.profile.resume) };
+      const reach = { go: (path: string) => router.push(path), him: () => director.current, panel: () => panel.current, resume: () => { countOnce("resume", "opened"); setResume(content.profile.resume); } };
       made = new Session({
         content, service, can: { listen: canListen(), speak: canSpeak() },
         body: {
@@ -85,6 +86,7 @@ export default function Guide({ face, director, ready, open, first, absent, cont
         consult,
         connect: (on, signal) => connect(on, mouth, signal),
         close: onClose,
+        count,
       }, readPrefs());
       setSession(made);
     }).catch(() => { if (live) setFailed(true); });
@@ -214,7 +216,7 @@ function Talk({ face, session, controls, director, onClose }: { face: string; se
           </button>
         )}
         {s.live && <button type="button" aria-pressed={s.muted} aria-label="Mute the microphone" title={s.muted ? "The microphone is off" : "The microphone is on"} onClick={() => session.mute()}><MicOff aria-hidden /></button>}
-        <button type="button" ref={menu} aria-expanded={more} aria-controls="guide-more" aria-label="Mini Harshith controls" title="Controls" onClick={() => setMore(!more)}><SlidersHorizontal aria-hidden /></button>
+        {(controls || canListen()) && <button type="button" ref={menu} aria-expanded={more} aria-controls="guide-more" aria-label="Mini Harshith controls" title="Controls" onClick={() => setMore(!more)}><SlidersHorizontal aria-hidden /></button>}
         <button type="button" aria-label="Close the guide" title="Close" onClick={onClose}><X aria-hidden /></button>
       </Head>
 

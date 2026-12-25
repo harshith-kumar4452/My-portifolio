@@ -183,7 +183,7 @@ test.describe("a live call", () => {
     await open(page);
     await speak(page).click();
     await page.getByRole("button", { name: "Use the microphone" }).click();
-    await expect(guide(page)).toContainText("Your browser turns your speech into text");
+    await expect(guide(page)).toContainText("Your browser turns your speech into text", { timeout: 20_000 }); // Chrome can take seconds over its first call
     expect(await page.evaluate(() => window.world.tracks.map((t) => t.readyState))).toEqual(["ended"]);
     await page.getByRole("button", { name: "Use the microphone" }).click();
     await page.evaluate(() => window.world.ear!.words("who are you"));

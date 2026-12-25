@@ -13,5 +13,5 @@ export default defineConfig({
       "server-only": here("./tests/empty.ts"),
     },
   },
-  test: { include: ["tests/unit/**/*.test.{ts,tsx}"], environment: "node" },
+  test: { include: ["tests/unit/**/*.test.{ts,tsx}"], environment: "node", setupFiles: "./tests/unit/setup.ts" },
 });

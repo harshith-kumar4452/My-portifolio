@@ -1,28 +1,66 @@
-# Harshith Kumar — Portfolio
+# Harshith Kumar: portfolio
 
-Next.js (App Router) + React + TypeScript + Tailwind CSS v4 + Motion, deployed on Vercel from the `Frontend/` folder.
+A portfolio with a guide who answers questions about the work, and a private Studio to edit everything in it.
+Next.js, React and TypeScript, deployed on Vercel from the `Frontend/` folder.
 
 ```bash
 cd Frontend
 npm install
-npm run dev      # http://localhost:3000
-npm run build    # static production build
+npm run dev        # the site, at http://localhost:3000
+npm run studio     # the site and its Studio with a stand-in database, at http://localhost:4320/admin
 ```
 
-- **Site settings** (email, phone, form endpoint): `Frontend/src/lib/site.ts`
-- **Content** (projects, skills, education, achievements): `Frontend/src/lib/data.ts`
-- **Pages**: `Frontend/src/app/*/page.tsx` (each exports its own SEO `metadata`)
-- **Motion layer** (custom cursor, scroll thread, tilt, magnetic buttons): `Frontend/src/components/Effects.tsx`
-- **Design system CSS**: `Frontend/src/app/legacy.css`, with Tailwind utilities layered on top in `globals.css`
+Nothing has to be set up to run it. `Frontend/.env.example` lists the optional services and where to get each key.
 
-Vercel: set the project **Root Directory** to `Frontend` (Framework Preset: Next.js).
+| Where | What |
+| --- | --- |
+| `Frontend/src/lib/content/` | The content: its rules (`schema.ts`) and what came with the code (`bundled.ts`) |
+| `Frontend/src/app/(site)/` | The public pages |
+| `Frontend/src/app/(studio)/`, `Frontend/src/studio/` | The Studio at `/admin` |
+| `Frontend/src/lib/guide/` | The guide: what he understands, what he may do, his voice |
+| `Frontend/supabase/` | The database: its one migration, and the stand-in for trying it without an account |
+| `character/` | The 3D character and the scripts that build him |
+| `DEVELOPMENT_STATUS.md` | What is done, what was checked, and what was not |
 
-## Contact form → MongoDB
+On Vercel, the project's **Root Directory** is `Frontend`.
 
-The contact form posts to `POST /api/contact`, which validates input (honeypot + per-IP rate limit) and saves it to MongoDB (`contact_messages` collection).
+## Portfolio Studio
 
-1. Create a free MongoDB Atlas cluster and a database user; allow network access (`0.0.0.0/0` for Vercel).
-2. Local: copy `Frontend/.env.example` to `Frontend/.env.local` and fill in `MONGODB_URI` (and optionally `MONGODB_DB`, default `portfolio`).
-3. Vercel: add the same variables under Project → Settings → Environment Variables, then redeploy.
+`/admin` edits the profile, projects, skills, achievements, résumé, files, the guide and the look of the site, without
+touching code or deploying again. Changes stay in a private draft until they are published, and every published version
+can be brought back. It keeps them in a [Supabase](https://supabase.com) project of yours:
 
-Never commit real credentials; `.env*` files are gitignored except `.env.example`.
+1. Create a project on supabase.com. The free plan is enough to begin with.
+2. Open **SQL Editor**, paste all of `Frontend/supabase/migrations/20261225120000_studio.sql` and run it.
+3. Under **Authentication, Users**, add a user with your email address and a strong password, already confirmed.
+4. Back in the SQL editor, make that user the owner. Nobody else gets in, even with an account:
+   ```sql
+   insert into studio.owners (id) select id from auth.users where email = 'you@example.com';
+   ```
+5. Under **Authentication, Sign In / Providers**, switch off new sign-ups.
+6. In Vercel, under **Settings, Environment Variables**, add `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and
+   `SUPABASE_SECRET_KEY`. All three are under **Settings, API Keys** in Supabase. The secret key belongs nowhere else.
+7. Deploy again, and open `/admin`.
+
+A forgotten password is reset in Supabase, under Authentication. If the database cannot be reached, visitors keep seeing
+the site.
+
+To try it first, run `npm run studio` and sign in as the owner in `Frontend/supabase/local/people.json`. That database
+lives in memory: nothing leaves the computer, and everything is gone when it stops.
+
+## Contact form
+
+Messages are stored in MongoDB. Create a free Atlas cluster and a database user, allow access from anywhere (Vercel has
+no fixed address), and set `MONGODB_URI`. Without it the form says so and offers email instead.
+
+## Checks
+
+```bash
+npm run lint
+npm run typecheck
+npm test                 # unit tests, with the real database migration
+npm run build
+npx playwright test      # the site and the Studio in Chrome, against that build
+```
+
+Never commit real keys. `.env` files are ignored by git, except `.env.example`.

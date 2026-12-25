@@ -16,12 +16,12 @@ const no = (status: number, error: string) => Response.json({ error }, { status,
 export async function POST(request: Request) {
   if (!fromHere(request)) return no(403, "Call from the site itself.");
   const c = visible(await getContent());
-  if (!services(c).voice) return no(503, "This service is not set up.");
+  if (!c.site.guide || !services(c).voice) return no(503, "This service is not set up.");
   const offer = await request.text();
   if (!offer.startsWith("v=0") || offer.length > 30_000) return no(400, "That is not a connection offer.");
 
   const who = visitor(request);
-  const free = spend([
+  const free = await spend([
     { key: `call:${who}`, most: 3, minutes: 10 }, { key: `call-day:${who}`, most: 8, minutes: 1440 },
     { key: "call-day", most: setting("GUIDE_DAILY_CALLS", 25), minutes: 1440 },
   ]);

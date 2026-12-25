@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   if (!EMAIL_RE.test(email) || email.length > 200) return bad("Please enter a valid email address.");
   if (message.length < 10 || message.length > 5000) return bad("Your message should be 10–5000 characters.");
 
-  if (!spend([{ key: `contact:${visitor(request)}`, most: 5, minutes: 60 }])) return bad("Too many messages. Please try again later.", 429);
+  if (!(await spend([{ key: `contact:${visitor(request)}`, most: 5, minutes: 60 }]))) return bad("Too many messages. Please try again later.", 429);
 
   try {
     const col = await contactMessages();
