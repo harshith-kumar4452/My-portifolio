@@ -1,0 +1,88 @@
+# The interactive workspace: plan
+
+Written 25 December 2026, before building. Branch: `feat/workspace`. The design before it stays complete on
+`feat/portfolio-2`, and the live site stays on `main` until the owner approves.
+
+## The idea
+
+One evening in Harshith's studio. The visitor arrives in the last sunlight, while he is typing. He notices them, gets up,
+walks over and shows them round. While they look, the sun goes down. By the end it is night, the desk lamp is on, and he is
+back at his desk: "Have an idea? Let's build it."
+
+So the page has one thing that moves everything: time. Scrolling walks the camera through one room and turns the light from
+late sun to lamplight. Nothing cuts, nothing teleports.
+
+## The journey
+
+| Scene | Section | Where the camera is | What he does | What the page says |
+|---|---|---|---|---|
+| 1 | Home | Wide, behind his shoulder, slowly closer | Types, two screens of real code | Who he is, in one sentence |
+| 2 | About | Middle of the room | Notices the visitor, turns, stands up, walks over | How he works |
+| 3 | Technologies | Along the shelf wall | Shows the shelf, looks at what he names | Six groups, each an object with real skills on it: books are languages, a layered network is AI, disks are databases |
+| 4 | Education | The cabinet corner | Stands beside it | Two plaques |
+| 5 | Experience, leadership, achievements | The same corner, closer | Points at the passes on the rail | Only what is confirmed |
+| 6 | Projects | The projects wall | Stands at the side and introduces each one | The gallery, see below |
+| 7 | Contact | Back at the desk, night | Sits down again, faces the visitor | Links and the form |
+
+Sections can still be reordered or hidden in the Studio: each has its own place in the room, and the walk simply visits
+those that are shown.
+
+## The projects gallery
+
+Asked for by the owner: like the one on guiferreira.com, on the main page. Large tilted screens slide sideways while the page
+scrolls, curved around the one in the middle. Outlined numbers stand behind them, everything but the middle one is dimmed,
+and a line at the bottom counts along. The colour change is done with light: lamps along the wall take the project's colour,
+so the whole room changes with it. Every screen opens its full case study over the room and closes back to the same spot.
+
+## The person
+
+- Made with MakeHuman's free tools in Blender, from broad features of the portrait only: skin tone, build, dark wavy hair,
+  short beard, black shirt with rolled sleeves. The photograph is never projected on the face. It is a stylised likeness,
+  said to be 3D, and one file, so that a better one can replace it.
+- He has goals, not a film: each scene names a place and a task, and he gets there himself, at walking pace, from wherever he
+  is. That way scrolling fast, back, or jumping by the menu always looks natural.
+- Sitting, standing up, walking, talking and turning come from the Mesh2Motion library (CC0). Typing, pointing, looking,
+  blinking and breathing are made here. His mouth follows the exact sound times reported by the voice model.
+- Mini Harshith, the owner's own character, stands on the desk and opens the guide. The Rubik's cube lies next to him.
+
+## The voice
+
+Kokoro (Apache 2.0) runs on the owner's computer and makes every narration in advance, as sound plus mouth timing. No cost, no key, no
+waiting. A small settings file names provider, voice and speed, so another provider or his own trained voice can take over
+without touching the site. One narrator, one queue: a new scene fades the old sentence out, so two can never overlap. Nothing
+plays until the visitor chooses sound. Captions always work.
+
+## Case studies
+
+Same addresses as now. Added to each: who it is for, the technologies by area, his own part, and an interactive diagram of
+how it is really built, read from the repositories. Components can be clicked, requests can be followed step by step, and
+nothing is drawn that is not in the code. All of it can be edited in the Studio.
+
+## Visitors
+
+The counting from Stage 8 grows: visitors, returning visitors, visits, time, sources, devices, browsers, countries. No cookie
+and no identifier: the browser only remembers the date of its last visit and sends how many days ago that was. If counting
+fails, the page never notices.
+
+## Kept, changed, removed
+
+- Kept: all content and its single source, the Studio, the guide, the case study addresses, the résumé, the contact form and
+  its database, search and sharing texts, the working demos, the cube.
+- Changed: the home page, the look, the type (Hubot Sans for headlines, Mona Sans for text), the colours of the brief.
+- Removed from the home page: the bouncing skill balls, and Mini Harshith walking over the page. Two Harshiths would confuse.
+
+## How it is built
+
+- Next.js, React, TypeScript, Tailwind, GSAP with ScrollTrigger and Lenis, as before. The room is plain Three.js in
+  `src/workspace/`, one drawing surface behind ordinary, readable HTML.
+- The room is built by scripts in Blender from Poly Haven models and materials (CC0) and own models. Its light is calculated
+  once and stored in three layers: sun and sky, lamps, coloured wall. The page only mixes them, which is cheap and looks real.
+- Without WebGL, with reduced motion, or on a weak phone, each scene is a still picture of the same room. Without JavaScript,
+  the page is complete text.
+- Goals, to be measured and not claimed: first text in under 2.5 s on a mid-range phone, 60 frames a second on this laptop,
+  room and person under 6 MB together, nothing drawn while the tab is hidden.
+
+## Order of work
+
+1. This plan. 2. The whole journey in simple shapes, with the gallery. 3. Room and light, then the person. 4. Case studies and diagrams.
+5. Voice. 6. Visitors and the Studio. 7. Phones and speed. 8. Tests, three review rounds, report. Every step is pushed when its checks pass.

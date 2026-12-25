@@ -1,7 +1,26 @@
 # HARSHITH: development status
 
-Branch: `feat/portfolio-2`. The live site is built from `main` and is not touched until the owner approves.
+Branch: `feat/workspace`. The live site is built from `main` and is not touched until the owner approves.
 A stage is marked **Done** only after its checks have been run. Anything unverified says so.
+
+## The interactive workspace
+
+The owner's brief of 25 December 2026. The plan is in [WORKSPACE_PLAN.md](WORKSPACE_PLAN.md).
+
+| Phase | Scope | State |
+|---|---|---|
+| 1 | Audit and plan | Done |
+| 2 | Whole journey in simple shapes, with the projects gallery | In progress |
+| 3 | Room, light and person | |
+| 4 | Case studies with interactive architecture | |
+| 5 | Voice, lip sync, captions | |
+| 6 | Visitors, dashboard, avatar and voice in the Studio | |
+| 7 | Phones and speed | |
+| 8 | Tests, three review rounds, report | |
+
+## Portfolio 2.0, the design before it
+
+Complete on `feat/portfolio-2`, which stays as the backup. Its content, guide and Studio are the ground the workspace stands on.
 
 | Stage | Scope | State |
 |---|---|---|
@@ -19,7 +38,7 @@ The written brief ends partway through Stage 5. Stages 5 to 9 are derived from i
 
 **New direction, 25 December 2026.** The owner's new brief turns the site into an interactive 3D workspace with a realistic
 avatar, narration, technical case studies and visitor analytics. It is built on a branch of its own, on top of the content,
-guide and Studio made here. This branch keeps the present design as it is.
+guide and Studio made here.
 
 ## Stage 1: decisions
 
