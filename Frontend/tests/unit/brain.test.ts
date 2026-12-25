@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Brain, MOODS, seeded, type Pastime } from "@/lib/mini/brain";
 
-const around = { room: 500, perch: true, quiet: false };
+const around = { room: 500, perch: true, quiet: false, alone: 0 };
 
 /** Lets him amuse himself for a while and lists what he chose. */
 function afternoon(seed: number, count: number, place = around) {
@@ -39,8 +39,29 @@ describe("what Mini Harshith does by himself", () => {
   });
 
   it("does not run about where there is no room, or sit where there is no ledge", () => {
-    const done = afternoon(3, 60, { room: 40, perch: false, quiet: false });
+    const done = afternoon(3, 60, { room: 40, perch: false, quiet: false, alone: 0 });
     for (const p of ["stroll", "dribble", "perch"]) expect(done).not.toContain(p);
+  });
+
+  it("naps only once the visitor has been away for a while", () => {
+    expect(afternoon(3, 200)).not.toContain("nap");
+    expect(afternoon(3, 60, { ...around, alone: 90 })).toContain("nap");
+  });
+
+  it("keeps to what the owner allows, even if that is one thing or nothing", () => {
+    const only = (allowed: Pastime[]) => {
+      const brain = new Brain(seeded(5), [6, 13], allowed);
+      const done = new Set<Pastime>();
+      brain.rest(0);
+      for (let t = 0; t < 600; t += 0.5) {
+        const p = brain.next(t, around);
+        if (p) { done.add(p); brain.begin(Brain.moodOf(p)); brain.rest(t + 3); }
+      }
+      return [...done].sort();
+    };
+    expect(only(["read"])).toEqual(["read"]);
+    expect(only(["dance", "read"])).toEqual(["dance", "read"]);
+    expect(only([])).toEqual([]);
   });
 
   it("waits a few seconds between activities", () => {

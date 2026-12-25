@@ -53,17 +53,23 @@ test.describe("skills", () => {
       }
       throw new Error("no ball found");
     };
-    const x = await find();
-    await expect(page.locator(".skill-name")).toBeVisible();
-    await page.mouse.down();
-    await page.mouse.move(x + 80, box.y + 330, { steps: 12 });
-    await expect(stage).toHaveAttribute("data-held", "");
+    // A ball that is still rolling can slip out from under the pointer, so reach for another one, as a person would.
+    await expect(async () => {
+      await page.mouse.up();
+      const x = await find();
+      await expect(page.locator(".skill-name")).toBeVisible({ timeout: 500 });
+      await page.mouse.down();
+      await page.mouse.move(x + 80, box.y + 330, { steps: 12 });
+      await expect(stage).toHaveAttribute("data-held", "", { timeout: 500 });
+    }).toPass({ timeout: 20_000 });
     await page.mouse.up();
     await expect(stage).not.toHaveAttribute("data-held", "");
     await expect(detail(page)).toHaveCount(0); // throwing is not choosing
     await page.waitForTimeout(1500);
-    await page.mouse.click(await find(), floor);
-    await expect(detail(page)).toBeVisible();
+    await expect(async () => {
+      await page.mouse.click(await find(), floor);
+      await expect(detail(page)).toBeVisible({ timeout: 800 });
+    }).toPass({ timeout: 20_000 });
   });
 
   test("on a phone it is a plain list until the visitor asks for 3D", async ({ browser }) => {

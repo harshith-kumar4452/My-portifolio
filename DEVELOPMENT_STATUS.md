@@ -8,7 +8,7 @@ A stage is marked **Done** only after its checks have been run. Anything unverif
 | 1 | Discovery and architecture | Done |
 | 2 | Design system and responsive foundation | Done |
 | 3 | Cinematic opening and scrolling | Done |
-| 4 | Mini Harshith, made in Blender | Done |
+| 4 | Mini Harshith, made in Blender | Done, and since replaced by the owner's own character |
 | 5 | Character behaviour on the site | Done |
 | 6 | Interactive skills and project pages | Done |
 | 7 | AI portfolio guide (text and voice) | Done. The two paid OpenAI services are written and tested against a stand-in, not yet against OpenAI |
@@ -24,7 +24,7 @@ The written brief ends partway through Stage 5. Stages 5 to 9 are derived from i
 | Framework | Keep Next.js, React and TypeScript in `Frontend/` | Already deployed. Gives project routes, server endpoints and `/admin` without a second app. |
 | Motion | GSAP with ScrollTrigger, and Lenis | One scroll system. No second animation library. |
 | 3D | Three.js everywhere, and Rapier physics for the skills | React Three Fiber was built in and then taken out: one mesh and three lights did not need a second React renderer. It cost 400 KB of script and about 160 ms to start. |
-| Character | Built by Python scripts in Blender 5.3, exported to GLB | Repeatable, editable, and works on a laptop without a graphics card. |
+| Character | The owner's own Mini Harshith design, rebuilt in named pieces by Python scripts in Blender 5.3 | The website can recolour each part and change what he wears. Repeatable, and works on a laptop without a graphics card. |
 | Content | One published-content module with one zod schema, read by pages, guide and (Stage 8) the studio | The guide cannot drift from the site. |
 | Database | Supabase (Postgres, Auth, Storage) with row level security | As briefed. The site falls back to bundled content when it is not configured. |
 | Contact form | Keep the existing MongoDB endpoint | It works in production. |
@@ -44,12 +44,15 @@ Production build, Chrome, at 1440, 820 and 390 px wide.
 
 ## Stage 4: checks run
 
-Source, rebuild steps and reference sheets are in [`character/`](character/README.md).
+The first character was modelled here from the portrait on the site. The owner then supplied his own, and that is the one
+on the site now. Source, rebuild steps and reference sheets are in [`character/`](character/README.md).
 
-- Looked at from the front, three-quarter, side and back; eight expressions; all 23 movements frame by frame; close-ups of the hands.
-- Both models load on the site with their joints, movements and face shapes intact. Blinking and lip shapes seen working in the browser.
-- 270 KB for computers and 155 KB for phones. The files are stored packed, because Vercel does not compress 3D models itself. No photograph is stored in the repository's character folder or in the models.
-- Likeness was matched to the one portrait available. The reference sheets are renders of the model, not separate concept drawings.
+- The design is ported number for number: shapes, proportions, colours and 26 face shapes. It is split into named pieces with one material for each colour, 34 in all, so that it can be dressed and recoloured.
+- The movements are new. In the supplied ones the feet slid, the ball's timing was off and one arm crossed the face in flight. There are 31, up from 23: nodding, shaking his head, clapping, reading, listening to music, juggling lights, checking his watch and napping are the additions.
+- Compared by eye with the owner's renders from the front, three-quarter, side and back. All 31 movements looked at frame by frame, with close-ups of the hands; ten faces and five outfits looked at with the site's own drawing code.
+- 215 KB for computers and 136 KB for phones, both smaller than before. The files are stored packed, because Vercel does not compress 3D models itself. No photograph is stored in the repository's character folder or in the models.
+- Old and new compared side by side on the same computer: the new one loads as fast or faster (about 0.4 s) and a frame costs 2.5 ms instead of 1.9 ms, still 60 a second at 1440 px. It is drawn in 41 parts instead of 15, the price of being able to recolour each one.
+- Tests open both model files and check that every piece, colour, face and movement the site or the avatar editor uses is in them.
 
 ## Stage 5: checks run
 
@@ -88,7 +91,7 @@ Mini Harshith answers questions, moves the page and points. He is a labelled AI 
 - **With a key**, questions the rules are unsure of go to a language model on the server. An answer with a number, address or claim that is not on the site is thrown out. Voice calls go straight from the browser to OpenAI; the key never leaves the server.
 - **Limits**: 12 questions in 10 minutes and 60 a day per visitor, 600 a day for the site; 3 calls in 10 minutes and 8 a day per visitor, 25 a day for the site; four minutes a call, ended early after 45 quiet seconds. Until Stage 8 each server counts for itself, so the budget set at OpenAI is the only hard stop.
 - **Privacy**: a note says where the sound goes before the microphone is opened, once for each service. Nothing said or typed is stored or logged here.
-- 189 unit and 41 browser tests pass, among them: the example in the brief, a tour that waits when the visitor scrolls, keyboard only, phone, reduced motion, no 3D, a blocked microphone, and a live call with a second endpoint in place of OpenAI, checking that the microphone closes with it.
+- 208 unit and 41 browser tests pass, among them: the example in the brief, a tour that waits when the visitor scrolls, keyboard only, phone, reduced motion, no 3D, a blocked microphone, and a live call with a second endpoint in place of OpenAI, checking that the microphone closes with it.
 - Not checked: real OpenAI answers, a real voice call, a physical phone, a real microphone.
 
 ## Content audit
@@ -107,8 +110,7 @@ Mini Harshith answers questions, moves the page and points. He is a labelled AI 
 
 Collected here as work proceeds, and handled at the end.
 
-1. Reference photographs: none arrived with the brief. The character uses the portrait already on the site.
-2. An up-to-date résumé.
-3. Supabase project, for Stage 8.
-4. OpenAI key with a spending limit, for Stage 7 voice.
-5. Vercel sign-in, and approval to replace the live site.
+1. An up-to-date résumé.
+2. Supabase project, for Stage 8.
+3. OpenAI key with a spending limit, for Stage 7 voice.
+4. Vercel sign-in, and approval to replace the live site.

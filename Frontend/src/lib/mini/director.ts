@@ -1,7 +1,8 @@
 import gsap from "gsap";
 import { Brain, type Mood, type Pastime } from "./brain";
-import { CLIPS, SPEED, type ClipName } from "./clips";
+import { CLIPS, SEAT, SPEED, type ClipName } from "./clips";
 import { Figure, STAGE, type FaceName } from "./figure";
+import { ENERGY, PASTIMES } from "./look";
 import { clear, findSpot, readGrounds, readObstacles, readPerches, standing, type Box, type Spot } from "./places";
 
 /** Where he stands, held relative to a piece of the page so he scrolls away with it. */
@@ -17,9 +18,13 @@ export type DirectorEvents = {
   onShown(shown: boolean): void;
 };
 
+/** The owner's settings for how he behaves. */
+export type Habits = { size: number; energy: (typeof ENERGY)[number]; pastimes: readonly Pastime[] };
+/** Seconds between one pastime and the next. */
+const GAPS: Record<Habits["energy"], [number, number]> = { calm: [14, 28], normal: [6, 13], lively: [2.5, 6] };
+
 const NAV = 68;
 const STOPPED = Symbol("stopped");
-const SEAT = 0.315;
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
@@ -34,9 +39,10 @@ const REACTIONS: Record<string, Reaction> = {
 };
 
 export class Director {
-  readonly brain = new Brain();
+  readonly brain: Brain;
   private anchor: Anchor | null = null;
   private pos = { x: 0, y: 0 };
+  private was = { x: 0, y: 0 };
   private scale = 110;
   private styled = 0;
   /** Heights in figure units: how far his feet are off the ground, and the drop while a landing clip fades in. */
@@ -51,6 +57,8 @@ export class Director {
   private glance = { yaw: 0, pitch: 0, at: 0 };
   private watch: Element | null = null;
   private now = 0;
+  /** When the visitor last did anything. */
+  private active = 0;
   private spare = 0;
   private slow = { frames: 0, time: 0 };
   private ratio: number;
@@ -59,15 +67,18 @@ export class Director {
   private off: (() => void)[] = [];
   private panel: Element | null = null;
 
-  constructor(private layer: HTMLElement, private figure: Figure, private events: DirectorEvents, ratio: number) {
+  constructor(private layer: HTMLElement, private figure: Figure, private events: DirectorEvents, ratio: number, private habits: Habits = { size: 1, energy: "normal", pastimes: PASTIMES }) {
     this.ratio = ratio;
+    this.brain = new Brain(Math.random, GAPS[habits.energy], habits.pastimes);
     const on = <K extends keyof WindowEventMap>(type: K, fn: (e: WindowEventMap[K]) => void) => {
       addEventListener(type, fn, { passive: true });
       this.off.push(() => removeEventListener(type, fn));
     };
-    on("scroll", () => { this.settleAt = this.now + 0.24; });
+    on("scroll", () => { this.settleAt = this.now + 0.24; this.active = this.now; });
     on("resize", () => { this.settleAt = this.now + 0.3; });
-    on("pointermove", (e) => { this.pointer = { x: e.clientX, y: e.clientY, at: this.now }; });
+    on("pointermove", (e) => { this.pointer = { x: e.clientX, y: e.clientY, at: this.now }; this.active = this.now; });
+    on("pointerdown", () => { this.active = this.now; });
+    on("keydown", () => { this.active = this.now; });
     gsap.ticker.add(this.frame);
     this.off.push(() => gsap.ticker.remove(this.frame));
   }
@@ -109,6 +120,8 @@ export class Director {
     this.spare += dt;
     if (this.brain.mood === "resting" && this.now - this.pointer.at > 0.6 && this.spare < 1 / 32) return;
     this.aim();
+    this.figure.drift = { x: (this.pos.x - this.was.x) / this.scale / this.spare, y: (this.was.y - this.pos.y) / this.scale / this.spare };
+    this.was = this.pos;
     this.figure.setScale(this.scale);
     this.figure.update(this.spare);
     this.figure.render(this.lift + this.drop, -this.seat);
@@ -163,7 +176,7 @@ export class Director {
 
   private clip(signal: AbortSignal, name: ClipName, times = 1, fade?: number) {
     this.figure.play(name, fade);
-    return this.wait(signal, CLIPS[name].seconds * times - 0.1);
+    return this.wait(signal, this.figure.seconds(name) * times - 0.1);
   }
 
   /** Runs one task at a time. A new one replaces the old if the brain agrees. */
@@ -217,8 +230,8 @@ export class Director {
   private idealScale() {
     const hero = document.querySelector(".hero")?.getBoundingClientRect();
     const small = innerWidth < 700;
-    if (hero && hero.bottom > innerHeight * 0.62) return small ? 82 : clamp(innerHeight * 0.17, 120, 158);
-    return small ? 70 : clamp(innerHeight * 0.125, 92, 116);
+    const scale = hero && hero.bottom > innerHeight * 0.62 ? (small ? 82 : clamp(innerHeight * 0.17, 120, 158)) : small ? 70 : clamp(innerHeight * 0.125, 92, 116);
+    return scale * this.habits.size;
   }
 
   private blocked() {
@@ -243,7 +256,7 @@ export class Director {
     for (const shrink of [1, 0.78]) {
       const scale = this.idealScale() * shrink;
       const size = this.size(scale);
-      if (pointing) size.w = 1.12 * scale;
+      if (pointing) size.w = 1.3 * scale;
       const spot = findSpot({ view: { width: innerWidth, height: innerHeight }, top: NAV, boxes, grounds, size, from, near });
       if (spot) return { spot, scale };
     }
@@ -364,7 +377,7 @@ export class Director {
       if (arrive === "sit") return;
       this.drop = 0.26;
       this.figure.play("land", 0.14);
-      let left = CLIPS.land.seconds - 0.1;
+      let left = this.figure.seconds("land") - 0.1;
       await this.until(signal, (dt) => {
         this.drop = Math.max(0, this.drop - (0.26 * dt) / 0.14);
         return (left -= dt) <= 0;
@@ -429,6 +442,7 @@ export class Director {
       room: Math.max(a.dx - a.left, a.right - a.dx),
       perch: this.edges().length > 0,
       quiet: typing || !!this.panel || document.documentElement.classList.contains("menu-open"),
+      alone: this.now - this.active,
     });
     if (want) void this.pastime(want);
   }
@@ -481,10 +495,38 @@ export class Director {
           await this.clip(signal, "thumbs");
           break;
         case "laptop":
-          this.sit("laptop");
-          this.figure.face("focused");
+        case "read":
+          this.sit(p);
+          this.figure.face(p === "read" ? "calm" : "focused");
           await this.wait(signal, some(6, 10));
           break;
+        case "music":
+          this.figure.face("happy");
+          await this.clip(signal, "music", 3);
+          break;
+        case "orbs":
+          this.figure.face("focused");
+          await this.clip(signal, "orbs", 3);
+          await this.cheer(signal, 1);
+          break;
+        case "watch":
+          this.figure.face("curious");
+          await this.clip(signal, "watch");
+          break;
+        case "nap": {
+          // Until the visitor is back, or he has slept enough.
+          this.sit("sleep");
+          this.figure.face("asleep");
+          const from = this.now;
+          await this.until(signal, () => this.active > from || this.now - from > 40);
+          this.stand();
+          this.figure.face("surprised");
+          this.figure.play("idle", 0.2);
+          await this.wait(signal, 0.7);
+          this.figure.face("effort");
+          await this.clip(signal, "stretch");
+          break;
+        }
         case "perch":
           await this.perch(signal, some(6, 9));
           break;
@@ -504,7 +546,7 @@ export class Director {
     });
   }
 
-  private sit(clip: "sit" | "laptop") {
+  private sit(clip: "laptop" | "read" | "sleep") {
     this.seat = SEAT;
     this.figure.play(clip, 0.25);
     this.figure.sitOnCube();
@@ -669,16 +711,16 @@ export class Director {
       this.pass("presenting");
       this.figure.face("happy");
       const point = this.pointAt(el);
-      await this.clip(signal, roomy ? point : "present", seconds / CLIPS.point_left.seconds);
+      await this.clip(signal, roomy ? point : "present", seconds / this.figure.seconds("point_left"));
     });
   }
 
-  act(clip: "wave" | "thumbs" | "celebrate" | "dance" | "jump" | "present") {
+  act(clip: "wave" | "thumbs" | "celebrate" | "dance" | "jump" | "present" | "clap" | "nod" | "shake") {
     return this.run("guiding", async (signal) => {
       await this.land(signal);
-      this.pass(clip === "wave" ? "greeting" : "celebrating");
-      this.figure.face(clip === "present" ? "happy" : "joy");
-      await this.clip(signal, clip, CLIPS[clip].loop ? 2 : 1);
+      this.pass(clip === "wave" ? "greeting" : clip === "nod" || clip === "shake" ? "speaking" : "celebrating");
+      this.figure.face(clip === "shake" ? "sorry" : clip === "present" || clip === "nod" ? "happy" : "joy");
+      await this.clip(signal, clip, clip === "clap" ? 4 : CLIPS[clip].loop ? 2 : 1);
     });
   }
 

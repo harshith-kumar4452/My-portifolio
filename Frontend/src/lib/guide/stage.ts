@@ -22,6 +22,7 @@ const HOME: Record<string, string> = { cube: ".cube", portrait: ".portrait", "co
 const MOVE: Record<Move, (him: Director) => Promise<unknown>> = {
   wave: (d) => d.act("wave"), "thumbs-up": (d) => d.act("thumbs"), celebrate: (d) => d.act("celebrate"), dance: (d) => d.act("dance"), jump: (d) => d.act("jump"),
   football: (d) => d.pastime("juggle", true), stretch: (d) => d.pastime("stretch", true), laptop: (d) => d.pastime("laptop", true),
+  read: (d) => d.pastime("read", true), music: (d) => d.pastime("music", true), clap: (d) => d.act("clap"),
 };
 
 const one = (selector: string) => document.querySelector(selector);

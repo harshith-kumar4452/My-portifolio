@@ -44,7 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Nav items={c.sections.filter((x) => x.menu).map(({ id, label }) => ({ id, label }))} />
         <main id="main">{children}</main>
         <Footer profile={c.profile} />
-        <MiniHarshith />
+        <MiniHarshith avatar={c.avatar} />
       </body>
     </html>
   );

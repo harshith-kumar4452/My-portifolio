@@ -22,7 +22,7 @@ export const CASE_PARTS = {
 };
 const PARTS: Record<string, string> = { ...HOME_PARTS, ...CASE_PARTS };
 
-export const MOVES = ["wave", "thumbs-up", "celebrate", "dance", "jump", "football", "stretch", "laptop"] as const;
+export const MOVES = ["wave", "thumbs-up", "celebrate", "dance", "jump", "football", "stretch", "laptop", "read", "music", "clap"] as const;
 export type Move = (typeof MOVES)[number];
 
 type Tool = {

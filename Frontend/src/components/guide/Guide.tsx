@@ -14,6 +14,8 @@ import { inFront, perform } from "@/lib/guide/stage";
 import type { Director } from "@/lib/mini/director";
 
 type Props = {
+  /** A picture of him, for the corner of the window. */
+  face: string;
   director: RefObject<Director | null>;
   /** He has arrived on the page. */
   ready: boolean;
@@ -56,7 +58,7 @@ const consult: Parts["consult"] = async (question, history, page, signal) => {
 };
 
 /** The guide's window. The conversation itself is in lib/guide/session.ts; this draws it. */
-export default function Guide({ director, ready, open, first, absent, controls, onClose }: Props) {
+export default function Guide({ face, director, ready, open, first, absent, controls, onClose }: Props) {
   const router = useRouter();
   const panel = useRef<HTMLElement>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -145,9 +147,9 @@ export default function Guide({ director, ready, open, first, absent, controls, 
   return (
     <>
       <aside className="guide" id="guide" ref={panel} hidden={!open} tabIndex={-1} aria-label="Mini Harshith, AI guide to this portfolio" data-lenis-prevent>
-        {session ? <Talk session={session} controls={controls} director={director} onClose={onClose} /> : (
+        {session ? <Talk face={face} session={session} controls={controls} director={director} onClose={onClose} /> : (
           <>
-            <Head status={failed ? "ready" : "thinking"}><button type="button" aria-label="Close the guide" title="Close" onClick={onClose}><X aria-hidden /></button></Head>
+            <Head face={face} status={failed ? "ready" : "thinking"}><button type="button" aria-label="Close the guide" title="Close" onClick={onClose}><X aria-hidden /></button></Head>
             <p className="guide-wait" role="status">{failed ? "I cannot reach my notes right now. The menu and the contact form still work." : "One moment."}</p>
           </>
         )}
@@ -157,11 +159,11 @@ export default function Guide({ director, ready, open, first, absent, controls, 
   );
 }
 
-function Head({ status, title, children }: { status: Status; title?: string; children: ReactNode }) {
+function Head({ face, status, title, children }: { face: string; status: Status; title?: string; children: ReactNode }) {
   return (
     <header className="guide-head">
       <div className="guide-who">
-        <span className="guide-face" data-status={status}><Image src="/character/mini-harshith-face.webp" alt="" width={112} height={112} /></span>
+        <span className="guide-face" data-status={status}><Image src={face} alt="" width={112} height={112} /></span>
         <p><strong>Mini Harshith</strong><small>{title ?? SAYS[status]}</small></p>
       </div>
       <div className="guide-tools">{children}</div>
@@ -169,7 +171,7 @@ function Head({ status, title, children }: { status: Status; title?: string; chi
   );
 }
 
-function Talk({ session, controls, director, onClose }: { session: Session; controls: ReactNode; director: Props["director"]; onClose(): void }) {
+function Talk({ face, session, controls, director, onClose }: { face: string; session: Session; controls: ReactNode; director: Props["director"]; onClose(): void }) {
   const s = useSyncExternalStore(session.subscribe, session.snapshot);
   const [text, setText] = useState("");
   const [more, setMore] = useState(false);
@@ -205,7 +207,7 @@ function Talk({ session, controls, director, onClose }: { session: Session; cont
 
   return (
     <>
-      <Head status={s.status} title={s.tour ? `Tour, stop ${s.tour.at + 1} of ${s.tour.total}` : s.live ? (s.muted ? "On a call, muted" : s.status === "ready" ? "On a call" : `On a call, ${SAYS[s.status].toLowerCase()}`) : undefined}>
+      <Head face={face} status={s.status} title={s.tour ? `Tour, stop ${s.tour.at + 1} of ${s.tour.total}` : s.live ? (s.muted ? "On a call, muted" : s.status === "ready" ? "On a call" : `On a call, ${SAYS[s.status].toLowerCase()}`) : undefined}>
         {canSpeak() && !s.live && (
           <button type="button" aria-pressed={s.sound} aria-label="Speak answers aloud" title={s.sound ? "Voice is on" : "Voice is off"} onClick={sound}>
             {s.sound ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}

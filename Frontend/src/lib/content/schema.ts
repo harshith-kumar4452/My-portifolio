@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { TOOL_NAMES } from "@/lib/guide/tools";
+import { BEARDS, ENERGY, EXPRESSIONS, EXTRAS, HAIR, LOOK, PASTIMES, TINT_NAMES, TOPS } from "@/lib/mini/look";
 
 /**
  * The shape of everything the portfolio says. The pages, the guide and the Studio all use these definitions,
@@ -115,6 +116,33 @@ export const Guide = z.object({
   fullTour: z.array(TourStop).max(14),
 });
 
+/** Mini Harshith himself. Everything here is changed in the Studio's avatar editor. */
+export const Avatar = z.object({
+  colours: z.partialRecord(z.enum(TINT_NAMES), z.string().regex(/^#[0-9a-f]{6}$/, "Choose a colour")),
+  hair: z.enum(HAIR),
+  lift: z.number().min(0).max(1),
+  sweep: z.number().min(0).max(1),
+  beard: z.enum(BEARDS),
+  top: z.enum(TOPS),
+  extras: z.array(z.enum(EXTRAS)).max(EXTRAS.length),
+  head: z.number().min(0.85).max(1.2),
+  expression: z.enum(EXPRESSIONS),
+  /** How large he is on the page. 1 is the usual size. */
+  size: z.number().min(0.75).max(1.2),
+  energy: z.enum(ENERGY),
+  /** What he may do when nobody needs him. None at all is fine: he stands and breathes. */
+  pastimes: z.array(z.enum(PASTIMES)).max(PASTIMES.length),
+  greeting: line(90),
+  /** For devices that ask for less motion or have no 3D, and for his round button. */
+  still: Picture,
+  face: Picture,
+});
+export type Avatar = z.infer<typeof Avatar>;
+const AVATAR: Avatar = {
+  ...LOOK, size: 1, energy: "normal", pastimes: [...PASTIMES], greeting: "Hi! I’m Mini Harshith, his AI guide. Ask me anything.",
+  still: "/character/mini-harshith.webp", face: "/character/mini-harshith-face.webp",
+};
+
 export const Content = z.object({
   profile: Profile,
   sections: z.array(Section).min(1).max(SECTIONS.length).refine((s) => new Set(s.map((x) => x.id)).size === s.length, { error: "Each section can appear once" }),
@@ -126,6 +154,7 @@ export const Content = z.object({
   certifications: z.array(Certification).max(40),
   experience: z.array(Experience).max(20),
   guide: Guide,
+  avatar: Avatar.default(AVATAR),
 }).superRefine((c, ctx) => {
   const projects = new Set(c.projects.map((p) => p.id)), skills = new Set(c.skills.map((s) => s.id));
   const problem = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });

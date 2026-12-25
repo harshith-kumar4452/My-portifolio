@@ -152,6 +152,9 @@ const SECTION_WORDS: [SectionId | "home", RegExp][] = [
 ];
 
 const MOVE_WORDS: [Move, RegExp, string][] = [
+  ["read", /\bread (a|your|the) book\b/, "One more chapter."],
+  ["music", /\b(listen to (some |your )?music|put (on )?your headphones( on)?|play (some |a )?(music|song))\b/, "This is a good one."],
+  ["clap", /\b(clap|applau(d|se)|round of applause)\b/, "Bravo!"],
   ["dance", /\b(dance|dancing|dance moves?)\b/, "Watch this."],
   ["football", /\b(football|soccer|keep ?ups?|juggle|kick (a|the) ball|play)\b/, "My favourite."],
   ["jump", /\bjump\b/, "Up we go."],
@@ -591,7 +594,7 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
     if (is(/\bwhere (is|does|was) (he|harshith)\b|\bis (he|harshith) (from|in|based|living)\b|\b(which city|location|located|home ?town|which country|based)\b/)) return section("about", `He is based in ${profile.location}.`, { next: ["Where does he study?", "Introduce Harshith", "How can I contact him?"] });
     if (is(/\b(full|real|last|first|sur) ?name\b|\bhis name\b/)) return section("about", `His full name is ${profile.fullName}.`, { next: ["Introduce Harshith", "How can I contact him?"] });
     if (is(/\bweak\w*|\bbad at\b|\bnot good at\b/)) return reply(`That is a fair question for him. The case studies are open about what is unfinished.${featured[0]?.next[0] ? ` On ${featured[0].name}, for example, what comes next is: ${featured[0].next[0]}` : ""}`, { next: featured.slice(0, 2).map((p) => ASK.next(p.name)), links: [mail] });
-    if (is(/\b(hobb(y|ies)|free time|for fun|sports?|music|movies?|games?|favou?rites?|outside (of )?work|personal life)\b/) && !is(/\bplay (football|a game)\b/)) return reply("This site sticks to his work, so I cannot say. I can only speak for myself: football.", { calls: [go("trigger_character_animation", "football")], next: ["Is he in any clubs?", "Introduce Harshith"] });
+    if (is(/\b(hobb(y|ies)|free time|for fun|sports?|music|movies?|games?|favou?rites?|outside (of )?work|personal life)\b/) && !is(/\b(play (football|a game|(some |a )?(music|song))|listen to (some |your )?music)\b/)) return reply("This site sticks to his work, so I cannot say. I can only speak for myself: football.", { calls: [go("trigger_character_animation", "football")], next: ["Is he in any clubs?", "Introduce Harshith"] });
     if (is(/\b(motivat\w*|passion\w*|drives? him|philosophy|approach|interests?|interested|goals?|dreams?|ambition\w*|what kind of (engineer|developer|person)|why does he (build|code|make))\b/) && profile.about[0]) return section("about", `In his own words: “${profile.about[0]}”`, { next: ["Show me his best AI projects", "Where does he study?"] });
     if (is(/\bwhat is this( (site|website|portfolio|page))?$|\bwhere am i\b|\bwhose (site|website|portfolio|page)\b/)) return section("about", `This is the portfolio of ${profile.fullName}. ${profile.description}`, { next: openers() });
     if (is(/\b(who is|about|introduce|introduction|intro|background|bio|biography|summary|summari[sz]e|describe|meet)\b.*\b(he|him|harshith|this|person|guy|owner|himself)\b|^(harshith( kumar)?|introduce|introduction|about|bio|who)$|\bwho (is|made|owns) (this|the)\b|\bwhat does (he|harshith) do\b|\bhis (story|background|bio|profile)\b/))

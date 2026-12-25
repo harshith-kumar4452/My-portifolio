@@ -1,3 +1,5 @@
+import { PASTIMES as ALL, type Pastime } from "./look";
+
 /**
  * Decides what Mini Harshith does next. No drawing, no page, no network: a small state machine and a
  * scheduler, so ordinary behaviour never costs anything and can be tested on its own.
@@ -17,7 +19,7 @@ const RANK: Record<Mood, number> = {
   listening: 4, thinking: 4, speaking: 4, guiding: 4,
 };
 
-export type Pastime = "stroll" | "juggle" | "dribble" | "dance" | "stretch" | "laptop" | "jump" | "ponder" | "perch" | "explore";
+export type { Pastime };
 export type Surroundings = {
   /** Empty floor on either side of him, in pixels. */
   room: number;
@@ -25,19 +27,26 @@ export type Surroundings = {
   perch: boolean;
   /** The visitor is typing or has the guide open. */
   quiet: boolean;
+  /** Seconds since the visitor last did anything. */
+  alone: number;
 };
 
-const PASTIMES: Record<Pastime, { mood: Mood; weight: number; room: number; perch?: true }> = {
+const PASTIMES: Record<Pastime, { mood: Mood; weight: number; room: number; perch?: true; alone?: number }> = {
   stroll: { mood: "walking", weight: 3, room: 160 },
   juggle: { mood: "football", weight: 3, room: 0 },
   dribble: { mood: "football", weight: 3, room: 300 },
   explore: { mood: "exploring", weight: 2, room: 0 },
   perch: { mood: "exploring", weight: 3, room: 0, perch: true },
   laptop: { mood: "exploring", weight: 2, room: 0 },
+  read: { mood: "exploring", weight: 2, room: 0 },
+  music: { mood: "resting", weight: 2, room: 0 },
+  orbs: { mood: "exploring", weight: 1, room: 0 },
   dance: { mood: "celebrating", weight: 1, room: 0 },
   stretch: { mood: "resting", weight: 2, room: 0 },
   jump: { mood: "celebrating", weight: 1, room: 0 },
   ponder: { mood: "thinking", weight: 1, room: 0 },
+  watch: { mood: "resting", weight: 1, room: 0 },
+  nap: { mood: "resting", weight: 6, room: 0, alone: 50 },
 };
 
 /** Small repeatable random source, so a test can replay an afternoon of behaviour. */
@@ -57,7 +66,7 @@ export class Brain {
   private due = Infinity;
   private recent: Pastime[] = [];
 
-  constructor(private random: () => number = Math.random, private gap: [number, number] = [6, 13]) {}
+  constructor(private random: () => number = Math.random, private gap: [number, number] = [6, 13], private allowed: readonly Pastime[] = ALL) {}
 
   /** Whether a new task may take over from the current one. */
   can(mood: Mood) {
@@ -97,13 +106,15 @@ export class Brain {
     return !this.paused && this.rank === 0 && now >= this.due;
   }
 
-  /** The next thing to do for fun, or null if it is not time yet. Never repeats the last three. */
+  /** The next thing to do for fun, or null if it is not time yet. Does not repeat the last three. */
   next(now: number, around: Surroundings): Pastime | null {
     if (around.quiet || !this.ready(now)) return null;
-    const open = (Object.keys(PASTIMES) as Pastime[]).filter((p) => {
+    const could = this.allowed.filter((p) => {
       const need = PASTIMES[p];
-      return !this.recent.includes(p) && around.room >= need.room && (!need.perch || around.perch);
+      return around.room >= need.room && (!need.perch || around.perch) && around.alone >= (need.alone ?? 0);
     });
+    // With only a few to choose from, he has to come back to one sooner.
+    const open = could.filter((p) => !this.recent.slice(0, Math.min(3, could.length - 1)).includes(p));
     if (!open.length) return null;
     let pick = this.random() * open.reduce((sum, p) => sum + PASTIMES[p].weight, 0);
     const chosen = open.find((p) => (pick -= PASTIMES[p].weight) <= 0) ?? open[open.length - 1];

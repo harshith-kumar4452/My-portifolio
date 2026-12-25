@@ -436,7 +436,7 @@ export const BUNDLED: z.input<typeof Content> = {
       {
         question: "How were you made?",
         also: ["Who made you?", "How were you animated?", "Are you a 3D model?"],
-        answer: "I was modelled, rigged and animated in Blender, with a likeness taken from the portrait on this site. Three.js draws me here. My play is chosen by a small set of rules, so it costs nothing.",
+        answer: "I am a 3D model of Harshith, built and animated in Blender. Three.js draws me here. My play is chosen by a small set of rules, so it costs nothing.",
       },
       {
         question: "How do you know the answers?",

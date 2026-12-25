@@ -60,6 +60,18 @@
       "seconds": 3.4,
       "loop": true
     },
+    "nod": {
+      "seconds": 1.5,
+      "loop": false
+    },
+    "shake": {
+      "seconds": 1.5,
+      "loop": false
+    },
+    "clap": {
+      "seconds": 0.84,
+      "loop": true
+    },
     "celebrate": {
       "seconds": 1.5,
       "loop": true
@@ -72,14 +84,6 @@
       "seconds": 3.4,
       "loop": false
     },
-    "sit": {
-      "seconds": 3.6,
-      "loop": true
-    },
-    "laptop": {
-      "seconds": 2.8,
-      "loop": true
-    },
     "dribble": {
       "seconds": 1.0,
       "loop": true
@@ -91,11 +95,40 @@
     "juggle": {
       "seconds": 1.3,
       "loop": true
+    },
+    "orbs": {
+      "seconds": 1.7,
+      "loop": true
+    },
+    "music": {
+      "seconds": 2.2,
+      "loop": true
+    },
+    "watch": {
+      "seconds": 3.0,
+      "loop": false
+    },
+    "sit": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "sleep": {
+      "seconds": 4.6,
+      "loop": true
+    },
+    "laptop": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "read": {
+      "seconds": 6.0,
+      "loop": true
     }
   },
   "speed": {
-    "walk": 0.47,
-    "run": 1.57,
-    "dribble": 1.068
-  }
+    "walk": 0.508,
+    "run": 1.698,
+    "dribble": 0.764
+  },
+  "seat": 0.311
 }

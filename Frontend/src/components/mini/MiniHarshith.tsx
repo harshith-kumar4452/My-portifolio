@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { INTRO_DONE } from "@/components/Intro";
+import type { Avatar } from "@/lib/content/schema";
 import type { Director, Side } from "@/lib/mini/director";
 import type { Mood } from "@/lib/mini/brain";
 import { findSpot, readGrounds, readObstacles } from "@/lib/mini/places";
@@ -33,7 +34,7 @@ function budget(): "full" | "lite" | "still" {
   return modest ? "lite" : "full";
 }
 
-export function MiniHarshith() {
+export function MiniHarshith({ avatar }: { avatar: Avatar }) {
   const layer = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const director = useRef<Director | null>(null);
@@ -72,19 +73,19 @@ export function MiniHarshith() {
       const [{ Director }, { Figure }] = await Promise.all([import("@/lib/mini/director"), import("@/lib/mini/figure")]);
       if (stopped) return;
       const ratio = Math.min(devicePixelRatio, kind === "full" ? 1.75 : 1.5);
-      const figure = await Figure.load(canvas.current!, `/character/mini-harshith${kind === "lite" ? "-lite" : ""}.glb.gz`, ratio);
+      const figure = await Figure.load(canvas.current!, `/character/mini-harshith${kind === "lite" ? "-lite" : ""}.glb.gz`, { ratio, look: avatar });
       if (stopped) return figure.dispose();
       const d = new Director(layer.current!, figure, {
         onMood: setMood,
         onBubble: (text, side) => setBubble(text ? { text, side } : null),
         onShown: setShown,
-      }, ratio);
+      }, ratio, avatar);
       d.brain.paused = readPrefs().paused;
       director.current = d;
       setReady(true);
       let greeted = false;
       try { greeted = !!sessionStorage.getItem("hk-met"); sessionStorage.setItem("hk-met", "1"); } catch {}
-      void d.enter(greeted ? null : "Hi! I’m Mini Harshith, his AI guide. Ask me anything.");
+      void d.enter(greeted ? null : avatar.greeting);
     };
     const begin = () => {
       const run = () => void load().catch(() => setReady(false)); // no model, no problem: the page does not depend on him
@@ -104,7 +105,7 @@ export function MiniHarshith() {
       setShown(false);
       setBubble(null);
     };
-  }, [hidden]);
+  }, [hidden, avatar]);
 
   // No motion wanted, or no 3D available: a picture of him instead, standing where it hides nothing.
   useEffect(() => {
@@ -200,7 +201,7 @@ export function MiniHarshith() {
             {bubble && <p className="mini-bubble" data-side={bubble.side}>{bubble.text}</p>}
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}
-          {still && <img className="mini-still" src="/character/mini-harshith.webp" alt="" style={still} />}
+          {still && <img className="mini-still" src={avatar.still} alt="" style={still} />}
         </div>
       )}
       <div className="dock" hidden={open}>
@@ -209,11 +210,11 @@ export function MiniHarshith() {
           aria-label="Ask me. Opens Mini Harshith, the AI guide to this portfolio"
           onClick={() => show()} onPointerEnter={() => void fetchGuide()} onFocus={() => void fetchGuide()}
         >
-          <Image src="/character/mini-harshith-face.webp" alt="" width={112} height={112} />
+          <Image src={avatar.face} alt="" width={112} height={112} />
           <span>Ask me</span>
         </button>
       </div>
-      {met && <Guide director={director} ready={ready} open={open} first={first} absent={absent} onClose={close} controls={
+      {met && <Guide face={avatar.face} director={director} ready={ready} open={open} first={first} absent={absent} onClose={close} controls={
         <>
           {ready && !hidden && (
             <>
