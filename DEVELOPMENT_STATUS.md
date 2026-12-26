@@ -10,13 +10,27 @@ The owner's brief of 25 December 2026. The plan is in [WORKSPACE_PLAN.md](WORKSP
 | Phase | Scope | State |
 |---|---|---|
 | 1 | Audit and plan | Done |
-| 2 | Whole journey in simple shapes, with the projects gallery | In progress |
-| 3 | Room, light and person | |
+| 2 | Whole journey in simple shapes, with the projects gallery | Done |
+| 3 | Room, light and person | In progress |
 | 4 | Case studies with interactive architecture | |
 | 5 | Voice, lip sync, captions | |
 | 6 | Visitors, dashboard, avatar and voice in the Studio | |
 | 7 | Phones and speed | |
 | 8 | Tests, three review rounds, report | |
+
+### Phase 2: checks run
+
+The home page is one walk through a room. Scrolling moves the camera, the time of day and the person; the words are ordinary
+page text next to it. Room and person are still stand-ins in simple shapes.
+
+- **Scenes**: opening, about, skills, education, leadership, results, projects, contact. Each holds still while its section is read and the way to the next is exactly one window long, so links and the menu land where they say.
+- **Projects** hang on the long wall as large curved screens that slide past while the page scrolls, by drag, by button or by key. The wall takes the colour of the project, and each screen opens the case study.
+- **Without 3D** (no WebGL, no JavaScript, reduced motion) the same page works as text and pictures. Reduced motion gets one still picture of the room for each scene.
+- **The guide** and Mini Harshith work on top of it. While his window is open the picture is framed for the part above it, down to 640 px of window height.
+- 300 unit tests, 46 browser tests of the site and 24 of the Studio pass. The walk was looked at in pictures at 1440, 1280, 1024, 960 and 390 px.
+- Found and fixed on the way: the camera could jump at a section as tall as the window; scenes reached by a link stopped 67 px early; the page could be scrolled sideways; the guide covered the project buttons in low windows; the build depended on a font server.
+- Taken out, because the room replaces them: the opening titles, the skills as balls to throw, and the physics engine behind them.
+- Not checked: a physical phone.
 
 ## Portfolio 2.0, the design before it
 

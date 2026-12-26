@@ -14,7 +14,7 @@ declare global { interface Window { world: World; pickUp(offer: string): Promise
 
 async function visit(page: Page, browserSpeech: "works" | "missing" = "works") {
   await page.addInitScript((browserSpeech) => {
-    try { sessionStorage.setItem("hk-intro", "1"); localStorage.setItem("hk-mini", JSON.stringify({ hidden: true })); } catch {}
+    try { localStorage.setItem("hk-mini", JSON.stringify({ hidden: true })); } catch {}
     const world: World = (window.world = { asked: 0, tracks: [] });
     const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia = async (want) => {

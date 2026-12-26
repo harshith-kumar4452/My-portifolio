@@ -11,9 +11,8 @@ export const BUNDLED: z.input<typeof Content> = {
   profile: {
     name: "Harshith Kumar",
     fullName: "Kakkirala Harshith Kumar",
-    headline: "Building intelligent things for the",
-    accent: "real world.",
-    intro: "I’m Harshith, a Computer Science student in Hyderabad specialising in Data Science. I build software products, explore AI, and turn ideas into practical applications.",
+    headline: "Hey, I’m Harshith Kumar.",
+    intro: "I’m a Computer Science student specialising in Data Science. I build intelligent applications, explore AI, and develop software products that solve real-world problems.",
     description: "Harshith Kumar is a Computer Science student in Hyderabad, specialising in Data Science, who builds AI and full-stack products such as Maarg and Wanderly.",
     roles: ["Software Engineer", "AI & ML Developer", "Full-Stack Developer"],
     location: "Hyderabad, India",
@@ -30,21 +29,23 @@ export const BUNDLED: z.input<typeof Content> = {
     ],
   },
 
+  // In the order of the walk through the room. Leadership carries the menu's "Experience" until there is work experience to show.
   sections: [
     { id: "about", label: "About", title: "About", shown: true, menu: true },
-    { id: "work", label: "Work", title: "Selected work", shown: true, menu: true },
-    { id: "experience", label: "Experience", title: "Experience", shown: false, menu: false },
-    { id: "leadership", label: "Leadership", title: "Leading, designing, organising", shown: true, menu: true },
+    { id: "stack", label: "Skills", title: "What I build with", shown: true, menu: false },
+    { id: "education", label: "Education", title: "Two degrees, one timetable", shown: true, menu: false },
+    { id: "experience", label: "Work experience", title: "Experience", shown: false, menu: false },
+    { id: "leadership", label: "Experience", title: "Leading, designing, organising", shown: true, menu: true },
     { id: "achievements", label: "Achievements", title: "Hackathons and contests", shown: true, menu: true },
     { id: "certifications", label: "Certificates", title: "Certifications", shown: false, menu: false },
-    { id: "stack", label: "Stack", title: "What I build with", shown: true, menu: true },
-    { id: "education", label: "Education", title: "Two degrees, one timetable", shown: true, menu: false },
+    { id: "work", label: "Projects", title: "Selected work", shown: true, menu: true },
     { id: "contact", label: "Contact", title: "Have an idea?", accent: "Let’s build it.", shown: true, menu: true },
   ],
 
   projects: [
     {
       id: "maarg",
+      colour: "#b8651b",
       name: "Maarg",
       aliases: ["marg", "mark", "marga", "maargh", "logistics project"],
       say: "Maarg finds misplaced shipments and sends them home on vehicles already heading that way.",
@@ -98,6 +99,7 @@ export const BUNDLED: z.input<typeof Content> = {
     },
     {
       id: "wanderly",
+      colour: "#1b7390",
       name: "Wanderly",
       aliases: ["wander lee", "wonderly", "travel project", "trip planner"],
       say: "Wanderly lets you explore every state of India on a 3D map, then turns one into a day-by-day plan.",
@@ -142,6 +144,7 @@ export const BUNDLED: z.input<typeof Content> = {
     },
     {
       id: "agrichain",
+      colour: "#4d7f2a",
       name: "AgriChain",
       aliases: ["agree chain", "agri chain", "farming project", "blockchain project"],
       say: "AgriChain follows a batch of produce from the farmer to the shelf, with a QR code and a record anyone can check.",
@@ -174,6 +177,7 @@ export const BUNDLED: z.input<typeof Content> = {
     },
     {
       id: "gensathi",
+      colour: "#c2452f",
       name: "GenSathi",
       aliases: ["spirit", "jan sathi", "gen saathi", "civic project"],
       say: "GenSathi lets citizens report local problems with a photo and a pin, and administrators close them with proof.",

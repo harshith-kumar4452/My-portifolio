@@ -5,12 +5,10 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { INTRO_DONE } from "@/components/Intro";
 import type { Avatar } from "@/lib/content/schema";
 import { countOnce } from "@/lib/count";
 import type { Director, Side } from "@/lib/mini/director";
 import type { Mood } from "@/lib/mini/brain";
-import { findSpot, readGrounds, readObstacles } from "@/lib/mini/places";
 
 const PREFS = "hk-mini";
 const fetchGuide = () => import("@/components/guide/Guide");
@@ -26,18 +24,17 @@ function readPrefs(): Prefs {
   }
 }
 
-/** What this device should be given: the full model, the light one, or a picture. */
-function budget(): "full" | "lite" | "still" {
+/** What this device should be given: the full model, the light one, or none. */
+function budget(): "full" | "lite" | null {
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || nav.connection?.saveData) return "still";
-  if (!document.createElement("canvas").getContext("webgl2")) return "still";
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || nav.connection?.saveData || !document.createElement("canvas").getContext("webgl2")) return null;
   const modest = matchMedia("(pointer: coarse)").matches || innerWidth < 900 || (nav.deviceMemory ?? 8) <= 4 || nav.hardwareConcurrency <= 4;
   return modest ? "lite" : "full";
 }
 
 type Props = {
   avatar: Avatar;
-  /** Whether he is on the page at all, and whether he can be asked things. */
+  /** Whether he comes out when his window is opened, and whether he can be asked things. */
   character: boolean;
   guide: boolean;
 };
@@ -51,7 +48,6 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
   const [shown, setShown] = useState(false);
   const [mood, setMood] = useState<Mood>("resting");
   const [bubble, setBubble] = useState<{ text: string; side: Side } | null>(null);
-  const [still, setStill] = useState<{ left: number; top: number; height: number } | null>(null);
   const [open, setOpen] = useState(false);
   const [met, setMet] = useState(false); // his window has been opened at least once, so its code is here
   const [first, setFirst] = useState<{ text: string } | null>(null);
@@ -70,13 +66,13 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
     });
   }, []);
 
-  // The model is fetched after the page is usable, and only if he is wanted.
+  // His model is fetched when his window is opened, and he leaves with it.
+  const out = open && !hidden;
   useEffect(() => {
-    if (hidden || !canvas.current || !layer.current) return;
+    if (!out || !canvas.current || !layer.current) return;
     const kind = budget();
-    if (kind === "still") return;
+    if (!kind) return;
     let stopped = false;
-    let idle = 0;
     const load = async () => {
       const [{ Director }, { Figure }] = await Promise.all([import("@/lib/mini/director"), import("@/lib/mini/figure")]);
       if (stopped) return;
@@ -91,56 +87,19 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
       d.brain.paused = readPrefs().paused;
       director.current = d;
       setReady(true);
-      let greeted = false;
-      try { greeted = !!sessionStorage.getItem("hk-met"); sessionStorage.setItem("hk-met", "1"); } catch {}
-      void d.enter(greeted ? null : avatar.greeting);
+      // A moment later he knows the window he is to stand on. There he has better things to say than a greeting.
+      requestAnimationFrame(() => { if (!stopped) void d.enter(guide ? null : avatar.greeting); });
     };
-    const begin = () => {
-      const run = () => void load().catch(() => setReady(false)); // no model, no problem: the page does not depend on him
-      if ("requestIdleCallback" in window) idle = requestIdleCallback(run, { timeout: 2500 });
-      else idle = Number(setTimeout(run, 500)); // Safari
-    };
-    if (document.documentElement.classList.contains("no-intro") || !document.querySelector(".intro")) begin();
-    else addEventListener(INTRO_DONE, begin, { once: true });
+    void load().catch(() => setReady(false)); // no model, no problem: nothing depends on him
     return () => {
       stopped = true;
-      removeEventListener(INTRO_DONE, begin);
-      if ("cancelIdleCallback" in window) cancelIdleCallback(idle);
-      else clearTimeout(idle);
       director.current?.dispose();
       director.current = null;
       setReady(false);
       setShown(false);
       setBubble(null);
     };
-  }, [hidden, avatar]);
-
-  // No motion wanted, or no 3D available: a picture of him instead, standing where it hides nothing.
-  useEffect(() => {
-    if (hidden || budget() !== "still") return;
-    const place = () => {
-      const hero = document.querySelector(".hero-foot")?.getBoundingClientRect();
-      const height = innerWidth < 700 ? 150 : 250;
-      const nav = { left: 0, right: innerWidth, top: 0, bottom: 68 };
-      const spot = scrollY > innerHeight * 0.5 ? null : findSpot({
-        view: { width: innerWidth, height: innerHeight },
-        top: 68,
-        boxes: readObstacles([nav]),
-        grounds: readGrounds(),
-        size: { w: height * 0.56, h: height },
-        near: hero && { x: innerWidth * 0.57, y: hero.top },
-      });
-      setStill(spot && { left: spot.x + scrollX, top: spot.y + scrollY, height });
-    };
-    let wait = window.setTimeout(place, 600);
-    const later = () => { clearTimeout(wait); wait = window.setTimeout(place, 250); };
-    addEventListener("resize", later);
-    return () => {
-      clearTimeout(wait);
-      removeEventListener("resize", later);
-      setStill(null);
-    };
-  }, [hidden, path]);
+  }, [out, avatar, guide]);
 
   useEffect(() => {
     if (firstPath.current === path) return;
@@ -228,15 +187,13 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
   );
   return (
     <>
-      {!hidden && (
+      {out && (
         <div className="mini" aria-hidden>
           <div className="mini-stage" ref={layer} data-shown={shown} data-mood={mood}>
             <canvas ref={canvas} />
             {shown && <div className="mini-touch" onPointerDown={hold} />}
             {bubble && <p className="mini-bubble" data-side={bubble.side}>{bubble.text}</p>}
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}
-          {still && <img className="mini-still" src={avatar.still} alt="" style={still} />}
         </div>
       )}
       {guide ? (

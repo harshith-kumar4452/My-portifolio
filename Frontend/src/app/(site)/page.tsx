@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Hero, PARTS } from "@/components/sections";
 import { getContent, visible } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
+import { Workspace } from "@/workspace/Workspace";
+import "./home.css";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -22,6 +24,7 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />
+      <Workspace guide={c.site.guide} />
       <Hero c={c} />
       {c.sections.map((section) => {
         const Part = PARTS[section.id];

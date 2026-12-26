@@ -54,7 +54,7 @@ describe("what may be published", () => {
 
   it("does not show a section with nothing in it", () => {
     expect(problems((c) => { c.sections.find((s) => s.id === "certifications")!.shown = true; })).toEqual(["Certificates is shown on the site, but there is nothing in it"]);
-    expect(problems((c) => { c.projects.forEach((p) => { p.archived = true; }); c.guide.quickTour = []; c.guide.fullTour = []; }).join()).toContain("Work is shown on the site, but there is nothing in it");
+    expect(problems((c) => { c.projects.forEach((p) => { p.archived = true; }); c.guide.quickTour = []; c.guide.fullTour = []; }).join()).toContain("Projects is shown on the site, but there is nothing in it");
   });
 
   it("does not let a tour visit a project that is archived or gone", () => {

@@ -228,10 +228,7 @@ export class Director {
   }
 
   private idealScale() {
-    const hero = document.querySelector(".hero")?.getBoundingClientRect();
-    const small = innerWidth < 700;
-    const scale = hero && hero.bottom > innerHeight * 0.62 ? (small ? 82 : clamp(innerHeight * 0.17, 120, 158)) : small ? 70 : clamp(innerHeight * 0.125, 92, 116);
-    return scale * this.habits.size;
+    return (innerWidth < 700 ? 70 : clamp(innerHeight * 0.125, 92, 116)) * this.habits.size;
   }
 
   private blocked() {
@@ -268,7 +265,7 @@ export class Director {
     if (!el && this.panel && Math.abs(this.panel.getBoundingClientRect().top - spot.y) < 1) el = this.panel;
     if (!el) {
       let area = Infinity;
-      document.querySelectorAll("main section, main article, main header, main > div, .maarg-story, .footer").forEach((c) => {
+      document.querySelectorAll("main section, main article, main header, main > div:not(.room, .spots), main .stop, .show-stage, .footer").forEach((c) => {
         const r = c.getBoundingClientRect();
         const inside = r.left <= spot.x && r.right >= spot.x && r.top <= spot.y - 2 && r.bottom >= spot.y - 2;
         if (inside && r.width * r.height < area) { area = r.width * r.height; el = c; }
@@ -441,7 +438,8 @@ export class Director {
     const want = this.brain.next(this.now, {
       room: Math.max(a.dx - a.left, a.right - a.dx),
       perch: this.edges().length > 0,
-      quiet: typing || !!this.panel || document.documentElement.classList.contains("menu-open"),
+      // While someone is using his window he pays attention. Left alone for a while, he finds something to do on top of it.
+      quiet: ((typing || !!this.panel) && this.now - this.active < 9) || document.documentElement.classList.contains("menu-open"),
       alone: this.now - this.active,
     });
     if (want) void this.pastime(want);
@@ -581,9 +579,7 @@ export class Director {
 
   /** First arrival. */
   enter(greeting: string | null) {
-    const foot = document.querySelector(".hero-foot")?.getBoundingClientRect();
-    const home = foot && foot.top < innerHeight + 40 && scrollY < innerHeight * 0.4;
-    const place = this.find(home ? { x: innerWidth * 0.57, y: foot.top } : undefined);
+    const place = this.find();
     if (!place) return Promise.resolve(false); // comes in at the next pause in scrolling
     return this.run("greeting", async (signal) => {
       await this.travel(signal, this.tie(place.spot), place.scale);

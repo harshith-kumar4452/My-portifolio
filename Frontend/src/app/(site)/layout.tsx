@@ -1,22 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
 import { draftMode } from "next/headers";
 import type { CSSProperties } from "react";
 import "./globals.css";
 import { Counter } from "@/components/Counter";
 import { Footer } from "@/components/Footer";
 import { Experience } from "@/components/Experience";
-import { Intro, INTRO_SCRIPT } from "@/components/Intro";
 import { MiniHarshith } from "@/components/mini/MiniHarshith";
 import { Nav } from "@/components/Nav";
 import { PreviewBar } from "@/components/PreviewBar";
+import { hubot, mona } from "@/fonts";
 import { getContent, visible } from "@/lib/content";
 import { ACCENTS } from "@/lib/content/schema";
 import { SITE_URL } from "@/lib/site";
 import { connected } from "@/lib/studio/database";
 import { draftForPreview, owner } from "@/lib/studio/owner";
 
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
+/** Runs before the first paint, so that the page starts with the layout it will keep: held scenes if motion is welcome, a plain page if not. */
+const MOTION = `matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.add("motion")`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { profile: p } = await getContent();
@@ -32,23 +32,22 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#181715" };
+export const viewport: Viewport = { themeColor: "#101112" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const c = visible(await getContent()), { site } = c;
   const previewing = (await draftMode()).isEnabled && !!(await owner());
   return (
-    <html lang="en" className={archivo.variable} style={site.accent === "lime" ? undefined : ({ "--lime": ACCENTS[site.accent] } as CSSProperties)} suppressHydrationWarning>
+    <html lang="en" className={`${hubot.variable} ${mona.variable}`} style={site.accent === "lime" ? undefined : ({ "--lime": ACCENTS[site.accent] } as CSSProperties)} suppressHydrationWarning>
       {/* No <head> of our own: if what is in it arrives a moment late, React 19.3 loses its place there and builds the whole page again. */}
       <body>
-        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: MOTION }} />
         <noscript>
-          <style>{`.reveal{opacity:1!important;transform:none!important}.intro{display:none}`}</style>
+          <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
         </noscript>
         <a className="skip" href="#main">Skip to content</a>
-        {site.opening && <Intro />}
         <Experience />
-        <Nav items={c.sections.filter((x) => x.menu).map(({ id, label }) => ({ id, label }))} />
+        <Nav items={[{ id: "home", label: "Home" }, ...c.sections.filter((x) => x.menu).map(({ id, label }) => ({ id, label }))]} />
         <main id="main">{children}</main>
         <Footer profile={c.profile} />
         {(site.character || site.guide) && <MiniHarshith avatar={c.avatar} character={site.character} guide={site.guide} />}

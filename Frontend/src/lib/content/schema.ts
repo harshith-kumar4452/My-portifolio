@@ -15,6 +15,7 @@ const Url = z.url({ protocol: /^https$/, error: "Use a full address starting wit
 /** A file that came with the site, or an uploaded one, whose address starts with /files/ (see files.ts). */
 const file = (kinds: string, message: string) => z.string(message).max(200).regex(new RegExp(`^/(?!/)[\\w\\-./%]+\\.(${kinds})$`, "i"), message);
 export const Picture = file("webp|avif|jpe?g|png", "Choose a picture");
+const Hex = z.string().regex(/^#[0-9a-f]{6}$/, "Choose a colour");
 const Shot = z.object({ src: Picture, alt: line(200) });
 const Step = z.object({ title: line(40), text: line(400) });
 /** Other names and spellings people use. The guide listens for them; the pages do not show them. */
@@ -24,7 +25,6 @@ export const Profile = z.object({
   name: line(60),
   fullName: line(80),
   headline: line(80),
-  accent: line(40),
   intro: line(400),
   /** For search engines and shared links. */
   description: line(200),
@@ -57,6 +57,8 @@ export const Project = z.object({
   /** Featured projects get a place on the home page and a case study. The rest are listed with a link. */
   featured: z.boolean(),
   archived: z.boolean().default(false),
+  /** The light on the wall while it is shown. */
+  colour: Hex.optional(),
   code: Url.optional(),
   live: Url.optional(),
   note: line(300).optional(),
@@ -107,7 +109,7 @@ export const Section = z.object({
   id: z.enum(SECTIONS),
   label: line(24),
   title: line(80),
-  /** The end of the heading, set apart in the accent colour. */
+  /** The end of the heading, on a line of its own. */
   accent: line(40).optional(),
   shown: z.boolean(),
   /** Whether it gets a link in the menu. */
@@ -134,29 +136,25 @@ export const Guide = z.object({
 
 /** Colours for buttons, links and marks. Each one can be read on the dark pages and carries dark text. */
 export const ACCENTS = {
-  lime: "#c8f04a", yellow: "#ffd23f", orange: "#ffa05c", coral: "#ff9a8b", pink: "#ffa3cf", violet: "#c9b5ff", sky: "#8fcfff", mint: "#74e6b5",
+  lime: "#c5f467", yellow: "#ffd23f", orange: "#ffa05c", coral: "#ff9a8b", pink: "#ffa3cf", violet: "#c9b5ff", sky: "#8fcfff", mint: "#74e6b5",
 } as const;
 export type Accent = keyof typeof ACCENTS;
 
 /** How the site looks and behaves, within choices that have been tried. */
 export const Site = z.object({
   accent: z.enum(Object.keys(ACCENTS) as [Accent, ...Accent[]]),
-  /** The name across the screen on a first visit. */
-  opening: z.boolean(),
-  /** Mini Harshith on the page. */
+  /** Mini Harshith comes out when the guide is opened. */
   character: z.boolean(),
   /** The guide's button and window. */
   guide: z.boolean(),
-  /** Skills as balls that can be thrown. Without it they are a list. */
-  balls: z.boolean(),
   /** Counts of visits and of what is opened. Nothing about who. */
   counting: z.boolean(),
 });
-const SITE: z.infer<typeof Site> = { accent: "lime", opening: true, character: true, guide: true, balls: true, counting: true };
+const SITE: z.infer<typeof Site> = { accent: "lime", character: true, guide: true, counting: true };
 
 /** Mini Harshith himself. Everything here is changed in the Studio's avatar editor. */
 export const Avatar = z.object({
-  colours: z.partialRecord(z.enum(TINT_NAMES), z.string().regex(/^#[0-9a-f]{6}$/, "Choose a colour")),
+  colours: z.partialRecord(z.enum(TINT_NAMES), Hex),
   hair: z.enum(HAIR),
   lift: z.number().min(0).max(1),
   sweep: z.number().min(0).max(1),

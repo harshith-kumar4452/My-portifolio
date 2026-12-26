@@ -13,6 +13,7 @@ import { Session, type Ear, type Line, type Parts, type Status } from "@/lib/gui
 import { canListen, canSpeak, listen, say } from "@/lib/guide/speech";
 import { inFront, perform } from "@/lib/guide/stage";
 import type { Director } from "@/lib/mini/director";
+import { setFloor } from "@/workspace/bus";
 
 type Props = {
   /** A picture of him, for the corner of the window. */
@@ -98,10 +99,10 @@ export default function Guide({ face, director, ready, open, first, absent, cont
     const el = panel.current;
     if (!open || !el) return;
     const him = director.current;
-    const tell = () => him?.cover(el);
+    const tell = () => { him?.cover(el); setFloor(innerHeight - el.offsetTop); };
     const size = new ResizeObserver(tell);
     size.observe(el);
-    return () => { size.disconnect(); him?.cover(null); };
+    return () => { size.disconnect(); him?.cover(null); setFloor(0); };
   }, [open, ready, director]);
 
   useEffect(() => {

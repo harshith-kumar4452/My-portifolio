@@ -1,0 +1,100 @@
+import type { SectionId } from "@/lib/content/schema";
+
+/**
+ * The room, in metres. x runs along the back wall, y is up and z comes towards the visitor. The scripts that build the
+ * model in Blender (see /workspace) use the same numbers, so a place here is a place there.
+ */
+export type V3 = readonly [number, number, number];
+/** A place on the floor and the way someone faces there: 0 looks at the visitor, a quarter turn looks right. */
+export type Mark = { x: number; z: number; yaw: number };
+
+export const ROOM = { left: -4.2, right: 4.2, back: -3.2, front: 6, height: 2.9 };
+export const DESK = { x: -2.2, z: -2.72, width: 1.9, depth: 0.78, height: 0.74 };
+/** Where the chair turns, and which way he turns it before he gets up. */
+export const SEAT = { x: -2.2, z: -1.98, desk: Math.PI, out: 0.62 };
+export const KEYS: V3 = [-2.2, 0.765, -2.47];
+export const SCREENS: V3 = [-2.2, 1.14, -2.9];
+/** Six bays, two across and three down, in the order of the skill groups. */
+export const SHELF = { x: 0.62, z: -3.02, width: 2.3, height: 2.16, across: 2, down: 3 };
+export const bay = (i: number): V3 => [SHELF.x + (i % 2 ? 0.56 : -0.56), 1.79 - Math.floor(i / 2) * 0.69, SHELF.z];
+
+/** Framed names of the two schools on the back wall, lanyards on hooks in the corner, and framed results on the long wall. */
+export const SCHOOLS: V3[] = [[2.85, 1.62, -3.17], [3.55, 1.62, -3.17]];
+export const HOOKS: V3[] = [[4.17, 1.84, -2.55], [4.17, 1.84, -2.2], [4.17, 1.84, -1.85]];
+export const PRINTS: V3[] = [[4.17, 1.55, -1.25], [4.17, 1.55, -0.65], [4.17, 1.55, -0.05]];
+
+/** Things on the desk that can be pressed. */
+export const SPOTS = { cube: [-2.92, 0.84, -2.5], mini: [-1.52, 0.95, -2.46] } satisfies Record<string, V3>;
+
+/** One framing. `sx` and `sy` move the subject off centre, in shares of the screen, to leave room for the words. */
+export type Shot = { eye: V3; at: V3; fov: number; sx: number; sy: number };
+export type Act = "type" | "talk" | "show" | "present";
+export type Station = {
+  /** At the start and at the end of the section. The camera drifts from one to the other while the visitor reads. */
+  wide: readonly [Shot, Shot];
+  tall: readonly [Shot, Shot];
+  /** Where he waits. Without a mark he sits at his desk. */
+  mark?: Mark;
+  /** On phones there is less room, so he may stand closer. */
+  markTall?: Mark;
+  act: Act;
+  /** What he shows, if it is not something that changes with the page. */
+  show?: V3;
+  /** How late it is: 0 is the last sun, 1 is night. */
+  hour: number;
+  /** A point the camera passes on its way here, so that it never cuts through him or a wall. */
+  via?: V3;
+};
+
+const shot = (eye: V3, at: V3, fov: number, sx = 0, sy = 0): Shot => ({ eye, at, fov, sx, sy });
+
+export const HOME: Station = {
+  wide: [shot([1.15, 1.72, 2.9], [-1.95, 1.0, -2.2], 37, 0.15, 0.02), shot([0.35, 1.6, 1.5], [-2.0, 1.02, -2.2], 37, 0.15, 0.02)],
+  tall: [shot([0.5, 1.66, 2.6], [-2.05, 1.0, -2.2], 46, 0, 0.17), shot([0.0, 1.58, 1.5], [-2.1, 1.02, -2.2], 46, 0, 0.17)],
+  act: "type", hour: 0,
+};
+
+/** Experience and leadership share a corner, and so do results and certificates. */
+const CORNER: Station = {
+  wide: [shot([1.0, 1.5, 0.5], [3.7, 1.28, -2.35], 40, 0.15, 0), shot([1.2, 1.5, 0.25], [3.72, 1.3, -2.32], 40, 0.15, 0)],
+  tall: [shot([1.0, 1.55, 0.6], [3.75, 1.3, -2.3], 50, 0, 0.19), shot([1.1, 1.55, 0.5], [3.75, 1.32, -2.3], 50, 0, 0.19)],
+  mark: { x: 2.75, z: -1.9, yaw: -0.62 }, act: "talk", hour: 0.52,
+};
+const RESULTS: Station = {
+  wide: [shot([-0.6, 1.5, 0.6], [3.93, 1.34, -1.51], 40, 0.16, 0), shot([-0.3, 1.5, 0.45], [3.95, 1.36, -1.45], 40, 0.16, 0)],
+  tall: [shot([-0.7, 1.55, 0.7], [4.12, 1.36, -1.05], 50, 0, 0.19), shot([-0.6, 1.55, 0.65], [4.12, 1.38, -1.05], 50, 0, 0.19)],
+  mark: { x: 3.35, z: -1.75, yaw: -0.75 }, act: "show", show: [4.12, 1.5, -0.65], hour: 0.6,
+};
+
+export const STATIONS: Record<SectionId, Station> = {
+  about: {
+    wide: [shot([-1.75, 1.5, 3.0], [-0.35, 1.16, 0.1], 36, -0.17, 0), shot([-1.45, 1.48, 2.75], [-0.35, 1.18, 0.1], 34, -0.17, 0)],
+    tall: [shot([-1.3, 1.5, 3.1], [-0.35, 1.1, 0.1], 46, 0, 0.17), shot([-1.15, 1.5, 2.9], [-0.35, 1.12, 0.1], 46, 0, 0.17)],
+    mark: { x: -0.35, z: 0.1, yaw: -0.42 }, act: "talk", hour: 0.14, via: [-0.2, 1.62, 2.7],
+  },
+  stack: {
+    wide: [shot([0.45, 1.5, 2.0], [1.0, 1.16, -3.0], 40, 0.19, 0), shot([0.7, 1.38, 1.6], [1.0, 1.05, -3.0], 40, 0.19, 0)],
+    tall: [shot([0.9, 1.55, 3.1], [0.86, 1.2, -3.0], 52, 0, 0.2), shot([0.9, 1.4, 2.8], [0.86, 1.05, -3.0], 52, 0, 0.2)],
+    mark: { x: 2.0, z: -2.2, yaw: -0.45 }, act: "show", hour: 0.3,
+  },
+  education: {
+    wide: [shot([3.0, 1.5, 0.9], [2.95, 1.25, -3.1], 36, -0.17, 0), shot([3.05, 1.5, 0.6], [2.95, 1.28, -3.1], 36, -0.17, 0)],
+    tall: [shot([2.95, 1.55, 1.6], [2.92, 1.3, -3.1], 50, 0, 0.19), shot([2.95, 1.55, 1.4], [2.92, 1.32, -3.1], 50, 0, 0.19)],
+    mark: { x: 2.3, z: -2.5, yaw: 0.2 }, act: "show", show: [3.2, 1.62, -3.15], hour: 0.42,
+  },
+  experience: CORNER,
+  leadership: CORNER,
+  achievements: RESULTS,
+  certifications: RESULTS,
+  work: {
+    wide: [shot([-1.1, 1.45, 1.25], [4.2, 1.28, 1.25], 38, 0, 0), shot([-0.9, 1.45, 1.35], [4.2, 1.28, 1.35], 38, 0, 0)],
+    // A phone shows one screen at a time, hung higher, and he stands under its corner.
+    tall: [shot([-1.38, 1.72, 1.7], [4.2, 1.72, 1.7], 50, 0, 0.17), shot([-1.3, 1.72, 1.7], [4.2, 1.72, 1.7], 50, 0, 0.17)],
+    mark: { x: 2.55, z: -0.42, yaw: -1.2 }, markTall: { x: 2.62, z: 1.2, yaw: -1.3 }, act: "present", hour: 0.72,
+  },
+  contact: {
+    wide: [shot([-0.55, 1.42, -0.55], [-2.12, 1.04, -2.0], 35, -0.17, 0.01), shot([-0.75, 1.36, -0.75], [-2.12, 1.05, -2.0], 34, -0.17, 0.01)],
+    tall: [shot([-0.75, 1.42, -0.2], [-2.15, 1.0, -2.0], 46, 0, 0.18), shot([-0.85, 1.4, -0.35], [-2.15, 1.0, -2.0], 46, 0, 0.18)],
+    act: "talk", hour: 1, via: [0.9, 1.6, 0.6],
+  },
+};

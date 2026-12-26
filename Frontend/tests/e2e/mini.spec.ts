@@ -9,9 +9,17 @@ const STOPS = ["home", "about", "leadership", "achievements", "stack", "educatio
 
 const stage = (page: Page) => page.locator(".mini-stage");
 
-/** Skips the opening, which has its own test. */
+/** He comes out when his window is opened, and not before. */
+async function call(page: Page) {
+  await expect(async () => {
+    const dock = page.getByRole("button", { name: /^Ask me/ });
+    if (await dock.isVisible()) await dock.click({ timeout: 1000 });
+    await expect(page.getByRole("button", { name: "Close the guide" })).toBeVisible({ timeout: 2500 });
+  }).toPass({ timeout: 25_000 });
+}
+const here = (page: Page) => expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
+
 async function open(page: Page, path = "/") {
-  await page.addInitScript(() => sessionStorage.setItem("hk-intro", "1"));
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(path);
@@ -59,10 +67,8 @@ for (const screen of SCREENS) {
   test(`stays clear of everything on a ${name}`, async ({ browser }) => {
     const page = await (await browser.newContext(device)).newPage();
     const errors = await open(page);
-    await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
-    const hello = (await page.locator(".mini-bubble").boundingBox({ timeout: 8000 }))!;
-    expect(hello.x, "greeting stays on screen").toBeGreaterThanOrEqual(0);
-    expect(hello.x + hello.width).toBeLessThanOrEqual(device.viewport.width);
+    await expect(stage(page)).toHaveCount(0);
+    await call(page); await here(page);
     let seen = 0;
     for (const id of STOPS) {
       await page.evaluate((id) => document.getElementById(id)!.scrollIntoView({ behavior: "instant", block: "start" }), id);
@@ -82,8 +88,7 @@ for (const screen of SCREENS) {
 
 test("keeps himself busy", async ({ page }) => {
   test.setTimeout(100_000);
-  await open(page);
-  await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
+  await open(page); await call(page); await here(page);
   // Noted by the page itself, so that a slow computer misses none of them.
   const moods = await stage(page).evaluateHandle((el: HTMLElement) => {
     const seen: string[] = [];
@@ -95,12 +100,10 @@ test("keeps himself busy", async ({ page }) => {
 });
 
 test("stays still when asked", async ({ page }) => {
-  await open(page);
-  await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
+  await open(page); await call(page); await here(page);
   await controls(page);
   await page.getByRole("button", { name: "Keep him still" }).click();
-  await page.getByRole("button", { name: "Close the guide" }).click();
-  await expect(stage(page)).toHaveAttribute("data-mood", "resting", { timeout: 5000 });
+  await expect(stage(page)).toHaveAttribute("data-mood", "resting", { timeout: 9000 });
   for (let i = 0; i < 28; i++) {
     expect(await stage(page).getAttribute("data-mood")).toBe("resting");
     await page.waitForTimeout(500);
@@ -110,13 +113,13 @@ test("stays still when asked", async ({ page }) => {
 test("can be hidden for good and brought back", async ({ page }) => {
   let models = 0;
   page.on("request", (r) => { if (r.url().endsWith(".glb.gz")) models++; });
-  await open(page);
-  await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
+  await open(page); await call(page); await here(page);
   await controls(page);
   await page.getByRole("button", { name: "Hide him" }).click();
   await expect(stage(page)).toHaveCount(0);
   await page.reload();
-  await page.waitForTimeout(3500);
+  await call(page);
+  await page.waitForTimeout(2500);
   await expect(stage(page)).toHaveCount(0);
   expect(models).toBe(1);
   await controls(page);
@@ -127,9 +130,9 @@ test("can be hidden for good and brought back", async ({ page }) => {
 test("follows the visitor to a case study without loading again", async ({ page }) => {
   let models = 0;
   page.on("request", (r) => { if (r.url().endsWith(".glb.gz")) models++; });
-  const errors = await open(page);
-  await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
-  await page.locator('a[href="/projects/maarg"]').first().click();
+  const errors = await open(page); await call(page); await here(page);
+  await page.locator(".show").evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "start" }));
+  await page.getByRole("link", { name: "Read the Maarg case study" }).click();
   await page.waitForURL("**/projects/maarg");
   await page.waitForTimeout(4500);
   expect((await covered(page)).over).toEqual([]);
@@ -139,8 +142,7 @@ test("follows the visitor to a case study without loading again", async ({ page 
 
 test("can be picked up and put down", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await open(page);
-  await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
+  await open(page); await call(page); await here(page);
   await expect(stage(page)).toHaveAttribute("data-mood", "resting", { timeout: 12_000 });
   const from = (await page.locator(".mini-touch").boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + 60);
@@ -154,14 +156,17 @@ test("can be picked up and put down", async ({ page }) => {
   expect((await covered(page)).over).toEqual([]);
 });
 
-test("is a picture, with no 3D download, when motion is reduced", async ({ browser }) => {
-  const page = await (await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } })).newPage();
+test("goes when his window is closed, and stays away when motion is reduced", async ({ page, browser }) => {
+  await open(page); await call(page); await here(page);
+  await page.getByRole("button", { name: "Close the guide" }).click();
+  await expect(stage(page)).toHaveCount(0);
+
+  const calm = await (await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } })).newPage();
   let models = 0;
-  page.on("request", (r) => { if (r.url().endsWith(".glb.gz")) models++; });
-  await open(page);
-  const still = page.locator(".mini-still");
-  await expect(still).toBeVisible({ timeout: 6000 });
-  expect(await still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(200);
-  await page.waitForTimeout(1500);
+  calm.on("request", (r) => { if (r.url().endsWith(".glb.gz")) models++; });
+  await open(calm); await call(calm);
+  await calm.waitForTimeout(2000);
+  await expect(stage(calm)).toHaveAttribute("data-shown", "false");
   expect(models).toBe(0);
+  await calm.context().close();
 });

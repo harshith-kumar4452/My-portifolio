@@ -9,7 +9,6 @@ export function Profile() {
     <>
       <Group title="Opening" text="The first screen of the home page." where="/#home">
         <Text at="profile.headline" />
-        <Text at="profile.accent" />
         <Area at="profile.intro" />
         <Lines at="profile.roles" rows={3} />
         <Picture at="profile.photo.src" />

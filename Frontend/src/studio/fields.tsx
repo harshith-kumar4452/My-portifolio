@@ -109,6 +109,19 @@ export function Switch({ at, onChange, ...own }: At & { onChange?(on: boolean): 
   );
 }
 
+/** A colour, from the picker of the browser. */
+export function Hue({ at, none, ...own }: At & { /** The words for having none, where that is allowed. */ none?: string }) {
+  const f = useField<string>(at), help = own.help ?? f.help;
+  return (
+    <Frame {...f} label={own.label ?? f.label} help={help}>
+      <div className="beside">
+        <input id={f.id} type="color" value={f.value ?? "#808080"} aria-describedby={about(f.id, help, f.changed, f.problem)} onChange={(e) => f.set(e.target.value)} />
+        {none && (f.value ? <button type="button" className="button" onClick={() => f.set(undefined)}>{none}</button> : <span className="help">Not chosen yet</span>)}
+      </div>
+    </Frame>
+  );
+}
+
 /** Any number of the things on offer. */
 export function Several({ at, options, ...own }: At & { options: Option[] }) {
   const f = useField<string[]>(at), list = f.value ?? [];

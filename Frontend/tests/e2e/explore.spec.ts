@@ -1,116 +1,184 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/** Opens a page without the opening titles or the character, and notes what it downloads and what breaks. */
+/** Opens a page without the small character, and notes what breaks. */
 async function visit(page: Page, path: string) {
-  await page.addInitScript(() => {
-    sessionStorage.setItem("hk-intro", "1");
-    localStorage.setItem("hk-mini", JSON.stringify({ hidden: true }));
-  });
-  const errors: string[] = [], engine: string[] = [];
+  await page.addInitScript(() => localStorage.setItem("hk-mini", JSON.stringify({ hidden: true })));
+  const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("request", (r) => { if (r.url().endsWith(".wasm")) engine.push(r.url()); });
   await page.goto(path);
-  return { errors, engine };
+  return errors;
 }
+const DESKTOP = { width: 1440, height: 900 }, PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+const room = (page: Page) => page.locator(".room[data-ready]");
+const drawn = { timeout: 25_000 };
 
 /** The demos arrive already drawn, a moment before they can be used. Tries again until they can. */
 const whenAlive = (steps: () => Promise<void>) => expect(steps).toPass({ timeout: 15_000 });
 
-const toSkills = (page: Page) => page.evaluate(() => document.getElementById("stack")!.scrollIntoView({ behavior: "instant" }));
 const detail = (page: Page) => page.locator(".skill-detail");
+const jump = (page: Page, selector: string, block: ScrollLogicalPosition = "center") => page.locator(selector).first().evaluate((el, block) => el.scrollIntoView({ behavior: "instant", block }), block);
+
+test.describe("the room", () => {
+  test.use({ viewport: DESKTOP });
+
+  test("comes up behind the words and is really drawn", async ({ page }) => {
+    const errors = await visit(page, "/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(room(page)).toBeVisible(drawn);
+    await page.waitForTimeout(1600);
+    // Read from a picture of the page, because the drawing itself is thrown away after each frame.
+    const picture = (await page.screenshot({ clip: { x: 760, y: 250, width: 500, height: 420 } })).toString("base64");
+    const spread = await page.evaluate(async (data) => {
+      const img = new Image(); img.src = `data:image/png;base64,${data}`; await img.decode();
+      const c = document.createElement("canvas"), g = c.getContext("2d")!; c.width = 50; c.height = 42; g.drawImage(img, 0, 0, 50, 42);
+      const { data: px } = g.getImageData(0, 0, 50, 42), light: number[] = [];
+      for (let i = 0; i < px.length; i += 4) light.push(px[i] + px[i + 1] + px[i + 2]);
+      return Math.max(...light) - Math.min(...light);
+    }, picture);
+    expect(spread).toBeGreaterThan(120);
+    expect(errors).toEqual([]);
+  });
+
+  test("the cube on the desk can be picked up and put back", async ({ page }) => {
+    await visit(page, "/");
+    await expect(room(page)).toBeVisible(drawn);
+    await page.getByRole("button", { name: "Play with the cube" }).click();
+    const table = page.getByRole("dialog", { name: "Rubik’s cube" });
+    await table.getByRole("button", { name: "Scramble" }).click(drawn);
+    // It turns itself for a few seconds first, and then does what the visitor says.
+    await expect(async () => {
+      await page.keyboard.press("r");
+      await expect(table.getByText(/Moves: \d+/)).toBeVisible({ timeout: 700 });
+    }).toPass({ timeout: 15_000 });
+    await table.getByRole("button", { name: "Put the cube back" }).click();
+    await expect(table).toHaveCount(0);
+  });
+
+  test("the page is complete without 3D", async ({ page }) => {
+    await page.addInitScript(() => {
+      const real = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...more: unknown[]) { return kind.startsWith("webgl") ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...more); } as typeof real;
+    });
+    const errors = await visit(page, "/"), models: string[] = [];
+    page.on("request", (r) => { if (/\.glb/.test(r.url())) models.push(r.url()); });
+    await jump(page, ".show", "start");
+    await expect(page.locator(".show-rail > [data-now] h3")).toHaveText("Maarg");
+    await expect(page.locator(".show-rail > [data-now] img")).toBeVisible();
+    await expect(page.locator(".room[data-ready]")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Play with the cube" })).toBeHidden();
+    expect(models).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test("the words are all there without JavaScript", async ({ browser }) => {
+    const page = await (await browser.newContext({ javaScriptEnabled: false, viewport: DESKTOP })).newPage();
+    await page.goto("/");
+    for (const name of ["Maarg", "Wanderly", "AgriChain", "GenSathi"]) await expect(page.locator(".show-words").getByRole("heading", { name })).toBeVisible();
+    await expect(page.getByText("SynthVision Hackathon")).toBeVisible();
+    await page.context().close();
+  });
+});
 
 test.describe("skills", () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
-
-  test("on a large screen, groups line up and lead to projects", async ({ page }) => {
-    const { errors } = await visit(page, "/");
-    await toSkills(page);
-    await expect(page.locator(".skills[data-ready]")).toBeVisible({ timeout: 20_000 });
-    await page.getByRole("button", { name: "Databases" }).click();
-    await expect(page.locator(".skill-group:visible > ul > li")).toHaveCount(6);
-    await page.locator(".skill-group:visible > ul").getByRole("button", { name: "Supabase" }).click();
+  test("light up their place on the shelf and lead to projects", async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    const errors = await visit(page, "/");
+    await jump(page, '.shelf-group[aria-label="Databases"]');
+    await expect(page.locator(".shelf-group[data-now] h3")).toHaveText("Databases");
+    await page.locator(".shelf-group[data-now]").getByRole("button", { name: "Supabase" }).click();
     await expect(detail(page).getByRole("heading", { name: "Supabase" })).toBeVisible();
     await detail(page).getByRole("link", { name: "Wanderly" }).click();
     await expect(page).toHaveURL(/\/projects\/wanderly$/);
     expect(errors).toEqual([]);
   });
 
-  test("a ball in the pile can be thrown, and a click on one explains it", async ({ page }) => {
-    await visit(page, "/");
-    await toSkills(page);
-    await expect(page.locator(".skills[data-ready]")).toBeVisible({ timeout: 20_000 });
-    await page.waitForTimeout(3500);
-    const stage = page.locator(".skill-stage");
-    await stage.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
-    await page.waitForTimeout(400);
-    const box = (await stage.boundingBox())!;
-    const floor = box.y + box.height - 45;
-    const find = async () => {
-      for (let x = 260; x < 1200; x += 30) {
-        await page.mouse.move(x, floor);
-        await page.waitForTimeout(40);
-        if ((await stage.getAttribute("data-hover")) !== null) return x;
-      }
-      throw new Error("no ball found");
-    };
-    // A ball that is still rolling can slip out from under the pointer, so reach for another one, as a person would.
-    await expect(async () => {
-      await page.mouse.up();
-      const x = await find();
-      await expect(page.locator(".skill-name")).toBeVisible({ timeout: 500 });
-      await page.mouse.down();
-      await page.mouse.move(x + 80, box.y + 330, { steps: 12 });
-      await expect(stage).toHaveAttribute("data-held", "", { timeout: 500 });
-    }).toPass({ timeout: 20_000 });
-    await page.mouse.up();
-    await expect(stage).not.toHaveAttribute("data-held", "");
-    await expect(detail(page)).toHaveCount(0); // throwing is not choosing
-    await page.waitForTimeout(1500);
-    await expect(async () => {
-      await page.mouse.click(await find(), floor);
-      await expect(detail(page)).toBeVisible({ timeout: 800 });
-    }).toPass({ timeout: 20_000 });
-  });
-
-  test("on a phone it is a plain list until the visitor asks for 3D", async ({ browser }) => {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-    const page = await context.newPage();
-    const { engine, errors } = await visit(page, "/");
-    await toSkills(page);
+  test("open with a tap on a phone", async ({ browser }) => {
+    const page = await (await browser.newContext(PHONE)).newPage();
+    const errors = await visit(page, "/");
+    await jump(page, '[data-skill="python"]');
     await page.getByRole("button", { name: "Python" }).tap();
     await expect(detail(page).getByRole("link", { name: "Maarg" })).toBeVisible();
-    await page.waitForTimeout(800);
-    expect(engine, "nothing heavy is fetched unasked").toEqual([]);
-    await page.getByRole("button", { name: "Play with these in 3D" }).tap();
-    await expect(page.locator(".skills[data-ready]")).toBeVisible({ timeout: 20_000 });
-    expect(engine).toHaveLength(1);
     expect(errors).toEqual([]);
-    await context.close();
+    await page.context().close();
   });
 
-  test("with reduced motion it stays a list that works from the keyboard", async ({ browser }) => {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
-    const page = await context.newPage();
-    const { engine } = await visit(page, "/");
-    await toSkills(page);
-    await expect(page.getByRole("button", { name: "Play with these in 3D" })).toHaveCount(0);
+  test("work from the keyboard, also with reduced motion", async ({ browser }) => {
+    const page = await (await browser.newContext({ viewport: DESKTOP, reducedMotion: "reduce" })).newPage();
+    await visit(page, "/");
     await page.getByRole("button", { name: "Python" }).focus();
     await page.keyboard.press("Enter");
     await expect(detail(page).getByRole("heading", { name: "Python" })).toBeVisible();
     await page.keyboard.press("Enter");
     await expect(detail(page)).toHaveCount(0);
-    expect(engine).toEqual([]);
-    await context.close();
+    await page.context().close();
+  });
+});
+
+test.describe("the wall of projects", () => {
+  const now = (page: Page) => page.locator(".show-rail > [data-now] h3");
+  test("slides past while the page scrolls, and its buttons move it", async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    const errors = await visit(page, "/");
+    await expect(room(page)).toBeVisible(drawn);
+    await jump(page, ".show", "start");
+    await expect(now(page)).toHaveText("Maarg");
+    await expect(page.getByRole("button", { name: "Previous project" })).toBeDisabled();
+    await page.getByRole("button", { name: "Next project" }).click();
+    await expect(now(page)).toHaveText("Wanderly");
+    await page.mouse.move(700, 400);
+    for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(120); }
+    await expect(now(page)).toHaveText(/AgriChain|GenSathi/);
+    // The words of the one in the middle are in view, and lead to its case study.
+    const name = (await now(page).textContent())!;
+    await page.waitForTimeout(1200);
+    const words = (await page.locator(".show-rail > [data-now] .show-words").boundingBox())!;
+    expect(words.x).toBeGreaterThan(0); expect(words.x + words.width).toBeLessThan(1440); expect(words.y + words.height).toBeLessThan(900);
+    await page.getByRole("link", { name: `Read the ${name} case study` }).click();
+    await expect(page).toHaveURL(/\/projects\/(agrichain|gensathi)$/);
+    expect(errors).toEqual([]);
   });
 
-  test("if the physics engine cannot load, the list takes over", async ({ page }) => {
-    await page.route("**/*.wasm", (r) => r.abort());
+  test("can be swiped on a phone, and shows one at a time", async ({ browser }) => {
+    const page = await (await browser.newContext(PHONE)).newPage();
+    const errors = await visit(page, "/");
+    await jump(page, ".show", "start");
+    await expect(now(page)).toHaveText("Maarg");
+    const touch = await page.context().newCDPSession(page), at = (x: number) => [{ x, y: 300 }];
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(330) });
+    for (let x = 310; x >= 90; x -= 20) { await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(x) }); await page.waitForTimeout(16); }
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect(now(page)).toHaveText("Wanderly");
+    await page.waitForTimeout(1200);
+    const words = (await page.locator(".show-rail > [data-now] .show-words").boundingBox())!;
+    expect(words.x).toBeGreaterThanOrEqual(0); expect(words.x + words.width).toBeLessThanOrEqual(390);
+    expect(errors).toEqual([]);
+    await page.context().close();
+  });
+
+  test("comes to whichever project the keyboard reaches", async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
     await visit(page, "/");
-    await toSkills(page);
-    await expect(page.locator(".skills:not([data-play])")).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator(".skill-group:visible")).toHaveCount(6);
+    await page.getByRole("link", { name: "Read the GenSathi case study" }).focus();
+    await expect(now(page)).toHaveText("GenSathi");
+    await expect(page.getByRole("link", { name: "Read the GenSathi case study" })).toBeInViewport();
   });
 
+  test("opens at the project a link names", async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await visit(page, "/#project-agrichain");
+    await expect(now(page)).toHaveText("AgriChain", { timeout: 10_000 });
+  });
+
+  test("is a plain list with reduced motion", async ({ browser }) => {
+    const page = await (await browser.newContext({ viewport: DESKTOP, reducedMotion: "reduce" })).newPage();
+    const errors = await visit(page, "/");
+    for (const name of ["Maarg", "GenSathi"]) await expect(page.locator(".show-words").getByRole("heading", { name })).toBeVisible();
+    const tops = await page.locator(".show-rail > li").evaluateAll((all) => all.map((el) => el.getBoundingClientRect().top));
+    expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+    expect(new Set(tops).size).toBe(tops.length);
+    expect(errors).toEqual([]);
+    await page.context().close();
+  });
 });
 
 test("every menu link stops with the heading in clear view", async ({ page }) => {
@@ -118,12 +186,14 @@ test("every menu link stops with the heading in clear view", async ({ page }) =>
   const links = page.locator(".nav nav a"), header = (await page.locator(".nav").boundingBox())!;
   for (const link of await links.all()) {
     const id = (await link.getAttribute("href"))!.split("#")[1];
-    const heading = page.locator(`#${id} h2`).first(), top = async () => (await heading.boundingBox())!.y;
+    const heading = page.locator(`#${id} :is(h1, h2)`).first(), top = async () => (await heading.boundingBox())!.y;
     await link.click();
     await expect.poll(top, { message: `${id} arrives`, timeout: 10_000 }).toBeLessThan(500);
     await page.waitForTimeout(1200); // and stays there
     expect(await top(), id).toBeGreaterThan(header.y + header.height + 12);
     expect(await top(), id).toBeLessThan(500);
+    // A scene fills the window, so the page stops exactly where it begins.
+    expect(Math.abs((await page.locator(`#${id}`).boundingBox())!.y), `${id} begins at the top`).toBeLessThan(3);
   }
 });
 

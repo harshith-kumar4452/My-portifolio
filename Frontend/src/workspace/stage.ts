@@ -1,0 +1,234 @@
+import gsap from "gsap";
+import { Color, MathUtils, NeutralToneMapping, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Group } from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { SectionId } from "@/lib/content/schema";
+import { shadersReady } from "@/lib/shaders-ready";
+import { getFloor } from "./bus";
+import { greybox, type Mood, type Room } from "./greybox";
+import { fovFor, hourAt, sceneAt, shotAt, whereAt, type Place, type Stretch } from "./journey";
+import { Person } from "./person";
+import { bay, HOME, SPOTS, STATIONS, type Shot, type Station, type V3 } from "./plan";
+import { Screens } from "./screens";
+
+const { damp, clamp } = MathUtils;
+export type SceneId = SectionId | "home";
+export type Quality = "full" | "lite";
+type Listener = (scene: SceneId) => void;
+
+/** Everything three-dimensional behind the page: the room, the person, the camera and the light. */
+export class Stage {
+  person!: Person;
+  /** The scene the visitor is in. */
+  scene: SceneId = "home";
+  /** Something lies over the whole page, so there is nothing to draw. */
+  covered = false;
+  private renderer: WebGLRenderer;
+  private world = new Scene();
+  private camera = new PerspectiveCamera(40, 1, 0.05, 40);
+  private room!: Room;
+  private screens: Screens | null = null;
+  private spots: { el: HTMLElement; at: Vector3 }[] = [];
+  private page: Stretch[] = [];
+  private ids: SceneId[] = [];
+  private stations: Station[] = [];
+  private index = -1;
+  /** For a visitor who asked for less motion: the picture on screen is out of date. */
+  private stale = true;
+  private place: Place = { from: 0, to: 0, travel: 0, read: 0 };
+  private shot: Shot | null = null;
+  private pointer = { x: 0, y: 0, sx: 0, sy: 0 };
+  private mood: Mood = { hour: 0, tint: new Color("#c98a3a"), tinted: 0, bay: -1 };
+  private tint = new Color("#c98a3a");
+  private shown: V3 | null = null;
+  private size = { w: 1, h: 1 };
+  /** The part at the foot of the window that something else covers. */
+  private floor = 0;
+  private ratio: number;
+  private pace = { sum: 0, n: 0, calm: 0 };
+  private listeners = new Set<Listener>();
+  private v = new Vector3();
+  private w = new Vector3();
+  private watch: ResizeObserver;
+  private off: (() => void)[] = [];
+
+  static async create(canvas: HTMLCanvasElement, quality: Quality, still: boolean) {
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const [body, moves] = await Promise.all(["person", "moves"].map((n) => loader.loadAsync(`/workspace/${n}.glb`)));
+    const stage = new Stage(canvas, quality, still);
+    stage.fill(body.scene, moves.animations);
+    await shadersReady(stage.renderer, stage.world, stage.camera);
+    stage.start();
+    return stage;
+  }
+
+  private constructor(private canvas: HTMLCanvasElement, quality: Quality, private still: boolean) {
+    this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    this.renderer.toneMapping = NeutralToneMapping;
+    this.renderer.shadowMap.enabled = true;
+    this.ratio = Math.min(devicePixelRatio, quality === "full" ? 1.5 : 1.25);
+    this.world.background = new Color("#101112");
+    this.watch = new ResizeObserver(() => this.measure());
+  }
+
+  private fill(model: Group, clips: ConstructorParameters<typeof Person>[1]) {
+    this.room = greybox(this.world);
+    this.person = new Person(model, clips, this.room.chair);
+    this.world.add(model);
+    const show = document.querySelector<HTMLElement>(".show");
+    if (show && !this.still) this.screens = new Screens(show, this.world);
+    this.spots = [...document.querySelectorAll<HTMLElement>("[data-spot]")].map((el) => ({ el, at: new Vector3(...SPOTS[el.dataset.spot as keyof typeof SPOTS]) }));
+  }
+
+  private start() {
+    this.measure();
+    this.watch.observe(document.body);
+    this.watch.observe(this.canvas);
+    this.place = whereAt(scrollY, innerHeight, this.page);
+    if (!this.still) { this.index = sceneAt(this.place, -1); this.scene = this.ids[this.index]; this.person.put(this.goal()); }
+    const move = (e: PointerEvent) => { this.pointer.x = (e.clientX / innerWidth) * 2 - 1; this.pointer.y = (e.clientY / innerHeight) * 2 - 1; };
+    if (!this.still && matchMedia("(hover: hover)").matches) { addEventListener("pointermove", move, { passive: true }); this.off.push(() => removeEventListener("pointermove", move)); }
+    const lost = (e: Event) => { e.preventDefault(); this.covered = true; }, back = () => { this.covered = false; };
+    this.canvas.addEventListener("webglcontextlost", lost); this.canvas.addEventListener("webglcontextrestored", back);
+    const tick = (_: number, ms: number) => { if (!this.covered && !document.hidden && this.page.length) { if (this.still) this.photograph(); else this.frame(Math.min(ms, 100) / 1000); } };
+    gsap.ticker.add(tick);
+    this.off.push(() => gsap.ticker.remove(tick), () => this.canvas.removeEventListener("webglcontextlost", lost), () => this.canvas.removeEventListener("webglcontextrestored", back));
+  }
+
+  /** Tells when the visitor comes into another scene, and at once about the present one. */
+  onScene(f: Listener) { this.listeners.add(f); f(this.scene); return () => { this.listeners.delete(f); }; }
+  /** The colour of the project being shown. */
+  paint(colour: string) { this.tint.set(colour); this.stale = true; }
+  /** Which group of skills is being read. */
+  shelf(i: number) { this.mood.bay = i; this.shown = i < 0 ? null : bay(i); this.stale = true; if (!this.still && this.scene === "stack") this.person.go(this.goal()); }
+
+  /** Reads where the sections are. Any order works, and hidden ones are simply not visited. */
+  measure() {
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    if (w && h && (w !== this.size.w || h !== this.size.h)) { this.size = { w, h }; this.resize(); }
+    const parts = [...document.querySelectorAll<HTMLElement>("[data-scene]")];
+    this.ids = parts.map((el) => el.dataset.scene as SceneId);
+    this.stations = this.ids.map((id) => (id === "home" ? HOME : STATIONS[id]));
+    this.page = parts.map((el) => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, height: r.height }; });
+    this.stale = true;
+  }
+
+  private resize() {
+    this.renderer.setPixelRatio(this.ratio);
+    this.renderer.setSize(this.size.w, this.size.h, false);
+  }
+
+  private get tall() { return this.size.w / this.size.h < 1; }
+  private goal() {
+    const s = this.stations[this.index] ?? HOME;
+    return { mark: (this.tall && s.markTall) || s.mark, act: s.act, show: s.show ?? (this.ids[this.index] === "stack" ? this.shown : s.act === "present" ? ([4.2, 1.35, 1.5] as V3) : null) };
+  }
+
+  /** One still picture for each scene. Nothing moves in it, and nothing is drawn until the next one. */
+  private photograph() {
+    this.place = whereAt(scrollY, innerHeight, this.page);
+    const now = sceneAt(this.place, this.index), { mood } = this;
+    if (now === this.index && !this.stale && this.floor === getFloor()) return;
+    this.floor = getFloor();
+    this.stale = false;
+    if (now !== this.index) { this.index = now; this.scene = this.ids[now]; this.listeners.forEach((f) => f(this.scene)); }
+    const at = { from: now, to: now, travel: 0, read: 0 };
+    this.aim(shotAt(at, this.stations, this.size.w / this.size.h), this.size.w / this.size.h, 0);
+    this.camera.updateMatrixWorld();
+    mood.hour = hourAt(at, this.stations); mood.tint.copy(this.tint); mood.tinted = this.scene === "work" ? 0.35 : 0;
+    this.room.update(1, mood);
+    this.person.put(this.goal());
+    for (let i = 0; i < 30; i++) this.person.update(0.06, this.camera.position);
+    this.pin();
+    this.renderer.render(this.world, this.camera);
+  }
+
+  private frame(dt: number) {
+    this.place = whereAt(scrollY, innerHeight, this.page);
+    const now = sceneAt(this.place, this.index), aspect = this.size.w / this.size.h;
+    if (now !== this.index) this.enter(now);
+    const want = shotAt(this.place, this.stations, aspect), s = this.shot;
+    // The page itself already scrolls smoothly, so the camera only takes the last sharpness off.
+    if (!s) this.shot = want;
+    else {
+      const k = 1 - Math.exp(-dt * 7), to = (a: number, b: number) => a + (b - a) * k;
+      this.shot = { eye: s.eye.map((v, i) => to(v, want.eye[i])) as unknown as V3, at: s.at.map((v, i) => to(v, want.at[i])) as unknown as V3, fov: to(s.fov, want.fov), sx: to(s.sx, want.sx), sy: to(s.sy, want.sy) };
+    }
+    this.floor = damp(this.floor, getFloor(), 5, dt);
+    this.aim(this.shot!, aspect, dt);
+    const { mood } = this;
+    mood.hour = hourAt(this.place, this.stations);
+    mood.tint.lerp(this.tint, 1 - Math.exp(-dt * 3.2));
+    // The wall calms down once the last project has gone by.
+    mood.tinted = damp(mood.tinted, this.scene === "work" ? 1 - (this.screens?.past ?? 0) * 0.72 : 0, 2.6, dt);
+    this.room.update(dt, mood);
+    this.camera.updateMatrixWorld();
+    // Nobody waits for someone to cross a room they cannot see.
+    if (!this.person.there && !this.sees(this.person.position)) this.person.hasten();
+    this.person.update(dt, this.camera.position);
+    this.screens?.update(clamp((mood.tinted - 0.12) / 0.6, 0, 1), this.camera, this.size);
+    this.pin();
+    this.renderer.render(this.world, this.camera);
+    this.adapt(dt);
+  }
+
+  private enter(i: number) {
+    this.index = i;
+    this.scene = this.ids[i];
+    this.person.go(this.goal());
+    this.listeners.forEach((f) => f(this.scene));
+  }
+
+  private sees(p: Vector3) {
+    const v = new Vector3(p.x, 1.1, p.z).project(this.camera);
+    return v.z < 1 && Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.4;
+  }
+
+  private aim({ eye, at, fov, sx, sy }: Shot, aspect: number, dt: number) {
+    const { camera, pointer: p, size } = this;
+    p.sx = damp(p.sx, p.x, 2.4, dt); p.sy = damp(p.sy, p.y, 2.4, dt);
+    camera.position.set(eye[0], eye[1], eye[2]);
+    camera.lookAt(at[0], at[1], at[2]);
+    camera.translateX(p.sx * 0.07); camera.translateY(-p.sy * 0.035);
+    camera.lookAt(at[0], at[1], at[2]);
+    // The picture is framed for the free part of the window, and goes on behind what covers the rest.
+    const free = 1 - Math.min(0.6, this.floor / size.h);
+    camera.fov = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(fovFor(fov, aspect / free) / 2)) / free));
+    camera.aspect = aspect;
+    camera.setViewOffset(size.w, size.h, -sx * size.w, (sy * free + (1 - free) / 2) * size.h, size.w, size.h);
+  }
+
+  /** Keeps the buttons for things in the room on those things, unless he is in front of them. */
+  private pin() {
+    const near = this.scene === "home", { x, z } = this.person.position, eye = this.camera.position;
+    const him = this.w.set(x, this.person.seated ? 1.32 : 1.76, z).project(this.camera), top = him.y, mid = him.x, far = Math.hypot(x - eye.x, z - eye.z);
+    const wide = 0.36 / (far * Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.aspect);
+    for (const { el, at } of this.spots) {
+      const v = this.v.copy(at).project(this.camera), behind = Math.abs(v.x - mid) < wide && v.y < top && Math.hypot(at.x - eye.x, at.z - eye.z) > far;
+      const on = near && !behind && v.z < 1 && Math.abs(v.x) < 0.96 && Math.abs(v.y) < 0.9;
+      if (on) el.style.transform = `translate(${((v.x * 0.5 + 0.5) * this.size.w).toFixed(1)}px, ${((0.5 - v.y * 0.5) * this.size.h).toFixed(1)}px)`;
+      if (el.hidden === on) el.hidden = !on;
+    }
+  }
+
+  /** Draws fewer points when a device cannot keep up, and more again when it can. */
+  private adapt(dt: number) {
+    const p = this.pace;
+    p.sum += dt; p.n++;
+    if (p.n < 45) return;
+    const ms = (p.sum / p.n) * 1000;
+    p.sum = p.n = 0;
+    if (ms > 21 && this.ratio > 0.7) { this.ratio = Math.max(0.7, this.ratio * clamp(17 / ms, 0.72, 0.92)); p.calm = 0; this.resize(); }
+    else p.calm++;
+  }
+
+  dispose() {
+    this.off.forEach((f) => f());
+    this.watch.disconnect();
+    this.screens?.dispose();
+    this.person?.dispose();
+    this.room?.dispose();
+    this.renderer.dispose();
+    this.renderer.forceContextLoss();
+  }
+}

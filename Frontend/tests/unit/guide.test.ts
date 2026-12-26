@@ -121,7 +121,7 @@ describe("answers", () => {
     ["are you available for an internship", "", "does not say"],
     ["what are your skills", "navigate_to_section:stack", "39 skills"],
     ["why should I hire him", "find_projects:featured", "You should judge that"],
-    ["go to the skills section", "navigate_to_section:stack", "Stack"],
+    ["go to the skills section", "navigate_to_section:stack", "Skills"],
     ["take me to the top", "navigate_to_section:home", "top"],
     ["can you dance", "trigger_character_animation:dance", ""],
     ["read a book", "trigger_character_animation:read", ""],

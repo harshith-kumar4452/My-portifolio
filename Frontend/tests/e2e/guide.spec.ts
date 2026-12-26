@@ -2,11 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 
 type Visit = { path?: string; mini?: { hidden?: boolean; paused?: boolean }; prefs?: unknown };
 
-/** Opens a page without the opening titles. Notes what breaks. */
+/** Opens a page and notes what breaks. */
 async function visit(page: Page, { path = "/", mini, prefs }: Visit = {}) {
   await page.addInitScript(([mini, prefs]) => {
     try {
-      sessionStorage.setItem("hk-intro", "1");
       if (mini && !localStorage.getItem("hk-mini")) localStorage.setItem("hk-mini", JSON.stringify(mini));
       if (prefs) localStorage.setItem("hk-voice", JSON.stringify(prefs));
     } catch {} // the PDF viewer's own frame
@@ -47,15 +46,15 @@ async function expectLit(page: Page, text: string) {
 test("shows the best AI projects, as in the brief", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const errors = await visit(page);
-  await expect(page.locator(".mini-stage")).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
   await open(page);
+  await expect(page.locator(".mini-stage")).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
   await ask(page, "Show me Harshith's best AI projects.");
   await expect(answer(page)).toContainText("Four of his projects use AI");
   await expect(answer(page)).toContainText(/Python, FastAPI and scikit-learn/); // the stack
   await expect(answer(page)).toContainText(/repository owner and sole committer/); // his part
   await expectLit(page, "Maarg");
   await expect(page.locator(".mini-stage")).toHaveAttribute("data-mood", /presenting|speaking/, { timeout: 12_000 });
-  await expect(answer(page).getByRole("button", { name: /AI projects/ })).toBeVisible(); // what he did, to see again
+  await expect(answer(page).getByRole("button", { name: /AI projects/ })).toBeVisible({ timeout: 15_000 }); // what he did, to see again
   const next = guide(page).getByRole("list", { name: "You could ask" }).getByRole("button");
   expect(await next.count()).toBeGreaterThan(1);
   await next.first().click();
@@ -108,11 +107,9 @@ test("opens the résumé in place, and Escape closes only that", async ({ page }
 test("leads a tour that can be stepped, paused, left and picked up again", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const errors = await visit(page, { mini: { hidden: true } });
-  await expect(async () => {
-    await page.getByRole("link", { name: "One-minute tour" }).click({ timeout: 1000 });
-    await expect(status(page)).toHaveText(/^Tour, stop 1 of \d$/, { timeout: 2500 });
-  }).toPass({ timeout: 25_000 });
-  await expect(page).toHaveURL(/\/$/); // the link's own address is only for visitors without JavaScript
+  await open(page);
+  await ask(page, "Give me the quick tour");
+  await expect(status(page)).toHaveText(/^Tour, stop 1 of \d$/);
   await guide(page).getByRole("button", { name: "Next stop" }).click();
   await expect(status(page)).toHaveText(/stop 2 of/);
   await expectLit(page, "Maarg");

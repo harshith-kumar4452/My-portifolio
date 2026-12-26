@@ -1,5 +1,5 @@
 /** One way to scroll to something, whether or not smooth scrolling is running. */
-type Scroller = (el: Element, offset: number) => void;
+type Scroller = (to: Element | number, offset: number, instant?: boolean) => void;
 let smooth: Scroller | null = null;
 
 export const setScroller = (fn: Scroller | null) => { smooth = fn; };
@@ -22,10 +22,26 @@ function waiting(el: Element) {
   return block ? new DOMMatrixReadOnly(getComputedStyle(block).transform).m42 : 0;
 }
 
-/** Brings something to the top, or to the middle of whatever is left between the menu and `bottom`. */
-export function scrollToElement(el: Element, middle = false, bottom = innerHeight) {
+/** Things that are held on screen while the page scrolls by say for themselves where the page has to be. */
+const places = new WeakMap<Element, () => number>();
+export function placeAt(el: Element, y: () => number) {
+  places.set(el, y);
+  return () => { places.delete(el); };
+}
+
+/** Goes to a place on the page, given in pixels from its top. */
+export function scrollToPlace(y: number, instant = false) {
+  if (smooth) smooth(y, 0, instant);
+  else scrollTo({ top: y, behavior: "instant" });
+}
+
+/** Brings something to the top, or to the middle of whatever is left between the menu and `bottom`. If it does not fit there, its heading does. */
+export function scrollToElement(el: Element, middle = false, bottom = innerHeight, instant = false) {
+  const own = places.get(el);
+  if (own) return scrollToPlace(own(), instant);
+  if (middle && el.getBoundingClientRect().height > bottom - 68) el = el.querySelector("h1, h2, h3, h4, strong") ?? el;
   const spare = middle ? Math.max(0, (bottom - 68 - el.getBoundingClientRect().height) / 2) : 0;
-  if (smooth) return smooth(el, -spare - waiting(el));
+  if (smooth) return smooth(el, -spare - waiting(el), instant);
   el.scrollIntoView({ block: "start", behavior: "instant" });
   if (spare) scrollBy({ top: -spare, behavior: "instant" });
 }

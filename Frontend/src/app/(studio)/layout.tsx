@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
 import "./studio.css";
+import { hubot, mona } from "@/fonts";
 import { SITE_URL } from "@/lib/site";
-
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 
 /** Made for whoever asks, at that moment. Nothing here may be kept and given to someone else. */
 export const dynamic = "force-dynamic";
@@ -17,5 +15,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#181715" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className={archivo.variable}><body>{children}</body></html>;
+  return <html lang="en" className={`${hubot.variable} ${mona.variable}`}><body>{children}</body></html>;
 }

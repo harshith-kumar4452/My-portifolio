@@ -17,8 +17,8 @@
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 html { scroll-padding: 6rem 0; }
-body { font-family: var(--font-archivo), system-ui, sans-serif; font-size: 1rem; line-height: 1.5; color: var(--ink); background: var(--page); -webkit-font-smoothing: antialiased; }
-h1, h2, h3, .brand { font-stretch: 116%; font-weight: 700; letter-spacing: -0.025em; line-height: 1.12; text-wrap: balance; }
+body { font-family: var(--font-mona), system-ui, sans-serif; font-size: 1rem; line-height: 1.5; color: var(--ink); background: var(--page); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .brand { font-family: var(--font-hubot), system-ui, sans-serif; font-stretch: 100%; font-weight: 700; letter-spacing: -0.025em; line-height: 1.12; text-wrap: balance; }
 h2 { font-size: 1.3rem; }
 h3 { font-size: 1.05rem; }
 p { text-wrap: pretty; }

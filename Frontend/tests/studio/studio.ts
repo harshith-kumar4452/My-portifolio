@@ -50,7 +50,6 @@ export const test = base.extend<{ desk: Page; visitor: Page }, { session: State 
 
   visitor: async ({ browser }, run) => {
     const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } }), page = await context.newPage();
-    await page.addInitScript(() => { try { sessionStorage.setItem("hk-intro", "1"); } catch {} });
     await run(page);
     await context.close();
   },

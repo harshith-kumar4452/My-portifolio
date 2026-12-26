@@ -65,7 +65,7 @@ export function readObstacles(extra: Box[] = []): Box[] {
   const range = document.createRange();
   document.querySelectorAll<HTMLElement>("main :is(h1,h2,h3,p,li,dt,dd,time,strong,small,span,a,button,img,input,textarea,canvas,svg), .footer :is(p,a)").forEach((el) => {
     const r = el.getBoundingClientRect();
-    if (!seen(r)) return;
+    if (!seen(r) || el.closest(".room") || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
     if (el.matches("img,input,textarea,button,svg,.btn,canvas")) {
       // The cube is drawn in the middle of a larger canvas.
       const slack = el.closest(".cube") && el.tagName === "CANVAS" ? r.width * 0.16 : 0;
@@ -81,7 +81,7 @@ export function readObstacles(extra: Box[] = []): Box[] {
 /** Edges worth standing on: where one section meets the next, and drawn rules. */
 export function readGrounds(): Line[] {
   const out: Line[] = [];
-  document.querySelectorAll("main section, main article, .hero-foot, .award, .more li, .flow li, .stack dl > div, .education li, .footer").forEach((el) => {
+  document.querySelectorAll("main article, main article section, .more li, .flow li, .footer").forEach((el) => {
     const r = el.getBoundingClientRect();
     if (r.top > 0 && r.top < innerHeight) out.push({ y: r.top, left: r.left, right: r.right });
   });

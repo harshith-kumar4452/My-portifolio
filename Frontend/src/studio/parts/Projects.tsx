@@ -3,7 +3,7 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { DEMOS, type Content, type Project as P } from "@/lib/content/schema";
-import { Area, Choice, Group, Lines, RowTools, Rows, Switch, Text } from "../fields";
+import { Area, Choice, Hue, Group, Lines, RowTools, Rows, Switch, Text } from "../fields";
 import { Attached, Dialog, Picture, Thumb } from "../files";
 import { idFor, move, without } from "../paths";
 import { Go } from "../Shell";
@@ -90,6 +90,7 @@ export function Project({ id }: { id: string }) {
       <Group title="On the site" text={known ? <>Its address ends in <strong>{page}</strong>. That stays, because shared links would break.</> : <>Not published yet. Its address will end in <strong>{page}</strong>.</>} where={study ? page : p.archived ? undefined : `/#project-${id}`}>
         <Switch at={`${at}.featured`} />
         <Switch at={`${at}.archived`} />
+        {study && <Hue at={`${at}.colour`} none="Let the site choose" />}
         {!known && <Address key={id} now={id} onChange={rename} />}
       </Group>
       <Group title="Basics">

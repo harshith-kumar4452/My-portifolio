@@ -43,8 +43,6 @@ export function Website() {
       </Group>
       <Group title="Look" where="/">
         <Colour />
-        <Switch at="site.opening" />
-        <Switch at="site.balls" />
       </Group>
       <Group title="Mini Harshith" text={<>His words are under <Go to="guide">Guide</Go>.</>}>
         <Switch at="site.character" />

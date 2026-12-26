@@ -3,25 +3,25 @@ import { expect, field, known, notice, publish, save, signIn, sql, test, words }
 test("sections move, hide and change their colour", async ({ desk, visitor, request }) => {
   await desk.goto("/admin/website");
   const row = (name: string) => desk.locator("#f-sections > li", { has: desk.locator("summary strong", { hasText: new RegExp(`^${name}$`) }) });
-  await row("Stack").getByRole("button", { name: "Move Stack up" }).click();
-  await row("Stack").getByRole("button", { name: "Move Stack up" }).click();
-  await row("Leadership").locator("summary").click();
-  await row("Leadership").getByRole("switch", { name: "Show on the site" }).uncheck({ force: true });
-  await expect(row("Leadership").locator("summary")).toContainText("Hidden");
+  await row("Skills").getByRole("button", { name: "Move Skills down" }).click();
+  await row("Experience").locator("summary").click();
+  await row("Experience").getByRole("switch", { name: "Show on the site" }).uncheck({ force: true });
+  await expect(row("Experience").locator("summary")).toContainText("Hidden");
   await desk.getByRole("radio", { name: "Sky" }).check({ force: true });
   await publish(desk);
   await visitor.goto("/");
   const order = await visitor.locator("main > section").evaluateAll((all) => all.map((s) => s.id));
-  expect(order.indexOf("stack")).toBeLessThan(order.indexOf("achievements"));
+  expect(order.indexOf("stack")).toBeGreaterThan(order.indexOf("education"));
+  expect(order.indexOf("education")).toBeGreaterThan(-1);
   expect(order).not.toContain("leadership");
-  await expect(visitor.locator(".nav")).not.toContainText("Leadership");
+  await expect(visitor.locator(".nav")).not.toContainText("Experience");
   expect(await visitor.locator("html").evaluate((e) => getComputedStyle(e).getPropertyValue("--lime").trim())).toBe("#8fcfff");
   expect((await known(request)).sections.map((s: { id: string }) => s.id)).not.toContain("leadership");
 
   // An empty section cannot be shown by mistake.
-  await row("Experience").locator("summary").click();
-  await row("Experience").getByRole("switch", { name: "Show on the site" }).check({ force: true });
-  await expect(row("Experience")).toContainText("there is nothing in it");
+  await row("Work experience").locator("summary").click();
+  await row("Work experience").getByRole("switch", { name: "Show on the site" }).check({ force: true });
+  await expect(row("Work experience")).toContainText("there is nothing in it");
   await expect(desk.getByRole("link", { name: /^Website.*1 to fix/ })).toBeVisible();
 });
 
@@ -30,16 +30,17 @@ test("the character and the guide can be switched off, each by itself", async ({
   await desk.getByRole("switch", { name: "AI guide" }).uncheck({ force: true });
   await publish(desk);
   await visitor.goto("/");
-  await expect(visitor.locator(".mini-stage, .mini-still").first()).toBeAttached({ timeout: 15_000 });
+  await visitor.getByRole("button", { name: "Mini Harshith controls" }).click();
+  await expect(visitor.locator(".mini-stage")).toBeAttached();
   await expect(visitor.getByRole("button", { name: /^Ask me/ })).toHaveCount(0);
-  await expect(visitor.getByRole("link", { name: "One-minute tour" })).toHaveCount(0);
   expect((await request.post("/api/guide", { data: { question: "Hello" }, headers: { origin: new URL(visitor.url()).origin } })).status()).toBe(503);
 
   await desk.getByRole("switch", { name: "AI guide" }).check({ force: true });
-  await desk.getByRole("switch", { name: "Mini Harshith on the page" }).uncheck({ force: true });
+  await desk.getByRole("switch", { name: "Mini Harshith", exact: true }).uncheck({ force: true });
   await publish(desk);
   await visitor.goto("/");
-  await expect(visitor.getByRole("button", { name: /^Ask me/ })).toBeVisible({ timeout: 15_000 });
+  await visitor.getByRole("button", { name: /^Ask me/ }).click();
+  await expect(visitor.getByRole("button", { name: "Close the guide" })).toBeVisible({ timeout: 15_000 });
   await expect(visitor.locator(".mini-stage")).toHaveCount(0);
 });
 
@@ -108,7 +109,7 @@ test("the guide can be taught an answer and tried before anyone hears it", async
 
 test("visits are counted without knowing whose, and the owner is left out", async ({ desk, browser, baseURL }) => {
   await desk.goto("/admin/website");
-  await desk.getByRole("switch", { name: "Skills as balls to throw" }).uncheck({ force: true });
+  await desk.getByRole("radio", { name: "Sky" }).check({ force: true });
   await publish(desk); // from now on the pages know that there is somewhere to count
   const context = await browser.newContext({ baseURL, reducedMotion: "reduce", viewport: { width: 1440, height: 900 }, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36" });
   const page = await context.newPage(), sent: string[] = [];
@@ -117,7 +118,6 @@ test("visits are counted without knowing whose, and the owner is left out", asyn
   await page.getByRole("link", { name: "Read the Maarg case study" }).click();
   await expect(page).toHaveURL(/\/projects\/maarg$/);
   await page.goBack();
-  await page.getByRole("link", { name: "View résumé" }).first().click({ button: "middle" }).catch(() => {});
   await page.evaluate(() => { const a = document.querySelector<HTMLAnchorElement>('a[href$=".pdf"]')!; a.target = "_blank"; a.click(); });
   await expect(async () => {
     await page.getByRole("button", { name: /^Ask me/ }).click({ timeout: 1000 });

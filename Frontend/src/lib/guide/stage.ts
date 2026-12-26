@@ -18,7 +18,7 @@ export type Reach = {
 type Target = { path?: string; before?(): void; find(): Element | null; also?(): Element[]; /** A whole section needs no mark. */ plain?: true };
 
 const SECTION: Partial<Record<ToolName, SectionId>> = { show_achievements: "achievements", show_certifications: "certifications", show_contact: "contact" };
-const HOME: Record<string, string> = { cube: ".cube", portrait: ".portrait", "contact-form": ".contact-form", email: ".mail" };
+const HOME: Record<string, string> = { portrait: ".portrait", "contact-form": ".contact-form", email: ".mail" };
 const MOVE: Record<Move, (him: Director) => Promise<unknown>> = {
   wave: (d) => d.act("wave"), "thumbs-up": (d) => d.act("thumbs"), celebrate: (d) => d.act("celebrate"), dance: (d) => d.act("dance"), jump: (d) => d.act("jump"),
   football: (d) => d.pastime("juggle", true), stretch: (d) => d.pastime("stretch", true), laptop: (d) => d.pastime("laptop", true),
@@ -72,7 +72,8 @@ function aim({ tool, value = "" }: Call, c: Content): Target | null {
       path: "/", before: () => dispatchEvent(new CustomEvent("hk:skill", { detail: value })),
       find: () => one(`[data-about="${value}"]`),
     };
-    case "highlight_element": return HOME[value] ? home(HOME[value]) : { find: () => document.getElementById(value) };
+    // The cube lies on the desk, where a button marks it.
+    case "highlight_element": return value === "cube" ? { ...home("#home"), also: () => [...document.querySelectorAll("[data-spot=cube]")] } : HOME[value] ? home(HOME[value]) : { find: () => document.getElementById(value) };
     default: return null;
   }
 }
@@ -83,7 +84,7 @@ export function light(els: Element[], seconds = 7) {
   clearTimeout(fade);
   document.querySelectorAll("[data-lit]").forEach((el) => el.removeAttribute("data-lit"));
   els.forEach((el) => {
-    const mark = el.matches("h1, .cube") ? null : el.matches("h2, h3, h4, a, strong") ? el : (el.querySelector("h2, h3, h4, strong") ?? el);
+    const mark = el.matches("h1") ? null : el.matches("h2, h3, h4, a, strong") ? el : (el.querySelector("h2, h3, h4, strong") ?? el);
     mark?.setAttribute("data-lit", "");
   });
   if (els.length) fade = window.setTimeout(() => light([]), seconds * 1000);
@@ -123,10 +124,15 @@ async function step(call: Call, passing: boolean, c: Content, reach: Reach, sign
   if (!el) return false;
   if (passing) return true; // the next step points at something on this page
 
-  scrollToElement(el, !el.matches("section, article"), reach.panel()?.getBoundingClientRect().top);
+  const free = reach.panel()?.getBoundingClientRect().top || innerHeight;
+  // On a phone a section opens with a view of the room, and his window would hide the words below it.
+  const words = target.plain ? el.querySelector<HTMLElement>(".words") : null;
+  if (words && words.offsetTop > free - 160) scrollToElement(words);
+  else scrollToElement(el, !el.matches("section, article"), free);
   await Promise.race([whenStill(), gone(signal)]);
-  light(target.plain ? [] : (target.also?.() ?? [el]));
-  if (him && !him.brain.paused) await Promise.race([him.guideTo(el.matches("section, article, li") ? (el.querySelector("h2, h3, strong") ?? el) : el), gone(signal)]);
+  const also = target.also?.(), point = also?.[0] ?? el;
+  light(target.plain ? [] : (also ?? [el]));
+  if (him && !him.brain.paused) await Promise.race([him.guideTo(point.matches("section, article, li") ? (point.querySelector("h2, h3, strong") ?? point) : point), gone(signal)]);
   return true;
 }
 
@@ -137,7 +143,7 @@ export function inFront(panel: Element | null) {
   const near = (selector: string) => at.map((el) => el.closest(selector)?.id).find(Boolean);
   return {
     page: /^\/projects\/([a-z0-9-]+)$/.exec(location.pathname)?.[1],
-    project: near("[id^=project-]")?.slice(8),
+    project: (near("[id^=project-]") ?? (at.some((el) => el.closest(".show")) ? one(".show-rail > [data-now]")?.id : undefined))?.slice(8),
     section: near("main section[id]"),
   };
 }
