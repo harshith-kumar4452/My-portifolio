@@ -17,6 +17,18 @@ export type Room = {
 };
 
 const HOME = "/workspace/";
+/** Lamps: milk glass that glows most where you look straight into it, and takes the light of the room while it is off. */
+const GLOW = {
+  vertexShader: "attribute vec4 color; varying vec3 vTint, vWorld, vNormal; void main() { vTint = color.rgb * color.rgb; vNormal = mat3(modelMatrix) * normal; vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
+  fragmentShader: `varying vec3 vTint, vWorld, vNormal;\n${COMMON}\nuniform int uOwn;
+  void main() {
+    vec3 g = uGroup[uOwn], n = normalize(vNormal), v = normalize(cameraPosition - vWorld);
+    float top = max(g.r, max(g.g, g.b)), nv = clamp(dot(n, v), 0.0, 1.0);
+    vec3 own = vTint * top * mix(0.34, 1.3, nv * nv) * (uOwn == 4 ? mix(vec3(1.0), g / max(0.001, top), 0.7) : vec3(1.0));
+    vec3 milk = mirrored(vWorld, n, 1.0) * 0.62 + mirrored(vWorld, reflect(-v, n), 0.12) * (0.04 + 0.5 * pow(1.0 - nv, 5.0));
+    show(own + milk, 1.0);
+  }`,
+};
 const next = () => new Promise((r) => requestAnimationFrame(r));
 
 /** Pictures are unpacked away from the page's own thread, and sent to the graphics card one at a time. */
@@ -66,7 +78,7 @@ export async function furnish(renderer: WebGLRenderer, world: Scene, lite: boole
       (m.material as Material).dispose();
       const name = m.name.replaceAll("_", " ");
       if (kind === "glow") {
-        const s = new ShaderMaterial({ vertexShader: "attribute vec4 color; varying vec3 vTint; void main() { vTint = color.rgb * color.rgb; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: `varying vec3 vTint;\n${COMMON}\nuniform int uOwn; void main() { vec3 g = uGroup[uOwn]; show(vTint * (0.02 + max(g.r, max(g.g, g.b)) * 1.5) * mix(vec3(1.0), g / max(0.001, max(g.r, max(g.g, g.b))), uOwn == 4 ? 0.7 : 0.0), 1.0); }`, uniforms: { ...u, uOwn: { value: lamps[name as keyof typeof lamps] ?? 3 } } });
+        const s = new ShaderMaterial({ ...GLOW, uniforms: { ...u, uOwn: { value: lamps[name as keyof typeof lamps] ?? 3 } } });
         sources.push(s); m.material = s;
       } else if (kind) m.material = paints[kind](tile);
       else if (displays.paint[m.name]) m.material = displays.paint[m.name];

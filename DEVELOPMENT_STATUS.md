@@ -12,7 +12,7 @@ The owner's brief of 25 December 2026. The plan is in [WORKSPACE_PLAN.md](WORKSP
 | 1 | Audit and plan | Done |
 | 2 | Whole journey in simple shapes, with the projects gallery | Done |
 | 3 | Room, light and person | In progress |
-| 4 | Case studies with interactive architecture | |
+| 4 | Case studies with interactive architecture | In progress |
 | 5 | Voice, lip sync, captions | |
 | 6 | Visitors, dashboard, avatar and voice in the Studio | |
 | 7 | Phones and speed | |
@@ -31,6 +31,17 @@ page text next to it. Room and person are still stand-ins in simple shapes.
 - Found and fixed on the way: the camera could jump at a section as tall as the window; scenes reached by a link stopped 67 px early; the page could be scrolled sideways; the guide covered the project buttons in low windows; the build depended on a font server.
 - Taken out, because the room replaces them: the opening titles, the skills as balls to throw, and the physics engine behind them.
 - Not checked: a physical phone.
+
+### Phase 3: the room
+
+The room is modelled and lit in Blender by the scripts in [`workspace/`](workspace/README.md). Its light is worked out once
+and stored in five groups, so the evening can pass while the page is scrolled and the wall can take a project's colour.
+
+- Looked at in all eight scenes at 1440 x 900 and 390 x 844.
+- 3.2 MB for computers and 2.3 MB for phones, without the person. It loads after the words of the page.
+- Measured in Chrome on this laptop (Intel Iris Xe), development version, at 1440 x 900: 60 frames a second standing still and 57 while scrolling through the whole page. At phone size on the same laptop 60 and 59. One hitch of about 0.2 s on the way is still there.
+- Not checked: a physical phone.
+- The person is still a stand-in.
 
 ## Portfolio 2.0, the design before it
 
@@ -165,9 +176,7 @@ Collected here as work proceeds, and handled at the end.
 3. OpenAI key with a spending limit, for Stage 7 voice.
 4. Vercel sign-in, and approval to replace the live site.
 
-## Paused on 26 December 2026: case studies and the realistic room
-
-Neither part is finished. Both are on `feat/workspace`; `main` and the live site are unchanged.
+## In progress: case studies
 
 **Case studies.** Working: five case studies with an interactive architecture drawing each, on a page of their own and opened over the room. Checked in Chrome with Maarg at 1440 x 900 and Wanderly at 390 x 844: no sideways scrolling, no page errors, and closing with Escape returns to the same place in the room.
 
@@ -177,5 +186,3 @@ Still to do:
 - The guide does not know the overlay yet, so it cannot point at things inside a case study opened over the room.
 - Next reports one difference between server and browser attributes on a case study page.
 - The browser tests, the Studio tests and a production build have not been run with these changes.
-
-**Realistic room.** The room is drawn from real models with stored light, but the files in `Frontend/public/workspace` are from a trial run with an older desk. The final light is being calculated and has not been put in. The globe lamp still looks flat.
