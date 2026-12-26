@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = { themeColor: "#101112" };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children, over }: { children: React.ReactNode; over: React.ReactNode }) {
   const c = visible(await getContent()), { site } = c;
   const previewing = (await draftMode()).isEnabled && !!(await owner());
   return (
@@ -50,6 +50,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Nav items={[{ id: "home", label: "Home" }, ...c.sections.filter((x) => x.menu).map(({ id, label }) => ({ id, label }))]} />
         <main id="main">{children}</main>
         <Footer profile={c.profile} />
+        {/* A case study that was opened from another page of the site lies over that page. */}
+        {over}
         {(site.character || site.guide) && <MiniHarshith avatar={c.avatar} character={site.character} guide={site.guide} />}
         {previewing ? <PreviewBar draft={!!(await draftForPreview())} /> : site.counting && connected() && <Counter resume={c.profile.resume} />}
       </body>

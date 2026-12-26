@@ -2,7 +2,7 @@
  * Counting, without knowing who. The browser says that something happened, the server adds one to that day's number,
  * and that is all that is kept: no visitor, no address, no question. Browsers that ask not to be tracked are not counted.
  */
-export const EVENTS = ["visit", "project", "resume", "guide", "question", "call", "asked"] as const;
+export const EVENTS = ["visit", "project", "diagram", "resume", "guide", "question", "call", "asked"] as const;
 export type Event = (typeof EVENTS)[number];
 
 let on = false;

@@ -1,17 +1,21 @@
 import gsap from "gsap";
-import { Color, MathUtils, NeutralToneMapping, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Group } from "three";
+import { AgXToneMapping, Color, MathUtils, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer, type Group } from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { SectionId } from "@/lib/content/schema";
 import { shadersReady } from "@/lib/shaders-ready";
 import { getFloor } from "./bus";
-import { greybox, type Mood, type Room } from "./greybox";
 import { fovFor, hourAt, sceneAt, shotAt, whereAt, type Place, type Stretch } from "./journey";
+import type { Mood } from "./light";
 import { Person } from "./person";
 import { bay, HOME, SPOTS, STATIONS, type Shot, type Station, type V3 } from "./plan";
+import { furnish, type Room } from "./room";
+import { SCREEN } from "./rail";
 import { Screens } from "./screens";
 
 const { damp, clamp } = MathUtils;
+/** Turned to the long wall, where the projects hang. */
+const TO_WALL = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -Math.PI / 2);
 export type SceneId = SectionId | "home";
 export type Quality = "full" | "lite";
 type Listener = (scene: SceneId) => void;
@@ -25,7 +29,7 @@ export class Stage {
   covered = false;
   private renderer: WebGLRenderer;
   private world = new Scene();
-  private camera = new PerspectiveCamera(40, 1, 0.05, 40);
+  private camera = new PerspectiveCamera(40, 1, 0.05, 120);
   private room!: Room;
   private screens: Screens | null = null;
   private spots: { el: HTMLElement; at: Vector3 }[] = [];
@@ -45,6 +49,9 @@ export class Stage {
   /** The part at the foot of the window that something else covers. */
   private floor = 0;
   private ratio: number;
+  /** The part of the window the middle screen is to fill, and how far the camera has gone there. */
+  private lies: Pick<DOMRect, "left" | "top" | "width" | "height"> | null = null;
+  private close = { k: 0 };
   private pace = { sum: 0, n: 0, calm: 0 };
   private listeners = new Set<Listener>();
   private v = new Vector3();
@@ -53,9 +60,9 @@ export class Stage {
   private off: (() => void)[] = [];
 
   static async create(canvas: HTMLCanvasElement, quality: Quality, still: boolean) {
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    const [body, moves] = await Promise.all(["person", "moves"].map((n) => loader.loadAsync(`/workspace/${n}.glb`)));
-    const stage = new Stage(canvas, quality, still);
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), stage = new Stage(canvas, quality, still);
+    const [room, body, moves] = await Promise.all([furnish(stage.renderer, stage.world, quality === "lite"), ...["person", "moves"].map((n) => loader.loadAsync(`/workspace/${n}.glb`))] as const);
+    stage.room = room;
     stage.fill(body.scene, moves.animations);
     await shadersReady(stage.renderer, stage.world, stage.camera);
     stage.start();
@@ -64,16 +71,16 @@ export class Stage {
 
   private constructor(private canvas: HTMLCanvasElement, quality: Quality, private still: boolean) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-    this.renderer.toneMapping = NeutralToneMapping;
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.toneMapping = AgXToneMapping;
+    this.renderer.toneMappingExposure = 2.83;
     this.ratio = Math.min(devicePixelRatio, quality === "full" ? 1.5 : 1.25);
     this.world.background = new Color("#101112");
     this.watch = new ResizeObserver(() => this.measure());
   }
 
   private fill(model: Group, clips: ConstructorParameters<typeof Person>[1]) {
-    this.room = greybox(this.world);
     this.person = new Person(model, clips, this.room.chair);
+    this.room.dress(model);
     this.world.add(model);
     const show = document.querySelector<HTMLElement>(".show");
     if (show && !this.still) this.screens = new Screens(show, this.world);
@@ -99,6 +106,11 @@ export class Stage {
   onScene(f: Listener) { this.listeners.add(f); f(this.scene); return () => { this.listeners.delete(f); }; }
   /** The colour of the project being shown. */
   paint(colour: string) { this.tint.set(colour); this.stale = true; }
+  /** Goes up to the project in the middle until its screen fills this part of the window, or back again. */
+  approach(part: Stage["lies"]) {
+    if (part) this.lies = part;
+    gsap.to(this.close, { k: part ? 1 : 0, duration: part ? 1 : 0.9, ease: "power2.inOut", overwrite: true });
+  }
   /** Which group of skills is being read. */
   shelf(i: number) { this.mood.bay = i; this.shown = i < 0 ? null : bay(i); this.stale = true; if (!this.still && this.scene === "stack") this.person.go(this.goal()); }
 
@@ -140,7 +152,7 @@ export class Stage {
     this.person.put(this.goal());
     for (let i = 0; i < 30; i++) this.person.update(0.06, this.camera.position);
     this.pin();
-    this.renderer.render(this.world, this.camera);
+    this.draw();
   }
 
   private frame(dt: number) {
@@ -156,6 +168,7 @@ export class Stage {
     }
     this.floor = damp(this.floor, getFloor(), 5, dt);
     this.aim(this.shot!, aspect, dt);
+    if (this.close.k && this.lies && this.screens) this.nearer(this.close.k, this.lies, this.screens.hang);
     const { mood } = this;
     mood.hour = hourAt(this.place, this.stations);
     mood.tint.lerp(this.tint, 1 - Math.exp(-dt * 3.2));
@@ -166,10 +179,19 @@ export class Stage {
     // Nobody waits for someone to cross a room they cannot see.
     if (!this.person.there && !this.sees(this.person.position)) this.person.hasten();
     this.person.update(dt, this.camera.position);
-    this.screens?.update(clamp((mood.tinted - 0.12) / 0.6, 0, 1), this.camera, this.size);
+    this.screens?.update(clamp((mood.tinted - 0.12) / 0.6, 0, 1), this.camera, this.size, this.close.k);
     this.pin();
-    this.renderer.render(this.world, this.camera);
+    this.draw();
     this.adapt(dt);
+  }
+
+  private draw() {
+    const { light, chair } = this.room, { x, z } = this.person.position;
+    light.around(x, z);
+    light.feet(0, chair.position.x, chair.position.z, 0.36, 0.5);
+    light.feet(1, x, z, this.person.seated ? 0.3 : 0.34, 0.6);
+    light.cast(this.world, x, z);
+    this.renderer.render(this.world, this.camera);
   }
 
   private enter(i: number) {
@@ -196,6 +218,15 @@ export class Stage {
     camera.fov = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(fovFor(fov, aspect / free) / 2)) / free));
     camera.aspect = aspect;
     camera.setViewOffset(size.w, size.h, -sx * size.w, (sy * free + (1 - free) / 2) * size.h, size.w, size.h);
+  }
+
+  private nearer(k: number, part: NonNullable<Stage["lies"]>, hang: Screens["hang"]) {
+    const { camera, size } = this, fov = 34, far = (SCREEN.width * hang.size * size.h) / (part.width * 2 * Math.tan(MathUtils.degToRad(fov / 2)));
+    const x = camera.view?.offsetX ?? 0, y = camera.view?.offsetY ?? 0, to = MathUtils.lerp;
+    camera.position.lerp(this.v.set(hang.x - far, hang.y, hang.z), k);
+    camera.quaternion.slerp(TO_WALL, k);
+    camera.fov = to(camera.fov, fov, k);
+    camera.setViewOffset(size.w, size.h, to(x, size.w / 2 - part.left - part.width / 2, k), to(y, size.h / 2 - part.top - part.height / 2, k), size.w, size.h);
   }
 
   /** Keeps the buttons for things in the room on those things, unless he is in front of them. */

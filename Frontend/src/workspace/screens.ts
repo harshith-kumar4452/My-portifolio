@@ -42,6 +42,8 @@ export class Screens {
   private a = new Vector3();
   private b = new Vector3();
   private seen = false;
+  /** Where the middle one hangs at present. */
+  hang = HANG;
   /** How far the visitor is past the last one. */
   past = 0;
 
@@ -88,9 +90,9 @@ export class Screens {
     }
   }
 
-  /** `shown` fades the row in and out as the visitor comes and goes. */
-  update(shown: number, camera: PerspectiveCamera, view: { w: number; h: number }) {
-    const hang = view.w < view.h ? HIGH : HANG;
+  /** `shown` fades the row in and out as the visitor comes and goes. `close` leaves only the middle one. */
+  update(shown: number, camera: PerspectiveCamera, view: { w: number; h: number }, close = 0) {
+    const hang = (this.hang = view.w < view.h ? HIGH : HANG);
     this.all.visible = shown > 0.01;
     const { p, past } = through(this.show);
     this.past = past;
@@ -102,14 +104,14 @@ export class Screens {
     const at = centre(p, this.cards.length) + past * past * 2.4;
     this.cards.forEach(({ li, group, screen, number }, i) => {
       group.getObjectByName("number")!.visible = hang === HANG; // on a phone there is no room for it
-      const s = slot(i - at, i), out = Math.max(0, 1 - Math.max(0, Math.abs(i - at) - 1.1) * 1.4);
+      const s = slot(i - at, i), out = Math.max(0, 1 - Math.max(0, Math.abs(i - at) - 1.1) * 1.4) * (Math.abs(i - at) < 0.5 ? 1 : 1 - close);
       group.position.set(hang.x + s.back, hang.y + s.up, hang.z + s.along * hang.size);
       group.rotation.y = -Math.PI / 2 - s.turn;
       group.scale.setScalar(s.size * hang.size);
       screen.uniforms.light.value = 0.12 + s.light * 0.88;
       screen.uniforms.shown.value = shown * out;
       // Those that have had their turn give way to the heading.
-      number.uniforms.shown.value = shown * out * (0.25 + s.light * 0.75) * Math.min(1, Math.max(0, 1 + (i - at) * 1.6));
+      number.uniforms.shown.value = shown * out * (1 - close) * (0.25 + s.light * 0.75) * Math.min(1, Math.max(0, 1 + (i - at) * 1.6));
       number.uniforms.tint.value.copy(this.quiet).lerp(this.accent, s.words);
       group.visible = out > 0;
       group.updateMatrixWorld(true);

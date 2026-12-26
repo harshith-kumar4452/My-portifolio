@@ -106,7 +106,7 @@ export class Person {
     this.walker.skip(steps);
   }
 
-  private facing(goal: Goal) { return goal.act === "type" ? SEAT.desk : SEAT.out + 0.28; }
+  private facing(goal: Goal) { return goal.act === "type" ? SEAT.desk : SEAT.talk; }
   private front() { return { x: SEAT.x + Math.sin(SEAT.out) * HIPS, z: SEAT.z + Math.cos(SEAT.out) * HIPS }; }
   /** Turns him about the axis of the chair, not about his own feet. */
   private sit(yaw: number) {

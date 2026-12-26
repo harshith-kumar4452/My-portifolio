@@ -30,7 +30,7 @@ function Add({ onClose }: { onClose(): void }) {
     <Dialog title="Add a project" onClose={onClose}>
       <form onSubmit={(e) => {
         e.preventDefault();
-        const made: P = { id, name: name.trim(), aliases: [], summary: "", tags: [], stack: [], featured: false, archived: false, features: [], steps: [], decisions: [], challenges: [], results: [], next: [], shots: [] };
+        const made: P = { id, name: name.trim(), aliases: [], summary: "", tags: [], stack: [], featured: false, archived: false, background: [], built: [], own: [], team: [], features: [], steps: [], decisions: [], challenges: [], results: [], next: [], shots: [] };
         s.edit((d) => ({ ...d, projects: [...d.projects, made] }));
         onClose();
         s.go(`projects/${id}`, `projects.${s.draft.projects.length}.summary`);

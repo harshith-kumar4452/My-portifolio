@@ -9,9 +9,11 @@ export type V3 = readonly [number, number, number];
 export type Mark = { x: number; z: number; yaw: number };
 
 export const ROOM = { left: -4.2, right: 4.2, back: -3.2, front: 6, height: 2.9 };
+/** The window in the left wall. */
+export const WINDOW = { back: -2.5, front: 1.4, low: 0.44, high: 2.68 };
 export const DESK = { x: -2.2, z: -2.72, width: 1.9, depth: 0.78, height: 0.74 };
-/** Where the chair turns, and which way he turns it before he gets up. */
-export const SEAT = { x: -2.2, z: -1.98, desk: Math.PI, out: 0.62 };
+/** Where the chair turns, which way he turns it before he gets up, and which way to talk to somebody by the desk. */
+export const SEAT = { x: -2.2, z: -1.98, desk: Math.PI, out: 0.62, talk: 1.16 };
 export const KEYS: V3 = [-2.2, 0.765, -2.47];
 export const SCREENS: V3 = [-2.2, 1.14, -2.9];
 /** Six bays, two across and three down, in the order of the skill groups. */
@@ -19,12 +21,12 @@ export const SHELF = { x: 0.62, z: -3.02, width: 2.3, height: 2.16, across: 2, d
 export const bay = (i: number): V3 => [SHELF.x + (i % 2 ? 0.56 : -0.56), 1.79 - Math.floor(i / 2) * 0.69, SHELF.z];
 
 /** Framed names of the two schools on the back wall, lanyards on hooks in the corner, and framed results on the long wall. */
-export const SCHOOLS: V3[] = [[2.85, 1.62, -3.17], [3.55, 1.62, -3.17]];
-export const HOOKS: V3[] = [[4.17, 1.84, -2.55], [4.17, 1.84, -2.2], [4.17, 1.84, -1.85]];
+export const SCHOOLS: V3[] = [[2.72, 1.6, -3.17], [3.36, 1.6, -3.17]];
+export const HOOKS: V3[] = [[4.17, 1.86, -2.55], [4.17, 1.86, -2.2], [4.17, 1.86, -1.85]];
 export const PRINTS: V3[] = [[4.17, 1.55, -1.25], [4.17, 1.55, -0.65], [4.17, 1.55, -0.05]];
 
 /** Things on the desk that can be pressed. */
-export const SPOTS = { cube: [-2.92, 0.84, -2.5], mini: [-1.52, 0.95, -2.46] } satisfies Record<string, V3>;
+export const SPOTS = { cube: [-1.41, 0.86, -2.45], mini: [-1.48, 0.94, -2.73] } satisfies Record<string, V3>;
 
 /** One framing. `sx` and `sy` move the subject off centre, in shares of the screen, to leave room for the words. */
 export type Shot = { eye: V3; at: V3; fov: number; sx: number; sy: number };
@@ -93,8 +95,8 @@ export const STATIONS: Record<SectionId, Station> = {
     mark: { x: 2.55, z: -0.42, yaw: -1.2 }, markTall: { x: 2.62, z: 1.2, yaw: -1.3 }, act: "present", hour: 0.72,
   },
   contact: {
-    wide: [shot([-0.55, 1.42, -0.55], [-2.12, 1.04, -2.0], 35, -0.17, 0.01), shot([-0.75, 1.36, -0.75], [-2.12, 1.05, -2.0], 34, -0.17, 0.01)],
-    tall: [shot([-0.75, 1.42, -0.2], [-2.15, 1.0, -2.0], 46, 0, 0.18), shot([-0.85, 1.4, -0.35], [-2.15, 1.0, -2.0], 46, 0, 0.18)],
-    act: "talk", hour: 1, via: [0.9, 1.6, 0.6],
+    wide: [shot([0.42, 1.46, -1.05], [-2.12, 1.06, -1.95], 38, 0.17, 0), shot([0.15, 1.42, -1.25], [-2.12, 1.06, -1.95], 38, 0.17, 0)],
+    tall: [shot([-0.1, 1.46, -0.95], [-2.15, 1.02, -1.95], 50, 0, 0.18), shot([-0.3, 1.42, -1.1], [-2.15, 1.02, -1.95], 50, 0, 0.18)],
+    act: "talk", hour: 1, via: [1.1, 1.6, 0.5],
   },
 };

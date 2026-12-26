@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ComponentType, ReactNode } from "react";
 import { ContactForm } from "@/components/ContactForm";
 import { TechIcon } from "@/components/TechIcon";
+import { tintOf } from "@/lib/content/case";
 import type { Content, Section, SectionId } from "@/lib/content/schema";
 import { Gallery } from "@/workspace/Gallery";
 import { Shelf } from "@/workspace/Shelf";
@@ -123,14 +124,11 @@ function Certifications({ c, section }: Props) {
   );
 }
 
-/** For projects without a colour of their own. */
-const TINTS = ["#b8691f", "#1f6f8f", "#3f7a3a", "#7a4fc0", "#a83f4f"];
-
 function Work({ c, section }: Props) {
   const featured = c.projects.filter((p) => p.featured), more = c.projects.filter((p) => !p.featured);
   return (
     <section className="work" id="work" data-scene="work">
-      <Gallery title={section.title} exhibits={featured.map((p, i) => ({ id: p.id, name: p.name, summary: p.summary, live: p.live, code: p.code, shot: p.shots[0], tint: p.colour ?? TINTS[i % TINTS.length] }))} />
+      <Gallery title={section.title} exhibits={featured.map((p, i) => ({ id: p.id, name: p.name, summary: p.summary, live: p.live, code: p.code, shot: p.shots[0], tint: tintOf(p, i) }))} />
       <div className="more">
         {more.length > 0 && <h3>Also built</h3>}
         <ul>
@@ -148,7 +146,7 @@ function Work({ c, section }: Props) {
 
 function Contact({ c: { profile: p }, section }: Props) {
   return (
-    <Scene id="contact" side="right" hold={false}>
+    <Scene id="contact" side="left" hold={false}>
       <Title section={section} />
       <a className="mail" href={`mailto:${p.email}`}>{p.email}</a>
       <div className="links">

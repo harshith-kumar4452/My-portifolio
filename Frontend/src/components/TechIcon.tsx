@@ -1,7 +1,8 @@
 import {
-  siC, siCplusplus, siCss, siDocker, siExpress, siFastapi, siFirebase, siGit, siGithub, siGooglegemini, siHtml5, siJavascript,
-  siJupyter, siLangchain, siMongodb, siMysql, siNextdotjs, siNodedotjs, siNumpy, siOpenjdk, siPandas, siPostgresql,
-  siPython, siPytorch, siReact, siScikitlearn, siSqlite, siSupabase, siTailwindcss, siTensorflow, siThreedotjs, siTypescript, siVercel,
+  siC, siCloudinary, siCodeforces, siCplusplus, siCss, siDocker, siEthers, siExpress, siFastapi, siFirebase, siGit, siGithub, siGooglecalendar, siGooglegemini,
+  siGooglemaps, siGsap, siHtml5, siJavascript, siJupyter, siLangchain, siLeaflet, siMongodb, siMui, siMysql, siNextdotjs, siNodedotjs, siNumpy, siOpenjdk,
+  siOpenstreetmap, siPandas, siPolygon, siPostgresql, siPython, siPytorch, siReact, siRender, siRss, siScikitlearn, siSolidity, siSqlalchemy, siSqlite, siSupabase,
+  siTailwindcss, siTensorflow, siThreedotjs, siTypescript, siVercel, siVite, siZod,
 } from "simple-icons";
 
 const ICONS: Record<string, { path: string }> = {
@@ -11,6 +12,10 @@ const ICONS: Record<string, { path: string }> = {
   "Node.js": siNodedotjs, Express: siExpress, FastAPI: siFastapi,
   PostgreSQL: siPostgresql, MongoDB: siMongodb, MySQL: siMysql, SQLite: siSqlite, Firebase: siFirebase, Supabase: siSupabase,
   Git: siGit, GitHub: siGithub, Docker: siDocker, Jupyter: siJupyter, Vercel: siVercel,
+  // Further ones that only the case studies name.
+  "HTML, CSS and JavaScript": siHtml5, "Next.js route": siNextdotjs, "Next.js routes": siNextdotjs, GSAP: siGsap, Leaflet: siLeaflet, "Material UI": siMui, Vite: siVite,
+  SQLAlchemy: siSqlalchemy, Zod: siZod, Solidity: siSolidity, ethers: siEthers, Polygon: siPolygon, Render: siRender, RSS: siRss, OpenStreetMap: siOpenstreetmap, Cloudinary: siCloudinary,
+  "Firebase Authentication": siFirebase, "Cloud Firestore": siFirebase, "Supabase Auth": siSupabase, "Google Maps": siGooglemaps, "Google Calendar": siGooglecalendar, Codeforces: siCodeforces,
 };
 
 export const hasLogo = (name: string) => Object.hasOwn(ICONS, name);

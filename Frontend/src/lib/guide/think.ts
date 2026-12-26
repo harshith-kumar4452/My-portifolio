@@ -183,12 +183,16 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
   for (const p of c.projects) {
     const own = (facet: Facet, say?: string) => say && add(say, { project: p.id, facet, say });
     add(`${p.name} ${p.summary} ${p.say ?? ""} ${p.tags.join(" ")}`, { project: p.id, say: intro(p) });
+    if (p.overview) { add(p.overview.what, { project: p.id, say: p.overview.what }); add(p.overview.who, { project: p.id, facet: "problem", say: p.overview.who }); own("problem", p.overview.why); }
     own("problem", p.problem);
+    p.background.forEach((s) => add(`${s.title} ${s.text}`, { project: p.id, facet: "problem", say: s.text }));
     own("problem", p.solution);
     p.features.forEach((t) => own("features", t));
     p.steps.forEach((s) => add(`${s.title} ${s.text}`, { project: p.id, facet: "how", say: s.text }));
     p.decisions.forEach((s) => own("decisions", `${s.title}. ${s.text}`));
-    p.challenges.forEach((t) => own("challenges", t));
+    p.plan?.parts.forEach((s) => add(`${s.name} ${s.tech} ${s.text}`, { project: p.id, facet: "how", say: `${s.name}: ${s.text}` }));
+    p.built.forEach((s) => add(`${s.name} ${s.text}`, { project: p.id, facet: "stack", say: `${s.name}: ${s.text}.` }));
+    p.challenges.forEach((s) => own("challenges", `${s.title}. ${s.text}`));
     p.results.forEach((t) => own("results", t));
     p.next.forEach((t) => add(t, { project: p.id, facet: "next", say: `Still to do: ${t}` }));
     if (p.note) own("results", p.note);
@@ -259,7 +263,7 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
       case "stack": return say(`${n} is built with ${list(p.stack)}.`);
       case "role": return p.role ? say(`On ${n}: ${p.role.charAt(0).toLowerCase()}${p.role.slice(1)}`, codeLink(p)) : missing(`how the work on ${n} was shared`);
       case "decisions": return p.decisions.length ? say(upTo(p.decisions.map((d) => `${d.title}. ${d.text}`))) : missing(`how ${n} was decided`);
-      case "challenges": return p.challenges.length ? say(`What was hard about ${n}: ${p.challenges.join(" ")}`) : missing(`what was hard about ${n}`);
+      case "challenges": return p.challenges.length ? say(`What was hard about ${n}: ${upTo(p.challenges.map((d) => d.text))}`) : missing(`what was hard about ${n}`);
       case "results": return p.results.length ? say([/\bhow many (users|people|customers|visitors|downloads)\b/.test(question) ? "No user numbers are published." : "", p.note && !plain(p.results.join(" ")).includes(plain(p.note)) ? p.note : "", ...p.results].filter(Boolean).join(" "), liveLink(p)) : p.live ? say(`${n} is live. No numbers are published for it.`, liveLink(p)) : missing(`how ${n} turned out`);
       case "next": return p.next.length ? say(`What he would do next on ${n}: ${p.next.join(" ")}`) : missing(`what comes next for ${n}`);
       case "shots": return p.shots.length ? say(`Here is what ${n} looks like.`, [], p.shots.length > 1 ? at("screenshots") : [go("show_project", p.id)]) : say(`There are no screenshots of ${n} here.`, [...liveLink(p), ...codeLink(p)], [go("show_project", p.id)]);

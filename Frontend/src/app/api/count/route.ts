@@ -9,7 +9,7 @@ const Told = z.strictObject({ event: z.enum(EVENTS), subject: z.string().max(60)
 
 /** Only things that exist on the published site can be counted, so the numbers cannot be filled with nonsense. */
 function real(c: Content, event: Event, subject: string) {
-  if (event === "project") return c.projects.some((p) => p.id === subject);
+  if (event === "project" || event === "diagram") return c.projects.some((p) => p.id === subject);
   if (event === "resume") return subject === "opened" || subject === "downloaded";
   if (event !== "asked") return subject === "";
   const [kind, id] = subject.split("/");

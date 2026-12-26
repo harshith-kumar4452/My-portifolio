@@ -45,6 +45,48 @@ export const Profile = z.object({
 
 export const DEMOS = ["delay", "nearby", "tamper", "intent"] as const;
 
+/** What a part of a project is: something people see, a server, a piece of logic, a model, a store of data, or someone else's service. */
+export const PART_KINDS = ["screen", "server", "logic", "ai", "data", "service"] as const;
+const Part = z.object({
+  id: Id,
+  name: line(28),
+  kind: z.enum(PART_KINDS),
+  tech: line(40),
+  text: line(400),
+  /** Where its code is, from the top of the repository. */
+  file: line(120).optional(),
+  /** Its place in the drawing: how far from the left, and how far from the top. */
+  at: z.tuple([z.number().int().min(0).max(5), z.number().int().min(0).max(6)]),
+  /** Written but not connected, or not built yet. */
+  planned: z.boolean().default(false),
+});
+const Link = z.object({ from: Id, to: Id, text: line(60), planned: z.boolean().default(false) });
+const Flow = z.object({ name: line(50), steps: z.array(z.object({ from: Id, to: Id, text: line(200) })).min(2, "Add at least two steps").max(14, some(14)) });
+
+/** How a project is built, as a drawing that can be explored: its parts, what they tell each other, and the way a request takes. */
+export const Plan = z.object({
+  parts: z.array(Part).min(3, "Add at least three parts").max(24, some(24)),
+  links: z.array(Link).min(2, "Add at least two links").max(40, some(40)),
+  flows: z.array(Flow).max(4, some(4)).default([]),
+}).superRefine(({ parts, links, flows }, ctx) => {
+  const say = (path: PropertyKey[], message: string) => ctx.addIssue({ code: "custom", path, message });
+  const ids = new Set<string>(), places = new Set<string>(), pairs = new Set<string>();
+  parts.forEach((p, i) => {
+    if (ids.has(p.id)) say(["parts", i, "id"], "Another part has this address");
+    if (places.has(p.at.join())) say(["parts", i, "at"], "Another part is in this place");
+    ids.add(p.id); places.add(p.at.join());
+  });
+  links.forEach((l, i) => {
+    for (const end of ["from", "to"] as const) if (!ids.has(l[end])) say(["links", i, end], "Choose a part");
+    if (l.from === l.to) say(["links", i, "to"], "Choose another part");
+    pairs.add(`${l.from} ${l.to}`); pairs.add(`${l.to} ${l.from}`);
+  });
+  flows.forEach((f, i) => f.steps.forEach((s, k) => { if (!pairs.has(`${s.from} ${s.to}`)) say(["flows", i, "steps", k, "to"], "There is no link between these two"); }));
+});
+export type Plan = z.output<typeof Plan>;
+
+export const LAYERS = ["Frontend", "Backend", "Database", "AI and ML", "APIs", "Infrastructure"] as const;
+
 export const Project = z.object({
   id: Id,
   name: line(60),
@@ -63,16 +105,27 @@ export const Project = z.object({
   live: Url.optional(),
   note: line(300).optional(),
   role: line(400).optional(),
+  /** What it is, who it is for and why it exists: the first thing a case study says. */
+  overview: z.object({ what: line(400), who: line(300), why: line(300) }).optional(),
   problem: line(800).optional(),
+  /** More about the problem: who has it, why it matters, what is missing today. */
+  background: z.array(Step).max(4, some(4)).default([]),
   solution: line(800).optional(),
   features: lines(10),
   steps: z.array(Step).max(8, some(8)).default([]),
   decisions: z.array(Step).max(6, some(6)).default([]),
-  challenges: lines(8),
+  challenges: z.array(Step).max(8, some(8)).default([]),
+  /** What each technology does here, by layer. The short list for filters is `stack`. */
+  built: z.array(z.object({ layer: z.enum(LAYERS), name: line(40), text: line(120) })).max(24, some(24)).default([]),
+  /** What Harshith made himself, and what others on the team made. */
+  own: lines(8, 160),
+  team: lines(8, 160),
   results: lines(8),
   next: lines(6),
   shots: z.array(Shot).max(8, some(8)).default([]),
-  /** A drawing of how it is built, shown in the case study. */
+  /** How it is built, as a drawing that visitors can explore (see lib/diagram.ts). */
+  plan: Plan.optional(),
+  /** A drawing of the same as a picture, for a project that has no plan. */
   diagram: Shot.optional(),
   video: z.object({ src: file("mp4|webm", "Choose a video"), about: line(200) }).optional(),
   demo: z.enum(DEMOS).optional(),

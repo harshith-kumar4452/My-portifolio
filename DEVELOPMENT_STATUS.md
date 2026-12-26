@@ -164,3 +164,18 @@ Collected here as work proceeds, and handled at the end.
 2. Supabase project, for Stage 8.
 3. OpenAI key with a spending limit, for Stage 7 voice.
 4. Vercel sign-in, and approval to replace the live site.
+
+## Paused on 26 December 2026: case studies and the realistic room
+
+Neither part is finished. Both are on `feat/workspace`; `main` and the live site are unchanged.
+
+**Case studies.** Working: five case studies with an interactive architecture drawing each, on a page of their own and opened over the room. Checked in Chrome with Maarg at 1440 x 900 and Wanderly at 390 x 844: no sideways scrolling, no page errors, and closing with Escape returns to the same place in the room.
+
+Still to do:
+- The Studio has no fields or labels for the new texts and drawings, and the names of two demos are swapped there.
+- 4 of 300 unit tests fail: three expect the old texts and the old number of featured projects, one asks for those Studio labels.
+- The guide does not know the overlay yet, so it cannot point at things inside a case study opened over the room.
+- Next reports one difference between server and browser attributes on a case study page.
+- The browser tests, the Studio tests and a production build have not been run with these changes.
+
+**Realistic room.** The room is drawn from real models with stored light, but the files in `Frontend/public/workspace` are from a trial run with an older desk. The final light is being calculated and has not been put in. The globe lamp still looks flat.
