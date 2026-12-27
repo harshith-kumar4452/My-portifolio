@@ -262,3 +262,5 @@ colour. Draft, preview, check, publish, history and restore. Visitors and the gu
 The list is in [REMAINING_TASKS.md](REMAINING_TASKS.md), under "What only you can do".
 
 - Task 1. Frame seated poses, pair inbox actions and verify three Studio workflows in Chrome
+
+- Task 2. Add reusable Chrome site-check and verify 20 seeded faults and blocked submission

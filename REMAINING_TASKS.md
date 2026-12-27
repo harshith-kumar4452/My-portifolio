@@ -36,11 +36,11 @@ Left to do:
 
 A command called `site-check` that can be used on any website, for example `/site-check https://my-site.com`.
 
-- [ ] It opens every page of a site in Chrome, at seven widths from a small phone to a large screen.
-- [ ] It reports each of the 20 points as passed, failed, look by hand, or does not apply, with a picture or the address as proof.
-- [ ] It never sends a real message or form on a live site.
-- [ ] It is tested on pages that have every fault on purpose, so that we know it finds them.
-- [ ] It is kept in this repository under `.claude/skills/site-check`, and in your personal skills folder so that it works in every project.
+- [x] It opens every page of a site in Chrome, at seven widths from a small phone to a large screen.
+- [x] It reports each of the 20 points as passed, failed, look by hand, or does not apply, with a picture or the address as proof.
+- [x] It never sends a real message or form on a live site.
+- [x] It is tested on pages that have every fault on purpose, so that we know it finds them.
+- [x] It is kept in this repository under `.claude/skills/site-check`, and in your personal skills folder so that it works in every project.
 
 ### 3. Run the check on this site and fix what it finds
 
