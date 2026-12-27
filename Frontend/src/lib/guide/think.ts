@@ -22,6 +22,8 @@ export type Reply = {
   sure: boolean;
   topic?: Topic;
   control?: Control;
+  /** A question to write on the paper for the jar, so that they only have to drop it in. */
+  paper?: string;
 };
 export type Context = {
   /** The project whose case study is open. */
@@ -36,6 +38,8 @@ export type Context = {
   topic?: Topic;
   offered?: string[];
   asked?: string[];
+  /** The last question he had no answer to. */
+  unanswered?: string;
 };
 
 /** Too common to say anything about which passage is wanted. */
@@ -141,6 +145,7 @@ const GROUP_ASK: Record<Skill["group"], string> = {
 
 const SECTION_WORDS: [SectionId | "home", RegExp][] = [
   ["home", /\b(home ?page|home|top|start|beginning)\b/],
+  ["questions", /\b(jar|question box|paper)\b/],
   ["contact", /\b(contact|form|email)\b/],
   ["achievements", /\b(achievements?|awards?|hackathons?|prizes?|contests?)\b/],
   ["certifications", /\b(certificat\w*)\b/],
@@ -165,6 +170,11 @@ const MOVE_WORDS: [Move, RegExp, string][] = [
   ["stretch", /\b(stretch|exercise|yoga|warm up)\b/, "Good idea."],
   ["laptop", /\b(sit down|sit|use your laptop|start coding|code something)\b/, "Back to work, then."],
 ];
+
+/** Offered with an answer he does not have. The visitor's question is on the paper when they get there. */
+export const JAR = "Write it down for the jar";
+/** Whether a question he cannot answer is one that Harshith could. */
+export const forHim = (question: string) => /\b(he|his|him|harshith|projects?|skills?|site)\b/i.test(question);
 
 type Doc = { project?: string; facet?: Facet; section?: SectionId; say: string };
 
@@ -411,8 +421,10 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
     const m = Math.round(stops.reduce((n, s) => n + s.say.split(" ").length / 150 + 0.04, 0));
     return m <= 1 ? "a minute" : howMany(m, "minute");
   };
-  const unsure = (q: string) => (/\b(he|his|him|harshith|project|skill|site)\b/.test(q)
-    ? reply("I do not have that on this site, and I would rather not guess. Harshith can answer it directly.", { sure: false, next: openers(), links: [mail] })
+  const unsure = (q: string) => (forHim(q)
+    ? shown.has("questions")
+      ? reply("I do not have that on this site, and I would rather not guess. Harshith can answer it himself. Shall I write it down for his jar?", { sure: false, next: [JAR, ...openers()].slice(0, 3), links: [mail] })
+      : reply("I do not have that on this site, and I would rather not guess. Harshith can answer it directly.", { sure: false, next: openers(), links: [mail] })
     : reply("That is outside what I know. I only cover Harshith and his work, as published on this site.", { sure: false, next: openers() }));
 
   /** Facts the owner has approved, when the question is close to one of theirs. */
@@ -496,6 +508,10 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
     if (points && !here && !last) return whichProject();
 
     if (is(/\bwhy\b.*\b(hire|pick|choose|select|recruit)\b|\b(strengths?|strong points?|stands? out|unique|special|good fit|good candidate|impress\w*|better than|sell (him|me))\b/)) return reply(`You should judge that, so here is what the site can show. ${evidence()}`, { calls: [go("find_projects", "featured")], next: ["Show me his best AI projects", "What has he won?", "Show me his résumé"], links: [resume] });
+
+    // ---- a question for Harshith himself
+    if (shown.has("questions") && is(/\bjar\b(?! files?)|\bquestion box\b|\b(ask|asking) (him|harshith) (a question|something|myself|directly|that|this)\b|\b(leave|send|submit|write|drop) (him |harshith )?(a|my|this|the) question\b/))
+      return reply(ctx.unanswered ? "It is on the paper now. Read it once more, then drop it in the jar." : "Write it on the paper, and drop it in the jar. He reads every one himself.", { calls: [go("navigate_to_section", "questions")], next: openers(), paper: ctx.unanswered });
 
     // ---- the parts of the site
     const everything = is(/\bwhich ones?\b|\bsurprise me\b|\bsomething (cool|interesting|good|nice|fun|impressive)\b|\bwhere (do|should|can) i (start|begin)\b|\bwhat (should|do) i (see|look at|start with)\b|\brecommend\b|\b(proud\w*|projects|apps|applications|products|case studies|built|build|made|works?)\b/);

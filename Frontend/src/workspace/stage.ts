@@ -7,6 +7,7 @@ import { loadModel, modelFile } from "@/lib/mini/model";
 import { shadersReady } from "@/lib/shaders-ready";
 import type { Speech } from "@/lib/voice/take";
 import { getFloor } from "./bus";
+import { Jar } from "./jar";
 import { fovFor, hourAt, sceneAt, shotAt, whereAt, type Place, type Stretch } from "./journey";
 import type { Mood } from "./light";
 import { Person, SIZE } from "./person";
@@ -24,6 +25,8 @@ type Listener = (scene: SceneId) => void;
 /** Everything three-dimensional behind the page: the room, Mini Harshith, the camera and the light. */
 export class Stage {
   person!: Person;
+  /** The jar of questions, if the page has them. */
+  jar: Jar | null = null;
   /** The scene the visitor is in. */
   scene: SceneId = "home";
   /** Something lies over the whole page, so there is nothing to draw. */
@@ -55,6 +58,9 @@ export class Stage {
   private size = { w: 1, h: 1 };
   /** The part at the foot of the window that something else covers. */
   private floor = 0;
+  /** Whether his captions are on the page, and how far the camera has made room for them. */
+  private talks = false;
+  private said = 0;
   private ratio: number;
   /** The part of the window the middle screen is to fill, and how far the camera has gone there. */
   private lies: Pick<DOMRect, "left" | "top" | "width" | "height"> | null = null;
@@ -97,6 +103,8 @@ export class Stage {
     this.world.add(model);
     const show = document.querySelector<HTMLElement>(".show");
     if (show && !this.still) this.screens = new Screens(show, this.world);
+    const questions = document.getElementById("questions");
+    if (questions) this.jar = new Jar(this.world, this.room.light, questions.dataset.label ?? "");
     this.spots = [...document.querySelectorAll<HTMLElement>("[data-spot]")].map((el) => { const at = SPOTS[el.dataset.spot as keyof typeof SPOTS]; return { el, at: at ? new Vector3(...at) : null }; });
   }
 
@@ -133,6 +141,14 @@ export class Stage {
   }
   /** Whether the visitor can see him move. */
   get alive() { return !this.still && !this.covered && this.person.model.visible; }
+  /** Whether a paper can fly from the page into the jar. */
+  get flies() { return !this.still && !this.covered && !document.hidden && !!this.jar; }
+  /** He is glad about something the visitor did. */
+  thumbs() { if (this.alive) this.person.gesture("thumbs"); }
+  /** Whether his captions are on the page. On phones the camera makes room for them. */
+  set captions(on: boolean) { this.talks = on; this.stale = true; }
+  /** How many papers lie in the jar. */
+  papers(n: number) { this.jar?.fill(n); this.stale = true; }
   /** Tells when the visitor comes into another scene, and at once about the present one. */
   onScene(f: Listener) { this.listeners.add(f); f(this.scene); return () => { this.listeners.delete(f); }; }
   /** The colour of the project being shown. */
@@ -176,12 +192,13 @@ export class Stage {
     this.stale = false;
     if (now !== this.index) { this.index = now; this.scene = this.ids[now]; this.listeners.forEach((f) => f(this.scene)); }
     const at = { from: now, to: now, travel: 0, read: 0 };
-    this.aim(shotAt(at, this.stations, this.size.w / this.size.h), this.size.w / this.size.h, 0);
+    this.aim(shotAt(at, this.stations, this.size.w / this.size.h, this.talks ? 1 : 0), this.size.w / this.size.h, 0);
     this.camera.updateMatrixWorld();
     mood.hour = hourAt(at, this.stations); mood.tint.copy(this.tint); mood.tinted = this.scene === "work" ? 0.35 : 0;
     this.room.update(1, mood);
     this.person.put(this.goal(), true);
     for (let i = 0; i < 30; i++) this.person.update(0.06, this.camera.position);
+    this.jar?.update(1, this.camera, this.size);
     this.pin();
     this.draw();
   }
@@ -190,7 +207,8 @@ export class Stage {
     this.place = whereAt(scrollY, innerHeight, this.page);
     const now = sceneAt(this.place, this.index), aspect = this.size.w / this.size.h;
     if (now !== this.index) this.enter(now);
-    const want = shotAt(this.place, this.stations, aspect), s = this.shot;
+    this.said = damp(this.said, this.talks ? 1 : 0, 2.6, dt);
+    const want = shotAt(this.place, this.stations, aspect, this.said), s = this.shot;
     // The page itself already scrolls smoothly, so the camera only takes the last sharpness off.
     if (!s) this.shot = want;
     else {
@@ -207,7 +225,9 @@ export class Stage {
     mood.tinted = damp(mood.tinted, this.scene === "work" ? 1 - (this.screens?.past ?? 0) * 0.72 : 0, 2.6, dt);
     this.room.update(dt, mood);
     this.camera.updateMatrixWorld();
+    this.jar?.update(dt, this.camera, this.size);
     if (this.person.model.visible) {
+      this.person.watching = this.jar?.busy ? this.jar.focus : null;
       // Nobody waits for someone to cross a room they cannot see.
       if (!this.person.there && !this.sees(this.person.position)) this.person.hasten();
       this.person.speak(this.speech?.() ?? null);
@@ -292,6 +312,7 @@ export class Stage {
     this.off.forEach((f) => f());
     this.watch.disconnect();
     this.screens?.dispose();
+    this.jar?.dispose();
     this.person?.dispose();
     this.room?.dispose();
     this.renderer.dispose();

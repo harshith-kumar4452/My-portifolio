@@ -1,39 +1,27 @@
-import { spend, visitor } from "@/lib/limits";
-import { contactMessages } from "@/lib/mongodb";
+import { read, reply } from "@/lib/form";
+import { keep, open } from "@/lib/inbox";
+import { fromHere, spend, visitor } from "@/lib/limits";
+import { fits, MESSAGE, NAME, reachable } from "@/lib/rules";
 
-export const runtime = "nodejs";
+const THANKS = "Your message was sent.";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-const bad = (error: string, status = 400) => Response.json({ ok: false, error }, { status });
-
+/** A message from the contact form. It is kept for the owner and shown to nobody else. */
 export async function POST(request: Request) {
-  let body: Record<string, unknown>;
+  const { good, plain, text } = await read(request), no = (status: number, why: string) => reply(plain, status, why);
+  if (!fromHere(request)) return no(403, "Please write from the site itself.");
+  if (!good) return no(400, "That is not a message.");
+  if (text("website")) return reply(plain, 200, THANKS); // a program, see api/question
+  const name = text("name"), email = text("email"), message = text("message");
+  if (!fits(name, NAME)) return no(400, `Please enter your name (${NAME[0]} to ${NAME[1]} characters).`);
+  if (!reachable(email)) return no(400, "Please enter a complete e-mail address.");
+  if (!fits(message, MESSAGE)) return no(400, `A message has ${MESSAGE[0]} to ${MESSAGE[1]} characters.`);
+  if (!open()) return no(503, "This form is not connected yet.");
+  if (!(await spend([{ key: `contact:${visitor(request)}`, most: 5, minutes: 60 }, { key: "inbox", most: 400, minutes: 1440 }]))) return no(429, "That is a lot of messages. Try again in an hour.");
   try {
-    body = await request.json();
-  } catch {
-    return bad("Invalid request.");
-  }
-
-  // Honeypot: bots fill the hidden field. Pretend success so they don't retry.
-  if (typeof body.website === "string" && body.website) return Response.json({ ok: true });
-
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  const email = typeof body.email === "string" ? body.email.trim() : "";
-  const message = typeof body.message === "string" ? body.message.trim() : "";
-
-  if (name.length < 2 || name.length > 100) return bad("Please enter your name (2–100 characters).");
-  if (!EMAIL_RE.test(email) || email.length > 200) return bad("Please enter a valid email address.");
-  if (message.length < 10 || message.length > 5000) return bad("Your message should be 10–5000 characters.");
-
-  if (!(await spend([{ key: `contact:${visitor(request)}`, most: 5, minutes: 60 }]))) return bad("Too many messages. Please try again later.", 429);
-
-  try {
-    const col = await contactMessages();
-    await col.insertOne({ name, email, message, createdAt: new Date(), userAgent: request.headers.get("user-agent") });
-    return Response.json({ ok: true });
-  } catch (err) {
-    console.error("contact: failed to save message", err instanceof Error ? err.message : err);
-    return bad("Couldn't save your message right now.", 500);
+    await keep({ kind: "message", body: message, name, email });
+    return reply(plain, 200, THANKS);
+  } catch (e) {
+    console.error("contact: not kept,", e instanceof Error ? e.message : "unknown"); // never what was written
+    return no(500, "Your message could not be saved just now.");
   }
 }

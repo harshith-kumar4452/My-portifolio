@@ -1,42 +1,43 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { MESSAGE, NAME, reachable } from "@/lib/rules";
 
-type Status = { kind: "idle" | "sending" | "ok" | "err"; msg: string };
+type Status = { kind: "idle" | "sending" | "ok" | "err"; text: string };
 
-/** Posts to the existing /api/contact endpoint, which validates and stores the message. */
-export function ContactForm({ email }: { email: string }) {
-  const [status, setStatus] = useState<Status>({ kind: "idle", msg: "" });
+/** Sends a message to the owner. While the site has no place to keep one, it opens the visitor's mail app with it instead. */
+export function ContactForm({ email, open }: { email: string; open: boolean }) {
+  const [status, setStatus] = useState<Status>({ kind: "idle", text: "" });
+  const [mail, setMail] = useState("");
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const form = e.currentTarget;
-    const data = Object.fromEntries(new FormData(form));
-    setStatus({ kind: "sending", msg: "Sending…" });
+    if (status.kind === "sending") return;
+    const form = e.currentTarget, data = Object.fromEntries(new FormData(form)) as Record<string, string>, field = form.elements.namedItem("email") as HTMLInputElement;
+    const wrong = reachable(data.email.trim()) ? "" : "Please enter a complete e-mail address.";
+    if (wrong) { setMail(""); setStatus({ kind: "err", text: wrong }); field.focus(); return; }
+    const letter = `mailto:${email}?subject=${encodeURIComponent(`Message from ${data.name}`)}&body=${encodeURIComponent(`${data.message}\n\n${data.name}\n${data.email}`)}`;
+    if (!open) { location.href = letter; setStatus({ kind: "ok", text: "Your mail app has your message now. Press send there, and it reaches me." }); return; }
+    setMail(""); setStatus({ kind: "sending", text: "Sending your message." });
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-      if (!res.ok || !json.ok) throw new Error(json.error || "Your message could not be sent.");
-      form.reset();
-      setStatus({ kind: "ok", msg: "Thank you. Your message was sent." });
-    } catch (err) {
-      const reason = err instanceof Error ? err.message : "Your message could not be sent.";
-      setStatus({ kind: "err", msg: `${reason} You can also email ${email}.` });
+      const r = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data), signal: AbortSignal.timeout(15_000) });
+      const answer = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (r.ok && answer.ok) { form.reset(); setStatus({ kind: "ok", text: "Thank you. Your message was sent." }); return; }
+      setStatus({ kind: "err", text: answer.error ?? "Your message could not be sent." });
+    } catch {
+      setStatus({ kind: "err", text: "Your message could not be sent. Are you online?" });
     }
+    setMail(letter);
   };
 
   return (
-    <form className="contact-form" onSubmit={submit}>
-      <label>Name<input name="name" required minLength={2} maxLength={100} autoComplete="name" /></label>
+    <form className="contact-form" action="/api/contact" method="post" onSubmit={submit}>
+      <label>Name<input name="name" required minLength={NAME[0]} maxLength={NAME[1]} autoComplete="name" /></label>
       <label>Email<input name="email" type="email" required maxLength={200} autoComplete="email" /></label>
-      <label className="wide">Message<textarea name="message" rows={4} required minLength={10} maxLength={5000} /></label>
+      <label className="wide">Message<textarea name="message" rows={4} required minLength={MESSAGE[0]} maxLength={MESSAGE[1]} /></label>
       <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <button className="btn solid" disabled={status.kind === "sending"}>Send message</button>
-      <p className={status.kind} role="status">{status.msg}</p>
+      <button className="btn solid" aria-disabled={status.kind === "sending"}>Send message</button>
+      <p className={status.kind} role="status">{status.text}{mail && <> It is still here. <a href={mail}>Send it by e-mail</a></>}</p>
     </form>
   );
 }

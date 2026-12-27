@@ -149,7 +149,7 @@ describe("a conversation", () => {
 describe("questions the rules cannot answer", () => {
   const paid = { text: true, voice: false };
   it("go to the language model when there is one, with the conversation so far", async () => {
-    const consult = vi.fn(async () => ({ text: "A better answer.", calls: [{ tool: "open_resume" as const }], next: ["What has he won?"] }));
+    const consult = vi.fn(async () => ({ text: "A better answer.", calls: [{ tool: "open_resume" as const }], next: ["What has he won?"], sure: true }));
     const t = stage({ service: paid, consult });
     void t.s.ask("What has he won?");
     await settle(3000);
@@ -179,13 +179,33 @@ describe("questions the rules cannot answer", () => {
     expect(t.parts.consult).not.toHaveBeenCalled();
   });
   it("are dropped if the visitor has moved on before the answer comes", async () => {
-    const consult = vi.fn(() => new Promise<{ text: string; calls: []; next: [] }>((done) => setTimeout(() => done({ text: "Too late.", calls: [], next: [] }), 1000)));
+    const consult = vi.fn(() => new Promise<{ text: string; calls: []; next: []; sure: boolean }>((done) => setTimeout(() => done({ text: "Too late.", calls: [], next: [], sure: true }), 1000)));
     const t = stage({ service: paid, consult });
     void t.s.ask("Could he explain eventual consistency to a toddler?");
     await settle(200);
     void t.s.ask("What has he won?");
     await settle(5000);
     expect(t.said()).not.toContain("Too late.");
+  });
+  it("can go into the jar, already written down, and only when the visitor says so", async () => {
+    const write = vi.fn(), t = stage({ write });
+    void t.s.ask("What does he eat for breakfast?");
+    await settle(3000);
+    expect(t.s.state.next[0]).toBe("Write it down for the jar");
+    expect(write).not.toHaveBeenCalled(); expect(t.did).toEqual([]); // he only offers it
+    void t.s.ask("Write it down for the jar");
+    await settle(3000);
+    expect(write.mock.calls).toEqual([["What does he eat for breakfast?"]]);
+    expect(t.did).toEqual([{ tool: "navigate_to_section", value: "questions" }]);
+    void t.s.ask("Take me to the jar"); // that question has been dealt with
+    await settle(3000);
+    expect(write).toHaveBeenCalledTimes(1); expect(t.did).toHaveLength(2);
+  });
+  it("are not offered to a jar that is not there", async () => {
+    const t = stage({ content: { ...content, sections: content.sections.filter((s) => s.id !== "questions") } });
+    void t.s.ask("What does he eat for breakfast?");
+    await settle(3000);
+    expect(t.last().text).toContain("I do not have that"); expect(t.s.state.next.join()).not.toContain("jar");
   });
   it("come with a word about where they go", () => {
     expect(stage({ service: paid }).last().text).toContain("OpenAI");

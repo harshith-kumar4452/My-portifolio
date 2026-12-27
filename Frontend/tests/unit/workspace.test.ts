@@ -35,6 +35,13 @@ describe("the way through the page", () => {
       }
     }
   });
+  it("makes room for his captions on a phone, bit by bit, and leaves wide windows alone", () => {
+    const { under, tall } = STATIONS.questions, one = [STATIONS.questions], at = { from: 0, to: 0, travel: 0, read: 0 }, x = (aspect: number, said?: number) => shotAt(at, one, aspect, said).eye[0];
+    expect(x(0.46)).toBeCloseTo(tall[0].eye[0]);
+    expect(x(0.46, 1)).toBeCloseTo(under!.eye[0]);
+    expect(x(0.46, 0.5)).toBeCloseTo((under!.eye[0] + tall[0].eye[0]) / 2);
+    expect(shotAt(at, one, 1.6, 1)).toEqual(shotAt(at, one, 1.6));
+  });
   it("lets evening fall and never turns the clock back", () => {
     let last = 0;
     for (let y = 0; y < 4800; y += 20) { const h = hourAt(whereAt(y, VIEW, page), stations); expect(h).toBeGreaterThanOrEqual(last - 1e-9); last = h; }

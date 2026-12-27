@@ -1,10 +1,12 @@
--- Portfolio Studio: what the site shows, the draft being worked on, earlier versions, uploaded files, counts and limits.
+-- Portfolio Studio: what the site shows, the draft being worked on, earlier versions, uploaded files, what visitors wrote,
+-- counts and limits.
 --
 -- Who can do what:
 --   visitors             nothing at all. The website's own server reads what is published and makes the pages from it.
 --   a signed-in account  nothing, unless it is listed in studio.owners.
---   an owner             reads and changes the draft, publishes, and manages files.
---   the site's server    reads the published version, counts events and keeps limits. It cannot read the draft.
+--   an owner             reads and changes the draft, publishes, manages files, and reads what visitors wrote.
+--   the site's server    reads the published version, counts events, keeps limits, and puts what a visitor wrote into the
+--                        inbox. It cannot read the draft or the inbox.
 --
 -- Every table is guarded twice: by grants (which role may touch it at all) and by row level security (only owners).
 -- The schema "studio" is not exposed to the web. The functions at the end are the only way in.
@@ -63,6 +65,17 @@ create table studio.files (
   added_at timestamptz not null default now()
 );
 
+/** What visitors write: questions for the jar, and messages from the contact form. */
+create table studio.inbox (
+  id integer generated always as identity primary key,
+  kind text not null check (kind in ('question', 'message')),
+  body text not null check (char_length(body) between 1 and 5000),
+  name text not null default '' check (char_length(name) <= 100),
+  email text not null default '' check (char_length(email) <= 200),
+  state text not null default 'new' check (state in ('new', 'read', 'answered')),
+  sent_at timestamptz not null default now()
+);
+
 /** How often something happened on a day. Nothing about who did it. */
 create table studio.counts (
   day date not null,
@@ -83,6 +96,7 @@ alter table studio.owners enable row level security;
 alter table studio.versions enable row level security;
 alter table studio.draft enable row level security;
 alter table studio.files enable row level security;
+alter table studio.inbox enable row level security;
 alter table studio.counts enable row level security;
 alter table studio.limits enable row level security;
 
@@ -90,13 +104,16 @@ create policy "owners read versions" on studio.versions for select to authentica
 create policy "owners publish versions" on studio.versions for insert to authenticated with check ((select studio.is_owner()));
 create policy "owners edit the draft" on studio.draft for all to authenticated using ((select studio.is_owner())) with check ((select studio.is_owner()));
 create policy "owners manage files" on studio.files for all to authenticated using ((select studio.is_owner())) with check ((select studio.is_owner()));
+create policy "owners look after the inbox" on studio.inbox for all to authenticated using ((select studio.is_owner())) with check ((select studio.is_owner()));
 create policy "owners read counts" on studio.counts for select to authenticated using ((select studio.is_owner()));
 
 grant select, insert on studio.versions to authenticated;
 grant select, insert, update, delete on studio.draft, studio.files to authenticated;
+grant select, update, delete on studio.inbox to authenticated;
 grant select on studio.counts to authenticated;
 
 grant select on studio.versions to service_role;
+grant insert on studio.inbox to service_role;
 grant select, insert, update on studio.counts to service_role;
 grant select, insert, update, delete on studio.limits to service_role;
 
@@ -105,14 +122,15 @@ grant select, insert, update, delete on studio.limits to service_role;
 create function public.studio_owner() returns boolean
 language sql stable set search_path = '' as $$ select studio.is_owner() $$;
 
-/** What the Studio starts with: the draft, if there is one, and what is live. */
+/** What the Studio starts with: the draft, if there is one, what is live, and how much in the inbox is new. */
 create function public.studio_open() returns jsonb
 language plpgsql stable set search_path = '' as $$
 begin
   perform studio.must_own();
   return jsonb_build_object(
     'draft', (select jsonb_build_object('content', d.content, 'saved_at', d.saved_at) from studio.draft d),
-    'live', (select jsonb_build_object('content', v.content, 'id', v.id, 'published_at', v.published_at) from studio.versions v order by v.id desc limit 1)
+    'live', (select jsonb_build_object('content', v.content, 'id', v.id, 'published_at', v.published_at) from studio.versions v order by v.id desc limit 1),
+    'waiting', (select count(*) from studio.inbox i where i.state = 'new')
   );
 end $$;
 
@@ -204,6 +222,29 @@ begin
   delete from studio.files f where f.path = studio_file_remove.path;
 end $$;
 
+/** What visitors wrote, newest first, two hundred at a time. "before" is the last one that has been seen already. */
+create function public.studio_inbox(before integer default null) returns jsonb
+language plpgsql stable set search_path = '' as $$
+begin
+  perform studio.must_own();
+  return (select coalesce(jsonb_agg(to_jsonb(x) order by x.id desc), '[]') from
+    (select * from studio.inbox i where studio_inbox.before is null or i.id < studio_inbox.before order by i.id desc limit 200) x);
+end $$;
+
+create function public.studio_inbox_mark(id integer, state text) returns void
+language plpgsql set search_path = '' as $$
+begin
+  perform studio.must_own();
+  update studio.inbox i set state = studio_inbox_mark.state where i.id = studio_inbox_mark.id;
+end $$;
+
+create function public.studio_inbox_remove(id integer) returns void
+language plpgsql set search_path = '' as $$
+begin
+  perform studio.must_own();
+  delete from studio.inbox i where i.id = studio_inbox_remove.id;
+end $$;
+
 /** The daily totals since a day, as one value: Supabase cuts lists of rows off at a thousand without saying so. */
 create function public.studio_counts(since date) returns jsonb
 language plpgsql stable set search_path = '' as $$
@@ -223,6 +264,21 @@ create function public.site_count(event text, subject text default '') returns v
 language sql set search_path = '' as $$
   insert into studio.counts as c (day, event, subject) values ((now() at time zone 'Asia/Kolkata')::date, site_count.event, site_count.subject)
   on conflict (day, event, subject) do update set times = c.times + 1
+$$;
+
+/** Puts something into the inbox. It is counted as well, so the jar can say how many questions there were, whatever becomes of them. */
+create function public.site_keep(kind text, body text, name text default '', email text default '') returns void
+language plpgsql set search_path = '' as $$
+begin
+  insert into studio.inbox (kind, body, name, email) values (site_keep.kind, site_keep.body, site_keep.name, site_keep.email);
+  perform public.site_count('kept', site_keep.kind);
+end $$;
+
+/** The two numbers that visitors may see: how many have been here, and how many questions are in the jar. */
+create function public.site_numbers() returns jsonb
+language sql stable set search_path = '' as $$
+  select jsonb_build_object('visitors', coalesce(sum(c.times) filter (where c.event = 'visitor'), 0), 'questions', coalesce(sum(c.times) filter (where c.event = 'kept'), 0))
+  from studio.counts c where (c.event, c.subject) in (('visitor', 'new'), ('kept', 'question'))
 $$;
 
 /**

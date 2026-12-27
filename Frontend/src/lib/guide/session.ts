@@ -55,9 +55,11 @@ export type Parts = {
   say(text: string, loud: boolean, signal: AbortSignal): Promise<void>;
   listen(heard: (text: string) => void, signal: AbortSignal): Hearing;
   /** Asks the language model. Null means the rules' own answer will do. */
-  consult(question: string, history: Turn[], page: string | undefined, signal: AbortSignal): Promise<Pick<Reply, "text" | "calls" | "next"> | null>;
+  consult(question: string, history: Turn[], page: string | undefined, signal: AbortSignal): Promise<Pick<Reply, "text" | "calls" | "next" | "sure"> | null>;
   connect(on: LiveEvents, signal: AbortSignal): Promise<LiveCall>;
   close(): void;
+  /** Puts a question on the paper for the jar. */
+  write?(question: string): void;
   /** For the owner's counts: that something was asked and what it brought up, never the question. */
   count?(event: "question" | "call" | "asked", subject?: string): void;
 };
@@ -85,6 +87,7 @@ export class Session {
   private run = new AbortController();
   private topic?: Topic;
   private asked: string[] = [];
+  private unanswered?: string;
   private stops: Stop[] = [];
   private hearing: Hearing | null = null;
   private call: LiveCall | null = null;
@@ -167,7 +170,7 @@ export class Session {
       this.add({ mine: true, text: q });
       return this.call.ask(q);
     }
-    const context: Context = { ...this.parts.body.front(), touring: !!this.state.tour, topic: this.topic, offered: this.state.next, asked: this.asked };
+    const context: Context = { ...this.parts.body.front(), touring: !!this.state.tour, topic: this.topic, offered: this.state.next, asked: this.asked, unanswered: this.unanswered };
     const rules = this.guide.think(q, context);
     if (rules.control) return this.obey(rules.control);
     this.parts.count?.("question");
@@ -184,6 +187,7 @@ export class Session {
       if (signal.aborted) return;
       if (better) reply = { ...rules, ...better, links: [], topic: undefined };
     }
+    if (reply.paper) { this.parts.write?.(reply.paper); this.unanswered = undefined; } else if (!reply.sure) this.unanswered = q;
     await this.answer(reply, signal);
     if (spoken && this.state.handsFree && !signal.aborted) void this.listen();
   }

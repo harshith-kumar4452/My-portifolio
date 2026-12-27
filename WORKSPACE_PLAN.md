@@ -43,9 +43,11 @@ sees it become a paper, and the paper falls into a jar.
 - The sheet on the page and the sheet in the room are the same sheet: it leaves the page where it lies, folds twice, flies
   over the jar and falls in only when the server has said that the question is safe. If something goes wrong it comes back,
   unfolds, and the words are still there.
-- There are as many papers in the jar as there are questions in the database, never one more. Without a database there is no
-  number and nothing in the jar but the visitor's own.
-- Papers are folded shut. Nobody but the owner can read them, in the Studio, and answer.
+- The jar starts with one paper for each question that already has an answer. Anyone may pull one out, read it and put it
+  back. Every question from a visitor adds one, and only the real number is ever said.
+- What a visitor writes is folded shut. Nobody but the owner can read it.
+- Without a database it goes to the visitor's own mail app, and the page says so before.
+- When Mini Harshith cannot answer something, he offers to write it down, and it is on the paper when the visitor gets there.
 - Without the room, with reduced motion or without JavaScript it is an ordinary form with the same answer.
 
 ## The person

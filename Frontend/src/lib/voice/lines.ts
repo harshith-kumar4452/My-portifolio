@@ -18,7 +18,7 @@ export function linesOf(c: Content): Record<string, Line> {
   if (!c.voice.on) return {};
   const all: { id: string; text?: string; name?: string }[] = [
     { id: "home", text: c.voice.lines.home },
-    ...c.sections.filter((s) => s.shown).map(({ id }) => ({ id, text: c.voice.lines[id] })),
+    ...c.sections.filter((s) => s.shown).flatMap(({ id }) => [{ id, text: c.voice.lines[id] }, ...(id === "questions" ? [{ id: "thanks", text: c.voice.lines.thanks }] : [])]),
     ...studies(c).map((p) => ({ id: `project-${p.id}`, text: p.talk, name: p.name })),
   ];
   return Object.fromEntries(all.flatMap(({ id, text, name }) => (text ? [[id, { id, text, name, ...recordingOf(c, text) }]] : [])));

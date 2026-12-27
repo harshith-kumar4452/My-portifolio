@@ -1,9 +1,9 @@
 import "server-only";
 
 /**
- * The Studio's database, as the site's own server sees it: it may read what is published, count events and keep limits,
- * and nothing else (see supabase/migrations). Without the three settings there is no Studio, and the site shows the
- * content that came with its code.
+ * The Studio's database, as the site's own server sees it: it may read what is published, count events, keep limits, put
+ * what a visitor wrote into the owner's inbox, and nothing else (see supabase/migrations). Without the three settings there
+ * is no Studio, and the site shows the content that came with its code.
  */
 const NAMES = ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY"] as const;
 const setting = (name: (typeof NAMES)[number]) => process.env[name]?.trim() ?? "";
@@ -33,6 +33,9 @@ export async function readPublished() {
   }
 }
 
+export const keepStored = (letter: { kind: string; body: string; name: string; email: string }) => ask<null>("site_keep", letter);
+/** The two numbers that visitors may see. */
+export const readNumbers = () => ask<{ visitors: number; questions: number }>("site_numbers");
 export const addCount = (event: string, subject: string) => ask<null>("site_count", { event, subject });
 export const spendStored = (limits: { key: string; most: number; minutes: number }[]) => ask<boolean>("site_spend", { limits });
 

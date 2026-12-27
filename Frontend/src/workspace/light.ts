@@ -91,14 +91,21 @@ void main() {
   #include <begin_vertex>
   #include <morphtarget_vertex>
   #include <skinning_vertex>
-  vec4 w = modelMatrix * vec4(transformed, 1.0);
-  vWorld = w.xyz; vNormal = mat3(modelMatrix) * objectNormal;
+  mat4 place = modelMatrix;
+  #ifdef USE_INSTANCING
+  place = modelMatrix * instanceMatrix;
+  #endif
+  vec4 w = place * vec4(transformed, 1.0);
+  vWorld = w.xyz; vNormal = mat3(place) * objectNormal;
   vUv = uv * uTile; vLight = vec2(0.0); vTint = vec4(1.0);
   #ifdef STORED
   vLight = uv1;
   #endif
   #ifdef TINTED
   vTint = color;
+  #endif
+  #ifdef EACH
+  vTint = vec4(instanceColor, 1.0);
   #endif
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
@@ -163,7 +170,7 @@ void main() {
 /** Anything that moves takes its light from the air around it, from the sun if it stands in it, and from the lamp on the desk. */
 const MOVING = /* glsl */ `
 varying vec3 vWorld, vNormal; varying vec2 vUv, vLight; varying vec4 vTint;
-uniform vec3 uTint; uniform vec2 uRough;
+uniform vec3 uTint, uBack; uniform vec2 uRough; uniform sampler2D tColour; uniform float uPage;
 ${COMMON}
 uniform vec3 uAir[27], uLevels, uSunWay, uLamp, uLampAim, uKey; uniform float uEdge;
 vec3 air(vec3 n, float y) {
@@ -196,6 +203,17 @@ void main() {
   #ifdef TINTED
   colour *= vTint.rgb * vTint.rgb; metal = step(0.5, vTint.a); rough = (vTint.a - metal * 0.51) / 0.49;
   #endif
+  #ifdef EACH
+  // Folded papers on a heap: a little shade along every edge tells one from the next.
+  vec2 edge = abs(fract(vUv * 2.0) - 0.5) * 2.0;
+  colour *= vTint.rgb * (1.0 - 0.42 * pow(max(edge.x, edge.y), 7.0));
+  #endif
+  #ifdef PICTURE
+  colour *= texture2D(tColour, vUv).rgb;
+  #endif
+  #ifdef PAGE
+  if (!gl_FrontFacing) colour = uBack;
+  #endif
   vec3 f0 = mix(vec3(0.04), colour, metal), light = air(n, vWorld.y), extra = vec3(0.0);
   if (uGroup[0].r > 0.001) {
     vec3 l = -uSunWay; float d = max(0.0, dot(n, l));
@@ -223,6 +241,10 @@ void main() {
   vec2 g = gloss(rough, clamp(dot(n, v), 0.02, 1.0));
   c += mirrored(vWorld, reflect(-v, n), rough) * (f0 * g.x + g.y) * clamp(dot(light, vec3(0.8)) * 6.0, 0.2, 1.0);
   show(c, 1.0);
+  #ifdef PAGE
+  // On the page paper has the colour of the page, and in the room that of the room.
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, linearToOutputTexel(vec4(colour * mix(0.72, 1.0, abs(dot(n, v))), 1.0)).rgb, uPage);
+  #endif
 }`;
 
 const BLEND = /* glsl */ `
@@ -294,10 +316,18 @@ export class Light {
       STORED: "", ...(kind.tinted && { TINTED: "" }), ...(kind.colour && { PICTURE: "" }), ...(kind.relief && { RELIEF: "" }), ...(kind.both && { BOTH: "" }), ...(kind.ground && { GROUND: "" }),
     }, { tColour: { value: kind.colour ?? null }, tRelief: { value: kind.relief ?? null }, uTint: { value: kind.tint ?? new Color("#fff") }, uTile: { value: kind.tile ?? 1 }, uRough: { value: kind.rough ?? [0, 0.6] }, uBump: { value: kind.bump ?? 1 } }, kind.both ? DoubleSide : FrontSide);
   }
-  /** Paint for something that moves. With an `edge` it is somebody the light follows, and that is how much his outline catches. */
-  moving(kind: Partial<{ tint: Color; rough: number; tinted: boolean; both: boolean; edge: number }>) {
-    return this.make(MOVING, { ...(kind.tinted && { TINTED: "" }), ...(kind.both && { BOTH: "" }), ...(kind.edge !== undefined && { FOLLOWED: "" }) },
-      { uTint: { value: kind.tint ?? new Color("#fff") }, uTile: { value: 1 }, uRough: { value: [0, kind.rough ?? 0.6] }, uEdge: { value: kind.edge ?? 0 } }, kind.both ? DoubleSide : FrontSide);
+  /**
+   * Paint for something that moves. With an `edge` it is somebody the light follows, and that is how much his outline catches.
+   * `each` is for many folded papers with a colour of their own. With a `back` it is a sheet of the page, whose other side
+   * has that colour. `air` is for things that are not where he is.
+   */
+  moving(kind: Partial<{ tint: Color; rough: number; tinted: boolean; both: boolean; edge: number; each: boolean; colour: Texture; back: Color; air: Vector3[] }>) {
+    return this.make(MOVING, {
+      ...(kind.tinted && { TINTED: "" }), ...(kind.both && { BOTH: "" }), ...(kind.edge !== undefined && { FOLLOWED: "" }), ...(kind.each && { EACH: "" }), ...(kind.colour && { PICTURE: "" }), ...(kind.back && { PAGE: "" }),
+    }, {
+      uTint: { value: kind.tint ?? new Color("#fff") }, uTile: { value: 1 }, uRough: { value: [0, kind.rough ?? 0.6] }, uEdge: { value: kind.edge ?? 0 },
+      tColour: { value: kind.colour ?? null }, uBack: { value: kind.back ?? new Color() }, uPage: { value: 0 }, ...(kind.air && { uAir: { value: kind.air } }),
+    }, kind.both ? DoubleSide : FrontSide);
   }
   private make(fragmentShader: string, defines: Record<string, string>, own: Uniforms, side: Side) {
     const m = new ShaderMaterial({ vertexShader: VERTEX, fragmentShader, defines, uniforms: { ...this.u, ...own }, side });
@@ -331,9 +361,9 @@ export class Light {
     this.renderer.setRenderTarget(before);
   }
 
-  /** The light in the air where somebody stands. */
-  around(x: number, z: number) {
-    const { grid: { xs, ys, zs }, air } = this.facts, nx = xs[2], ny = ys.length, nz = zs[2], n = nx * ny * nz, out = this.u.uAir.value;
+  /** The light in the air at a place: by default for him, and so for everything that has none of its own. */
+  around(x: number, z: number, out = this.u.uAir.value) {
+    const { grid: { xs, ys, zs }, air } = this.facts, nx = xs[2], ny = ys.length, nz = zs[2], n = nx * ny * nz;
     const place = (v: number, [a, b, k]: number[]) => { const t = Math.min(k - 1.001, Math.max(0, ((v - a) / (b - a)) * (k - 1))), i = Math.floor(t); return [i, t - i] as const; };
     const [ix, fx] = place(x, xs), [iz, fz] = place(z, zs), group = this.u.uGroup.value;
     out.forEach((v) => v.set(0, 0, 0));

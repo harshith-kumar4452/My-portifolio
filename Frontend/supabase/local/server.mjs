@@ -151,7 +151,7 @@ export async function start({ port = 4577, session = 3600 } = {}) {
     }
   });
   await new Promise((done, fail) => server.once("error", fail).listen(port, "127.0.0.1", done));
-  return { origin, db, call, files, stop: () => new Promise((done) => server.close(done)) };
+  return { origin, db, as, call, person, files, stop: () => new Promise((done) => server.close(done)) };
 }
 
 /** The settings that make the site use it. */

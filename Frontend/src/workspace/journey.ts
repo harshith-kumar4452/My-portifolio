@@ -39,12 +39,12 @@ export function between(a: Shot, b: Shot, t: number, via?: V3): Shot {
   return { eye: point(a.eye, b.eye, t, via), at: point(a.at, b.at, t), fov: mix(a.fov, b.fov, t), sx: mix(a.sx, b.sx, t), sy: mix(a.sy, b.sy, t) };
 }
 
-/** The framing for this moment. Between a phone and a wide screen it takes something of both. */
-export function shotAt(p: Place, stations: Station[], aspect: number): Shot {
+/** The framing for this moment. Between a phone and a wide screen it takes something of both. `said` is how far his captions have opened, from 0 to 1. */
+export function shotAt(p: Place, stations: Station[], aspect: number, said = 0): Shot {
   const wide = clamp((aspect - 0.85) / 0.45);
   const still = (i: number, read: number) => {
-    const s = stations[i], [a, b] = s.tall, [c, d] = s.wide;
-    return between(between(a, b, read), between(c, d, read), wide);
+    const s = stations[i], [a, b] = s.tall, [c, d] = s.wide, tall = between(a, b, read);
+    return between(s.under ? between(tall, s.under, said) : tall, between(c, d, read), wide);
   };
   if (p.from === p.to) return still(p.from, p.read);
   return between(still(p.from, p.read), still(p.to, 0), ease(p.travel), stations[p.to].via);

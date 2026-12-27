@@ -21,7 +21,8 @@ export function Experience() {
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick, false, true); // before the room is drawn
     gsap.ticker.lagSmoothing(0);
-    setScroller((to, offset, instant) => lenis.scrollTo(to as HTMLElement | number, { offset, immediate: instant }));
+    // Lenis measures the way to an element from where it believes the page is, which is one moment late if the browser has just moved it.
+    setScroller((to, offset, instant) => lenis.scrollTo(to as HTMLElement | number, { offset: typeof to === "number" ? offset : offset + scrollY - lenis.animatedScroll, immediate: instant }));
     const line = gsap.fromTo(bar.current, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
     return () => {
       line.scrollTrigger?.kill();

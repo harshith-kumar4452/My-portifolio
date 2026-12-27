@@ -2,11 +2,14 @@ import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ComponentType, ReactNode } from "react";
+import { Ask } from "@/components/ask/Ask";
 import { ContactForm } from "@/components/ContactForm";
 import { TechIcon } from "@/components/TechIcon";
 import { VoiceInvite } from "@/components/voice/buttons";
 import { tintOf } from "@/lib/content/case";
 import type { Content, Section, SectionId } from "@/lib/content/schema";
+import { open } from "@/lib/inbox";
+import { connected } from "@/lib/studio/database";
 import { Gallery } from "@/workspace/Gallery";
 import { Shelf } from "@/workspace/Shelf";
 
@@ -18,9 +21,9 @@ const Title = ({ section: { title, accent } }: { section: Section }) => <h2>{tit
  * One stop on the walk through the room. The words keep to one side and the picture leaves that side free (see
  * workspace/plan.ts). While a scene is held, the words stay and only the camera moves.
  */
-function Scene({ id, side, hold = true, beside, children }: { id: SectionId | "home"; side: "left" | "right"; hold?: boolean; /** What goes on the other side. */ beside?: ReactNode; children: ReactNode }) {
+function Scene({ id, side, hold = true, beside, label, children }: { id: SectionId | "home"; side: "left" | "right"; hold?: boolean; /** What goes on the other side. */ beside?: ReactNode; /** What is written on the thing in the room. */ label?: string; children: ReactNode }) {
   return (
-    <section className={`scene ${id}`} id={id} data-scene={id} data-side={side} data-hold={hold || undefined}>
+    <section className={`scene ${id}`} id={id} data-scene={id} data-side={side} data-hold={hold || undefined} data-label={label}>
       <div className="stop"><div className="words">{children}</div>{beside}</div>
     </section>
   );
@@ -145,6 +148,15 @@ function Work({ c, section }: Props) {
   );
 }
 
+function Questions({ c, section }: Props) {
+  return (
+    <Scene id="questions" side="right" label={section.label}>
+      <Title section={section} />
+      <Ask email={c.profile.email} open={open()} counted={connected()} guide={c.site.guide} answered={c.guide.facts.map(({ question, answer }) => ({ question, answer }))} />
+    </Scene>
+  );
+}
+
 function Contact({ c: { profile: p }, section }: Props) {
   return (
     <Scene id="contact" side="left" hold={false}>
@@ -156,12 +168,12 @@ function Contact({ c: { profile: p }, section }: Props) {
         <a className="btn" href={p.leetcode}>LeetCode</a>
         <a className="btn" href={p.resume}>Résumé</a>
       </div>
-      <ContactForm email={p.email} />
+      <ContactForm email={p.email} open={open()} />
     </Scene>
   );
 }
 
 export const PARTS: Record<SectionId, ComponentType<Props>> = {
   about: About, work: Work, experience: Experience, leadership: Leadership, achievements: Achievements,
-  certifications: Certifications, stack: Stack, education: Education, contact: Contact,
+  certifications: Certifications, stack: Stack, education: Education, questions: Questions, contact: Contact,
 };

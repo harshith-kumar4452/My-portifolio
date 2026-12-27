@@ -16,13 +16,13 @@ npm start        # serve the production build
 - `src/app/page.tsx`: home page. `src/app/work/[slug]/page.tsx`: case studies.
 - `src/app/globals.css`: colours, type and layout.
 - `src/components/cube-scene.js`: the playable Rubik's cube.
-- `src/app/api/contact/route.ts`: saves contact messages to MongoDB.
+- `src/lib/inbox.ts`: where messages and questions are kept.
 - `public/work/`: project screenshots.
 
 ## Settings
 
-Copy `.env.example` to `.env.local` and set `MONGODB_URI` for the contact form. Without it the form shows an error
-and offers the email address instead. Set the same variables in Vercel. `NEXT_PUBLIC_SITE_URL` is optional and
+Copy `.env.example` to `.env.local`. Everything in it is optional. Without a database the contact form and the question jar
+open the visitor's own mail app. Set the same variables in Vercel. `NEXT_PUBLIC_SITE_URL` is optional and
 overrides the address used in sitemap and sharing tags.
 
 On Vercel, the project's root directory is `Frontend`.

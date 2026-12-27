@@ -155,11 +155,13 @@ def tinted(tint, rough, metal):
 
 d = np.load(work / "shapes.npz"); kinds, papers = list(d["kinds"]), list(d["papers"])
 P, N, UV, UL = d["p"][d["v"]], d["n"], d["uv"], d["light"]
+# Two books lie on the small table while the light is worked out. On the site the jar for questions stands on the shade they leave (see jar.ts).
+books = (d["kind"] == kinds.index("paint")) & ((P > (-3.80, 0.461, -0.94)) & (P < (-3.50, 0.60, -0.62))).all((1, 2))
 glb = Glb({"light": ranges, "mirror": reach, "air": tops, "grid": grid, "curve": CURVE})
 count = {}
 for i, kind in enumerate(kinds):
     for glow in ((1, 2, 0) if kind == "glow" else (None,)):
-        on = d["kind"] == i
+        on = (d["kind"] == i) & ~books
         if glow is not None:
             on &= d["glow"] == glow
         if not on.any() or kind == "screen":

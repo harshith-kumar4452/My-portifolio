@@ -50,10 +50,11 @@ the site.
 To try it first, run `npm run studio` and sign in as the owner in `Frontend/supabase/local/people.json`. That database
 lives in memory: nothing leaves the computer, and everything is gone when it stops.
 
-## Contact form
+## Contact form and question jar
 
-Messages are stored in MongoDB. Create a free Atlas cluster and a database user, allow access from anywhere (Vercel has
-no fixed address), and set `MONGODB_URI`. Without it the form says so and offers email instead.
+With the Studio set up, messages and questions are kept in its database, where only the owner can read them.
+Without it they can be kept in MongoDB: create a free Atlas cluster and a database user, allow access from anywhere
+(Vercel has no fixed address), and set `MONGODB_URI`. Without either, both open the visitor's own mail app.
 
 ## Checks
 

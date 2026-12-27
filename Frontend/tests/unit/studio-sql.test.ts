@@ -6,7 +6,7 @@ type Base = Awaited<ReturnType<typeof open>>;
 type Who = Parameters<Base["call"]>[0];
 let base: Base, owner: Who, stranger: Who;
 const visitor: Who = { role: "anon" }, server: Who = { role: "service_role" };
-const TABLES = ["owners", "versions", "draft", "files", "counts", "limits"];
+const TABLES = ["owners", "versions", "draft", "files", "inbox", "counts", "limits"];
 
 /** What the database says, or the code of its refusal. */
 const answer = (work: Promise<unknown>) => work.catch((e: { code: string }) => e.code);
@@ -46,7 +46,7 @@ describe("who may do what", () => {
 
   it("keeps drafts and files from the site's own server, which only reads what is published", async () => {
     for (const f of (await functions()).filter((x) => x.name.startsWith("studio_"))) expect([f.name, await knock(server, f)]).toEqual([f.name, REFUSED]);
-    for (const t of ["owners", "draft", "files"]) expect([t, await rows(server, `select * from studio.${t}`)]).toEqual([t, REFUSED]);
+    for (const t of ["owners", "draft", "files", "inbox"]) expect([t, await rows(server, `select * from studio.${t}`)]).toEqual([t, REFUSED]);
     expect(await base.call(server, "site_content")).toBeNull();
   });
 

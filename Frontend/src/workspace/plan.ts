@@ -26,6 +26,11 @@ export const SCHOOLS: V3[] = [[2.72, 1.6, -3.17], [3.36, 1.6, -3.17]];
 export const HOOKS: V3[] = [[4.17, 1.86, -2.55], [4.17, 1.86, -2.2], [4.17, 1.86, -1.85]];
 export const PRINTS: V3[] = [[4.17, 1.55, -1.25], [4.17, 1.55, -0.65], [4.17, 1.55, -0.05]];
 
+/** The jar of questions on the small table by the window. Its foot stands on the table top, and `neck` is how wide its mouth is. */
+export const JAR = { x: -3.66, y: 0.462, z: -0.78, radius: 0.15, height: 0.37, neck: 0.12 };
+/** A sheet of paper before it is folded twice to go in there. */
+export const PAPER = { w: 0.25, h: 0.18 };
+
 /** Things on the desk that can be pressed. He can be too, wherever he is. */
 export const SPOTS = { cube: [-1.41, 0.86, -2.45] } satisfies Record<string, V3>;
 
@@ -36,6 +41,8 @@ export type Station = {
   /** At the start and at the end of the section. The camera drifts from one to the other while the visitor reads. */
   wide: readonly [Shot, Shot];
   tall: readonly [Shot, Shot];
+  /** On phones his captions lie across the top of the window. Where they would cover his face, the camera goes to this place while he talks. */
+  under?: Shot;
   /** Where he waits. Without a mark he sits at his desk. */
   mark?: Mark;
   /** On phones there is less room, so he may stand closer. */
@@ -97,9 +104,16 @@ export const STATIONS: Record<SectionId, Station> = {
     tall: [shot([-1.38, 1.72, 1.7], [4.2, 1.72, 1.7], 50, 0, 0.17), shot([-1.3, 1.72, 1.7], [4.2, 1.72, 1.7], 50, 0, 0.17)],
     mark: { x: 2.55, z: -0.42, yaw: -1.2 }, markTall: { x: 2.62, z: 1.2, yaw: -1.3 }, act: "present", hour: 0.72,
   },
+  questions: {
+    wide: [shot([-1.9, 1.06, -0.18], [-3.66, 0.86, -0.95], 42, -0.25, 0), shot([-2.0, 1.03, -0.24], [-3.66, 0.85, -0.95], 42, -0.25, 0)],
+    tall: [shot([-1.42, 1.12, -0.2], [-3.68, 0.84, -1.12], 46, 0.02, 0.18), shot([-1.5, 1.1, -0.24], [-3.68, 0.84, -1.12], 46, 0.02, 0.18)],
+    under: shot([-0.8, 1.24, 0.14], [-3.68, 1.02, -1.06], 56, 0.02, 0.125),
+    mark: { x: -3.62, z: -1.42, yaw: 0.95 }, act: "show", show: [JAR.x, JAR.y + JAR.height * 0.75, JAR.z], hour: 0.88, via: [0.6, 1.6, 2.2],
+  },
   contact: {
     wide: [shot([0.42, 1.46, -1.05], [-2.12, 1.06, -1.95], 38, 0.17, 0), shot([0.15, 1.42, -1.25], [-2.12, 1.06, -1.95], 38, 0.17, 0)],
     tall: [shot([-0.1, 1.46, -0.95], [-2.15, 1.02, -1.95], 50, 0, 0.18), shot([-0.3, 1.42, -1.1], [-2.15, 1.02, -1.95], 50, 0, 0.18)],
+    under: shot([0.1, 1.48, -0.85], [-2.15, 1.02, -1.95], 52, 0, 0.1),
     act: "talk", hello: "wave", hour: 1, via: [1.1, 1.6, 0.5],
   },
 };

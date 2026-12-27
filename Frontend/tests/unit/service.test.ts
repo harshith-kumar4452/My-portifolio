@@ -42,7 +42,7 @@ describe("what the guide is given", () => {
 });
 
 describe("a question for the language model", () => {
-  const good = { say: "Maarg is a logistics project that sends lost parcels home.", actions: [{ tool: "show_project", value: "maarg" }], follow_ups: ["How does Maarg work?", "What is the weather?"] };
+  const good = { covered: true, say: "Maarg is a logistics project that sends lost parcels home.", actions: [{ tool: "show_project", value: "maarg" }], follow_ups: ["How does Maarg work?", "What is the weather?"] };
 
   it("comes back as an answer, checked actions and questions he can answer", async () => {
     openai.mockResolvedValue(says(good));
@@ -78,6 +78,15 @@ describe("a question for the language model", () => {
     const r = await ask({ question: "Tell me more" });
     expect(r.status).toBe(502);
     expect(await r.text()).not.toMatch(/48,000|example/);
+  });
+
+  it("offers the jar for what the notes do not cover, if Harshith could answer it", async () => {
+    openai.mockImplementation(async () => says({ ...good, covered: false, say: "The site does not say.", actions: [], follow_ups: [] }));
+    const his = await (await ask({ question: "What does he eat for breakfast?" })).json(), other = await (await ask({ question: "What is the weather?" })).json();
+    expect(his).toMatchObject({ sure: false, text: "The site does not say." }); expect(his.next[0]).toBe("Write it down for the jar");
+    expect(other.sure).toBe(false); expect(other.next).not.toContain("Write it down for the jar");
+    openai.mockResolvedValue(says(good));
+    expect((await (await ask({ question: "What does he eat for breakfast?" })).json()).next).not.toContain("Write it down for the jar");
   });
 
   it("loses any action that is not allowed, and keeps the answer", async () => {

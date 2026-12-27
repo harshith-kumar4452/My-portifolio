@@ -1,12 +1,4 @@
-import { MongoClient, type Collection } from "mongodb";
-
-export type ContactMessage = {
-  name: string;
-  email: string;
-  message: string;
-  createdAt: Date;
-  userAgent: string | null;
-};
+import { MongoClient } from "mongodb";
 
 // Reuse one client across hot reloads (dev) and warm serverless invocations (Vercel).
 const globalForMongo = globalThis as unknown as { _mongoClient?: Promise<MongoClient> };
@@ -25,7 +17,6 @@ function getClient(): Promise<MongoClient> {
   return globalForMongo._mongoClient;
 }
 
-export async function contactMessages(): Promise<Collection<ContactMessage>> {
-  const client = await getClient();
-  return client.db(process.env.MONGODB_DB || "portfolio").collection<ContactMessage>("contact_messages");
+export async function collection(name: "contact_messages" | "questions") {
+  return (await getClient()).db(process.env.MONGODB_DB || "portfolio").collection(name);
 }

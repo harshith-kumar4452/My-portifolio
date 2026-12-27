@@ -13,6 +13,7 @@ import { Session, type Ear, type Line, type Parts, type Status } from "@/lib/gui
 import { canListen, canSpeak, listen, say } from "@/lib/guide/speech";
 import { inFront, perform } from "@/lib/guide/stage";
 import type { Director } from "@/lib/mini/director";
+import { writeDown } from "@/lib/paper";
 import { over } from "@/lib/scroll";
 import { setFloor } from "@/workspace/bus";
 
@@ -88,6 +89,7 @@ export default function Guide({ face, director, ready, open, first, absent, cont
         consult,
         connect: (on, signal) => connect(on, mouth, signal),
         close: onClose,
+        write: writeDown,
         count,
       }, readPrefs());
       setSession(made);

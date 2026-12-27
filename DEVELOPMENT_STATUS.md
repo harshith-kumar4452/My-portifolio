@@ -15,7 +15,7 @@ The owner's brief of 25 December 2026. The plan is in [WORKSPACE_PLAN.md](WORKSP
 | 3 | Room, light and Mini Harshith in it | Done |
 | 4 | Case studies with interactive architecture | Done |
 | 5 | Voice, lip sync, captions | Done |
-| 5b | A box for questions: what a visitor writes becomes a paper and drops into a jar | |
+| 5b | A box for questions: what a visitor writes becomes a paper and drops into a jar | Done. The owner reads them in the Studio once phase 6 is there |
 | 6 | Visitors, dashboard, avatar, voice and questions in the Studio | |
 | 7 | Phones and speed, and the owner's 20 points as a repeatable check | |
 | 8 | Tests, three review rounds, report | |
@@ -87,6 +87,21 @@ computer (Kokoro, Apache 2.0), says so on the page, and will be replaced by the 
 - 357 unit tests. 16 browser tests of the voice, among them a check at five window sizes that no word of the page lies under his captions on computers.
 - Found and fixed on the way: a sleeping sound device needs up to 3.5 s on this laptop before anything can be heard, and he claimed to be speaking meanwhile; after a pause of more than four seconds he could not go on; after a while without a word he came back with captions only; "Listen" stopped at once in a case study that was opened by its address; whoever pressed the invitation with the keyboard lost their place.
 - Not checked: how natural the voices sound to a person (they were only measured), a physical phone, wireless headphones.
+
+### Phase 5b: the jar of questions
+
+Between the projects and the contact form stands a glass jar. Whoever writes a question sees the sheet leave the page, fold
+itself twice and drop into it.
+
+- **Seven papers are in it from the start**, one for each question that already has an answer in the guide's texts. "Pull one out" opens one on the page, "Put it back" returns it.
+- **Nothing is lost.** The paper falls only once the server has said that the question is kept. Otherwise it comes back, unfolds, and the words are still there, with the way by e-mail next to them.
+- **Kept privately.** Questions and contact messages go into one inbox that only the owner can read. Visitors get a number and nothing else. Limits: 6 questions and 5 messages an hour for one visitor, 400 a day for everybody, and a hidden field that catches simple robots.
+- **Without a database**, as on the live site now, the visitor's mail app opens with the question in it, and the page says so before. The contact form does the same instead of failing.
+- **Without 3D, movement or JavaScript** the same form works. So does the keyboard alone.
+- **The guide** offers "Write it down for the jar" when he cannot answer a question about Harshith. It is then on the paper, and goes no further until the visitor drops it.
+- Two new spoken lines in all three voices: the invitation, and a thank you after a paper has landed.
+- Found and fixed on the way: pressed in the same moment as another scroll, the page stopped in the section before; his captions covered his face on phones, so the camera now steps back while he talks.
+- Not checked: a real database (only the stand-in), a physical phone. On a phone held sideways the words cover most of the jar.
 
 ## Portfolio 2.0, the design before it
 

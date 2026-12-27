@@ -15,7 +15,7 @@ const takes = Object.keys(SPEAKERS).flatMap((speaker) => lines.map((line) => ({ 
 describe("what he says on the site", () => {
   it("has a line for every place he can be in, and none for a section nobody sees", () => {
     const ids = lines.map((l) => l.id);
-    expect(ids).toEqual(["home", "about", "stack", "education", "leadership", "achievements", "work", "contact", "project-maarg", "project-wanderly", "project-agrichain", "project-gensathi", "project-learning-hub"]);
+    expect(ids).toEqual(["home", "about", "stack", "education", "leadership", "achievements", "work", "questions", "thanks", "contact", "project-maarg", "project-wanderly", "project-agrichain", "project-gensathi", "project-learning-hub"]);
     expect(linesOf({ ...bundled, voice: { ...bundled.voice, on: false } })).toEqual({});
   });
   it("never goes on for long", () => {
@@ -26,7 +26,7 @@ describe("what he says on the site", () => {
       const file = `public/voice/${speaker}/${keyOf(text)}.mp3`;
       expect(existsSync(file), `${speaker} has not said “${id}” yet: run voice/make.py`).toBe(true);
       expect(statSync(file).size).toBeLessThan(125_000);
-      expect(SPEAKERS[speaker].lines[keyOf(text)]).toBeGreaterThan(4);
+      expect(SPEAKERS[speaker].lines[keyOf(text)]).toBeGreaterThan(id === "thanks" ? 1 : 4);
     }
   });
   it("uses the owner's own recording for the wording it was made for, and nothing for one that nobody has said", () => {

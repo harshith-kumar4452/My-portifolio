@@ -36,6 +36,8 @@ export class Person {
   /** True while he says something. */
   private talking = false;
   private stress = 0;
+  /** Something that moves and that he follows with his eyes, such as a paper on its way into the jar. */
+  watching: Vector3 | null = null;
   private mixer: AnimationMixer;
   private clips = new Map<string, AnimationClip>();
   private layers: Record<Part, Layer> = { legs: { now: null, name: null }, body: { now: null, name: null } };
@@ -123,6 +125,9 @@ export class Person {
     face.mouth = now?.mouth ?? {};
     face.stress = this.stress;
   }
+
+  /** Does something with his hands now, whatever they were busy with. */
+  gesture(name: ClipName) { const { hands, time } = this; hands.name = name; hands.until = time + CLIPS[name].seconds; hands.next = hands.until + 2.5; }
 
   /** At once, for when nobody can see it. For a still picture he looks at the visitor, even from his desk. */
   put(goal: Goal, still = false) {
@@ -269,7 +274,8 @@ export class Person {
     glance.at -= dt;
     if (glance.at < 0) Object.assign(glance, { at: 1.4 + Math.random() * 2.6, x: (Math.random() - 0.5) * 0.16, y: (Math.random() - 0.5) * 0.08 });
     const showing = this.hands.name === "present" || this.hands.name?.startsWith("point");
-    if (this.pose === "seated" && this.busy) at.set(SCREENS[0] + glance.x * 3, SCREENS[1] + glance.y * 2, SCREENS[2]);
+    if (this.watching) at.copy(this.watching);
+    else if (this.pose === "seated" && this.busy) at.set(SCREENS[0] + glance.x * 3, SCREENS[1] + glance.y * 2, SCREENS[2]);
     else if (goal.show && showing && this.hands.until - this.time > 2.6) at.set(...goal.show);
     else if (this.walker.left > 1.2 && this.pose === "standing") at.set(model.position.x + Math.sin(this.walker.yaw) * 3, 1.3, model.position.z + Math.cos(this.walker.yaw) * 3);
     else at.copy(eye);

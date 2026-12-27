@@ -41,6 +41,7 @@ export const BUNDLED: z.input<typeof Content> = {
     { id: "achievements", label: "Achievements", title: "Hackathons and contests", shown: true, menu: true },
     { id: "certifications", label: "Certificates", title: "Certifications", shown: false, menu: false },
     { id: "work", label: "Projects", title: "Selected work", shown: true, menu: true },
+    { id: "questions", label: "Questions", title: "Got a question?", accent: "Drop it in the jar.", shown: true, menu: false },
     { id: "contact", label: "Contact", title: "Have an idea?", accent: "Let’s build it.", shown: true, menu: true },
   ],
 
@@ -336,29 +337,9 @@ export const BUNDLED: z.input<typeof Content> = {
     suggestions: ["Show me his best AI projects", "Give me the quick tour", "What has he won?", "How can I contact him?"],
     facts: [
       {
-        question: "Does he have experience in cloud computing?",
-        also: ["Has he used AWS or Azure?", "Does he know Google Cloud?", "What cloud platforms does he know?", "Has he deployed anything to the cloud?"],
-        answer: "No cloud platform such as AWS or Azure is listed here. The nearest are Vercel for hosting, and Firebase and Supabase as hosted back ends. All three are used in real projects.",
-      },
-      {
-        question: "Is he available for an internship or a job?",
-        also: ["Is he looking for work?", "Is he open to work?", "When can he start?", "What is his notice period?", "Does he do freelance work?", "Would he relocate?", "Can he work remotely?"],
-        answer: "This site does not say, so please ask him. What it does say is that his B.Tech runs until 2028, so he is still studying. The contact form reaches him directly.",
-      },
-      {
         question: "How was this website built?",
         also: ["What is this site made with?", "What technology does this portfolio use?", "How was this portfolio made?", "Who made this website?"],
         answer: "It is a Next.js site written in TypeScript. The 3D scenes use Three.js, and I was modelled and animated in Blender. The room, the cube and the project demos all run in your browser.",
-      },
-      {
-        question: "How were you made?",
-        also: ["Who made you?", "How were you animated?", "Are you a 3D model?"],
-        answer: "I am a 3D model of Harshith, built and animated in Blender. Three.js draws me here. My play is chosen by a small set of rules, so it costs nothing.",
-      },
-      {
-        question: "How do you know the answers?",
-        also: ["How do you work?", "Where do your answers come from?", "Can you make things up?", "Are you ChatGPT?", "Which AI model are you?"],
-        answer: "I answer from what Harshith has published on this site, and say so when something is not covered. I can also move around the page and show you things.",
       },
       {
         question: "Does he write tests?",
@@ -369,6 +350,26 @@ export const BUNDLED: z.input<typeof Content> = {
         question: "Can I try Maarg online?",
         also: ["Is Maarg live?", "Where is the Maarg website?"],
         answer: "Maarg has no public link. Its code is on GitHub, and its case study has screenshots and a small working demo of how it prices delay.",
+      },
+      {
+        question: "How were you made?",
+        also: ["Who made you?", "How were you animated?", "Are you a 3D model?"],
+        answer: "I am a 3D model of Harshith, built and animated in Blender. Three.js draws me here. My play is chosen by a small set of rules, so it costs nothing.",
+      },
+      {
+        question: "Is he available for an internship or a job?",
+        also: ["Is he looking for work?", "Is he open to work?", "When can he start?", "What is his notice period?", "Does he do freelance work?", "Would he relocate?", "Can he work remotely?"],
+        answer: "This site does not say, so please ask him. What it does say is that his B.Tech runs until 2028, so he is still studying. The contact form reaches him directly.",
+      },
+      {
+        question: "How do you know the answers?",
+        also: ["How do you work?", "Where do your answers come from?", "Can you make things up?", "Are you ChatGPT?", "Which AI model are you?"],
+        answer: "I answer from what Harshith has published on this site, and say so when something is not covered. I can also move around the page and show you things.",
+      },
+      {
+        question: "Does he have experience in cloud computing?",
+        also: ["Has he used AWS or Azure?", "Does he know Google Cloud?", "What cloud platforms does he know?", "Has he deployed anything to the cloud?"],
+        answer: "No cloud platform such as AWS or Azure is listed here. The nearest are Vercel for hosting, and Firebase and Supabase as hosted back ends. All three are used in real projects.",
       },
     ],
     quickTour: [

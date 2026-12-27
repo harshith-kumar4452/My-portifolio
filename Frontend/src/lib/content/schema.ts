@@ -164,7 +164,7 @@ export const Education = z.object({ when: line(40), school: line(120), degree: l
 export const Certification = z.object({ title: line(120), issuer: line(100), date: line(30), ...Proof });
 export const Experience = z.object({ role: line(80), org: line(100), when: line(60), text: line(600) });
 
-export const SECTIONS = ["about", "work", "experience", "leadership", "achievements", "certifications", "stack", "education", "contact"] as const;
+export const SECTIONS = ["about", "work", "experience", "leadership", "achievements", "certifications", "stack", "education", "questions", "contact"] as const;
 export type SectionId = (typeof SECTIONS)[number];
 
 export const Section = z.object({
@@ -241,7 +241,8 @@ const AVATAR: Avatar = {
   still: "/character/mini-harshith.webp", face: "/character/mini-harshith-face.webp",
 };
 
-export const PLACES = ["home", ...SECTIONS] as const;
+/** Where he has something to say. "thanks" is for somebody who has dropped a question in the jar. */
+export const PLACES = ["home", ...SECTIONS, "thanks"] as const;
 /** What he says in his room, and with whose voice. The recordings themselves are made with /voice, or uploaded. */
 export const Voice = z.object({
   /** Whether visitors can let him talk. He never starts by himself. */
@@ -276,7 +277,7 @@ export const Content = z.object({
   if (projects.size !== c.projects.length) problem(["projects"], "Two projects share the same address");
   if (skills.size !== c.skills.length) problem(["skills"], "Two skills share the same address");
   c.sections.forEach((s, i) => {
-    const inside = s.id === "work" ? c.projects.filter((p) => !p.archived) : s.id === "stack" ? c.skills : s.id === "about" || s.id === "contact" ? null : c[s.id];
+    const inside = s.id === "work" ? c.projects.filter((p) => !p.archived) : s.id === "stack" ? c.skills : s.id === "about" || s.id === "questions" || s.id === "contact" ? null : c[s.id];
     if (s.shown && inside?.length === 0) problem(["sections", i, "shown"], `${s.label} is shown on the site, but there is nothing in it`);
   });
   c.skills.forEach((s, i) => {

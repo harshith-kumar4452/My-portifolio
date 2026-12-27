@@ -135,7 +135,7 @@ const WORDS: Record<string, [label: string, help?: string]> = {
   "voice.lines": ["What he says", "One or two spoken sentences for each place. New words need a new recording: until there is one, he says them without a sound."],
   "voice.lines.home": ["At the start"], "voice.lines.about": ["In About"], "voice.lines.stack": ["At the skills"], "voice.lines.education": ["At the education"],
   "voice.lines.experience": ["At the work experience"], "voice.lines.leadership": ["At the leadership roles"], "voice.lines.achievements": ["At the hackathons"],
-  "voice.lines.certifications": ["At the certifications"], "voice.lines.work": ["At the projects"], "voice.lines.contact": ["At the end"],
+  "voice.lines.certifications": ["At the certifications"], "voice.lines.work": ["At the projects"], "voice.lines.questions": ["At the question jar"], "voice.lines.thanks": ["After a question has gone into the jar"], "voice.lines.contact": ["At the end"],
   "voice.own": ["Your own recordings"], "voice.own.*.key": ["Wording"], "voice.own.*.src": ["Recording"],
 
   "avatar": ["Mini Harshith"],

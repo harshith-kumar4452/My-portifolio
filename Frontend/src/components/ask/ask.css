@@ -1,0 +1,46 @@
+/* The question box: a sheet of paper on the page, for the jar in the room. Every state lies in the same place. */
+.ask { display: grid; width: 100%; margin-top: 0.3rem; color: var(--paper); }
+.ask > * { grid-area: 1 / 1; min-width: 0; }
+.ask form { display: grid; gap: 0.9rem; }
+@property --ear { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.ask .sheet { --row: 2.1rem; padding: 1.1rem 1.4rem 1.3rem; background: var(--paper); color: var(--ink); }
+/* One corner is turned up and shows the back of the paper. It lies down again before the sheet takes off. */
+.ask .sheet { --ear: 2rem; position: relative; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--ear)), calc(100% - var(--ear)) 100%, 0 100%); transition: --ear 0.16s; }
+.ask .sheet::after { content: ""; position: absolute; right: 0; bottom: 0; width: var(--ear); height: var(--ear); background: linear-gradient(135deg, #cdef83, #a9cf59 50%, transparent 0); box-shadow: -2px -2px 5px #1b1c2026; }
+.questions[data-clear] .sheet { --ear: 0rem; }
+.ask .sheet label { font-weight: 650; }
+.ask .lines {
+  display: grid; margin: 0 -1.4rem 0.8rem; padding: 0 1.4rem; line-height: var(--row); font-size: 1.15rem;
+  background: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), #1b1c2030 0 var(--row));
+}
+.ask .lines:last-child { margin-bottom: 0; }
+/* What is typed lies twice in the same place. The second one, unseen, makes the paper grow and is copied when it flies. */
+.ask .lines > * { grid-area: 1 / 1; width: 100%; max-width: none; min-height: var(--row); margin: 0; padding: 0; overflow: hidden; border: 0; background: none; font: inherit; line-height: inherit; letter-spacing: inherit; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; resize: none; }
+.ask textarea, .ask textarea + p { min-height: calc(var(--row) * 4) !important; }
+.ask .lines > input { white-space: nowrap; }
+.ask .lines > p { color: transparent; pointer-events: none; user-select: none; }
+.ask .lines > input + p { white-space: nowrap; }
+.ask .lines > :focus { outline: none; }
+.ask .lines:focus-within { background: repeating-linear-gradient(transparent 0 calc(var(--row) - 2px), #7fa52c 0 var(--row)); }
+.ask .trap { position: absolute; left: -9999px; width: 1px; }
+.ask .err { min-height: 1.6em; color: #ffa38f; }
+.ask .err:empty { display: none; }
+.ask .err a { font-weight: 600; color: var(--paper); text-decoration: underline; text-underline-offset: 0.3em; }
+.ask .hint { color: var(--muted); }
+.ask [aria-disabled="true"] { cursor: default; }
+
+.ask .read { display: grid; align-content: start; gap: 0.9rem; }
+.ask .read .sheet { padding: 1.5rem 1.6rem 1.6rem; }
+.ask .read h3 { font-size: 1.5rem; }
+.ask .read p { margin-top: 0.7rem; font-size: 1.12rem; line-height: 1.5; }
+.ask .read .by { margin-top: 1rem; font-size: 1rem; font-weight: 650; }
+.ask .thanks { display: grid; align-content: start; justify-items: start; gap: 0.9rem; padding-top: 0.6rem; }
+.ask .thanks .lead { font-family: var(--font-head); font-size: clamp(1.7rem, 2.7vw, 2.7rem); font-weight: 700; line-height: 1.1; }
+.ask :is(.read .sheet, .thanks):focus { outline: none; }
+
+.ask:not([data-lies="sheet"]) form, .ask:not([data-lies="answer"]) .read { visibility: hidden; }
+.ask[data-lies="nothing"] form :is(.links, .hint) { visibility: visible; opacity: 0.45; }
+
+/* While a paper is in the air, nothing may lie over it. */
+.questions > .stop::before { transition: opacity 0.18s; }
+.questions[data-clear] > .stop::before { opacity: 0; }

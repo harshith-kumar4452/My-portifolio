@@ -101,6 +101,7 @@ export function VoiceBox({ narrator: n, note, face }: { narrator: Narrator; note
     handOver.due = false;
     if (document.activeElement === document.body) main.current?.focus({ preventScroll: true });
   }, [open]);
+  useEffect(() => withStage((stage) => { stage.captions = open; return () => { stage.captions = false; }; }), [open]);
   const [label, Icon, press] = {
     quiet: line ? (["Say it again", RotateCcw, () => n.replay()] as const) : (["Let him talk", Play, () => n.replay()] as const),
     loading: ["Loading his voice", LoaderCircle, () => n.stop()] as const,
