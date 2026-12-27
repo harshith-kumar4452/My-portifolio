@@ -73,13 +73,13 @@ None of the 20 points counts as checked until task 2 has tested it. This is what
 
 Seen so far, still to be corrected:
 
-- [ ] The round "Ask me" button covers part of the "Résumé" button, some text at the lower right, and the lower corner of the question sheet.
-- [ ] With a phone held sideways, the words cover most of the jar and of the room.
-- [ ] On very small phones his captions lie over the headline of the contact section.
-- [ ] On slow phones the 3D room takes long to appear. He and the room should wake up later or be lighter there.
-- [ ] Look again at the footer, which has a darker ground now so that it can be read over the room.
-- [ ] In low windows on a laptop, the "Ask me" button lies over the end of a hint next to the jar.
-- [ ] Without 3D, one half of the window is only dark. A still picture of the room should stand there.
+- [x] The round "Ask me" button covers part of the "Résumé" button, some text at the lower right, and the lower corner of the question sheet.
+- [x] With a phone held sideways, the words cover most of the jar and of the room.
+- [x] On very small phones his captions lie over the headline of the contact section.
+- [x] On slow phones the 3D room takes long to appear. He and the room should wake up later or be lighter there.
+- [x] Look again at the footer, which has a darker ground now so that it can be read over the room.
+- [x] In low windows on a laptop, the "Ask me" button lies over the end of a hint next to the jar.
+- [x] Without 3D, one half of the window is only dark. A still picture of the room should stand there.
 
 ### 5. Deep dives for the smaller projects
 

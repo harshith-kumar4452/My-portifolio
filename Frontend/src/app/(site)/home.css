@@ -1,5 +1,5 @@
 /* The walk through the room: a fixed picture behind, and the page's words passing in front of it. */
-.room { position: fixed; inset: 0; z-index: -1; background: var(--ink); }
+.room { position: fixed; inset: 0; z-index: -1; background: var(--ink) url('/workspace/still.jpg') 70% center / cover; }
 .room canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s; }
 .room[data-ready] canvas { opacity: 1; }
 
@@ -158,7 +158,7 @@
   .stop { min-height: 0; padding: 56svh var(--gutter) 3rem; }
   [data-hold] > .stop { position: relative; }
   .words, [data-side="right"] .words { width: auto; justify-self: stretch; }
-  .voice-invite { left: var(--gutter); top: calc(56svh - 4.6rem); bottom: auto; }
+  .voice-invite { max-width: calc(100vw - 2 * var(--gutter)); left: var(--gutter); top: calc(56svh - 4.6rem); bottom: auto; }
   .stop::before, [data-side="right"] > .stop::before { inset: 36svh 0 -12svh; background: linear-gradient(transparent, #101112d9 18svh, #101112f0 30svh, #101112f0 calc(100% - 22svh), transparent); mask-image: none; }
   .scene h1 { font-size: clamp(2.7rem, 12vw, 4.6rem); }
   /* The skills pass under the shelf, which stays in view above them. */
@@ -181,13 +181,22 @@
   .motion .show h2 { top: 4.9rem; font-size: 1.5rem; }
   [data-floor].motion .show h2 { visibility: hidden; }
 }
-/* On a phone the guide's button is in the corner right next to these. */
+
 @media (max-width: 480px) {
-  .scene.home .links { gap: 0.5rem; padding-right: 3.6rem; }
+  .scene.home .links { gap: 0.5rem; }
   .scene.home .btn { padding: 0 1rem; font-size: 0.95rem; }
 }
 @media (max-width: 380px) { .scene.home .btn svg { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .show { background: linear-gradient(transparent, #101112e0 8rem, #101112e0); }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 900px) {
+  .scene:not(.stack) .stop { padding-top: 86svh; }
+  .scene:not(.stack) .stop::before { inset-block-start: 66svh; }
+  .voice-invite { top: calc(86svh - 4.5rem); }
+  .scene h1 { font-size: clamp(2.5rem, 7vw, 3.4rem); }
+}
+@media (max-width: 480px) {
+  .contact .stop { padding-top: max(56svh, 18rem); }
 }

@@ -364,3 +364,20 @@ p { text-wrap: pretty; }
   .reveal { opacity: 1; transform: none; }
   .progress { display: none; }
 }
+/* Keep the launcher clear of text and forms. */
+@media (max-width: 900px), (max-height: 740px) {
+  .nav:has(~ .dock) { padding-right: calc(var(--gutter) + 3.4rem); }
+  .dock { top: 0.75rem; bottom: auto; right: var(--gutter); z-index: 21; }
+  .dock-face, .dock-face img { width: 2.75rem; height: 2.75rem; }
+  .dock-face span { display: none; }
+  .dock .guide-more { bottom: auto; top: calc(100% + 0.5rem); }
+}
+@media (max-width: 370px) {
+  .brand { font-size: 0.94rem; font-stretch: 105%; }
+  .voice-switch { margin-right: 0; }
+}
+@media (max-width: 900px) {
+  .nav nav { justify-content: safe center; overflow-y: auto; }
+  .nav nav a { font-size: clamp(1.55rem, 5svh, 3rem); }
+  .footer { background: var(--ink); }
+}

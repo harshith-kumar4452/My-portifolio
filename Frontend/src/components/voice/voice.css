@@ -36,3 +36,6 @@
   .voice-bar .offer { max-width: 11.5rem; overflow: hidden; text-overflow: ellipsis; }
   .voice-bar .offer ~ small { display: none; }
 }
+@media (max-width: 380px), (max-height: 500px) {
+  .voice-words { font-size: 0.95rem; max-height: 8.5rem; overflow-y: auto; pointer-events: auto; }
+}

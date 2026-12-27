@@ -266,3 +266,5 @@ The list is in [REMAINING_TASKS.md](REMAINING_TASKS.md), under "What only you ca
 - Task 2. Add reusable Chrome site-check and verify 20 seeded faults and blocked submission
 
 - Task 3. Refresh the copyright year, supply favicon.ico and distinguish fragment links after 245 Chrome captures
+
+- Task 4. Reserve header space for the guide, improve small screens and provide a room still, 10 Chrome checks passed
