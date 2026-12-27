@@ -16,7 +16,7 @@ export type Call = { tool: ToolName; value?: string };
 /** Parts of a page that can be pointed at. The key is the element's id, the text is what he calls it. */
 export const HOME_PARTS = { cube: "the cube", portrait: "his picture", "contact-form": "the contact form", email: "his email address" };
 export const CASE_PARTS = {
-  problem: "the problem", approach: "the approach", features: "what it does", "how-it-works": "how it works", demo: "the working demo",
+  overview: "what it is", problem: "the problem", approach: "the solution", architecture: "the architecture", features: "what it does", "how-it-works": "how it works", demo: "the working demo",
   video: "the video", screenshots: "the screenshots", decisions: "the decisions", challenges: "what was hard", results: "where it stands",
   "next-steps": "what comes next", "built-with": "what it is built with", role: "his part",
 };

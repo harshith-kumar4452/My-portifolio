@@ -106,7 +106,7 @@ export const Project = z.object({
   note: line(300).optional(),
   role: line(400).optional(),
   /** What it is, who it is for and why it exists: the first thing a case study says. */
-  overview: z.object({ what: line(400), who: line(300), why: line(300) }).optional(),
+  overview: z.object({ what: line(400), who: line(300).optional(), why: line(300).optional() }).optional(),
   problem: line(800).optional(),
   /** More about the problem: who has it, why it matters, what is missing today. */
   background: z.array(Step).max(4, some(4)).default([]),
@@ -129,7 +129,13 @@ export const Project = z.object({
   diagram: Shot.optional(),
   video: z.object({ src: file("mp4|webm", "Choose a video"), about: line(200) }).optional(),
   demo: z.enum(DEMOS).optional(),
-}).refine((p) => !p.featured || (p.problem && p.solution && p.steps.length > 1), { error: "A featured project needs a problem, a solution and at least two steps" });
+}).superRefine((p, ctx) => {
+  const missing = (field: string, message: string) => ctx.addIssue({ code: "custom", path: [field], message });
+  if (!p.featured) return;
+  if (!p.problem) missing("problem", "A featured project needs this");
+  if (!p.solution) missing("solution", "A featured project needs this");
+  if (p.steps.length < 2) missing("steps", "A featured project needs at least two steps");
+});
 
 export const GROUPS = ["Languages", "AI and data", "Frontend", "Backend", "Databases", "Tools"] as const;
 

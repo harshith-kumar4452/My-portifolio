@@ -4,12 +4,18 @@ let smooth: Scroller | null = null;
 
 export const setScroller = (fn: Scroller | null) => { smooth = fn; };
 
+/** What lies over the page and scrolls by itself, if anything does: a case study that was opened in the room. */
+export const over = () => [...document.querySelectorAll<HTMLElement>("[data-scroller]")].at(-1) ?? null;
+/** What the visitor is reading. */
+export const front = () => over() ?? document.querySelector<HTMLElement>("main")!;
+
 /** Waits until the page has stopped moving. Counted in drawn frames, so a slow moment is not mistaken for a still one. */
 export const whenStill = (frames = 9) => new Promise<void>((done) => {
-  let y = scrollY, still = 0;
+  const at = () => scrollY + (over()?.scrollTop ?? 0);
+  let y = at(), still = 0;
   const look = () => {
-    still = Math.abs(scrollY - y) < 0.6 ? still + 1 : 0;
-    y = scrollY;
+    still = Math.abs(at() - y) < 0.6 ? still + 1 : 0;
+    y = at();
     if (still < frames) requestAnimationFrame(look);
     else done();
   };
@@ -29,8 +35,13 @@ export function placeAt(el: Element, y: () => number) {
   return () => { places.delete(el); };
 }
 
+/** How often something has asked for the page to be moved. */
+let times = 0;
+export const timesAsked = () => times;
+
 /** Goes to a place on the page, given in pixels from its top. */
 export function scrollToPlace(y: number, instant = false) {
+  times++;
   if (smooth) smooth(y, 0, instant);
   else scrollTo({ top: y, behavior: "instant" });
 }
@@ -52,6 +63,7 @@ export function reveal(el: Element, foot = 0) {
 export function scrollToElement(el: Element, middle = false, bottom = innerHeight, instant = false) {
   const own = places.get(el);
   if (own) return scrollToPlace(own(), instant);
+  times++;
   const box = inside(el);
   if (box) {
     if (middle && el.getBoundingClientRect().height > bottom - 68) el = el.querySelector("h1, h2, h3, h4, strong") ?? el;

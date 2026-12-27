@@ -14,7 +14,7 @@ const problems = (change: (c: ReturnType<typeof structuredClone<typeof BUNDLED>>
 
 describe("bundled content", () => {
   it("is complete and consistent", () => {
-    expect(content.projects.filter((p) => p.featured).map((p) => p.id)).toEqual(["maarg", "wanderly", "agrichain", "gensathi"]);
+    expect(content.projects.filter((p) => p.featured).map((p) => p.id)).toEqual(["maarg", "wanderly", "agrichain", "gensathi", "learning-hub"]);
     expect(content.skills.length).toBeGreaterThan(30);
   });
 
@@ -78,7 +78,9 @@ describe("what may be published", () => {
   });
 
   it("wants a full story from a featured project", () => {
-    expect(problems((c) => { delete c.projects[0].problem; }).join()).toContain("needs a problem");
+    expect(problems((c) => { delete c.projects[0].problem; })).toEqual(["A featured project needs this"]);
+    expect(problems((c) => { c.projects[0].steps = c.projects[0].steps?.slice(0, 1); })).toEqual(["A featured project needs at least two steps"]);
+    expect(problems((c) => { delete c.projects.find((p) => !p.featured)!.problem; })).toEqual([]);
   });
 });
 

@@ -3,7 +3,7 @@ import { bundled } from "@/lib/content";
 import { complete } from "@/lib/content/complete";
 import { Content, type Project } from "@/lib/content/schema";
 import { inspect } from "@/lib/studio/uploads";
-import { counterpart, get, idFor, insert, keyOf, move, put, same, without } from "@/studio/paths";
+import { clear, counterpart, get, idFor, insert, keyOf, move, put, same, without } from "@/studio/paths";
 import { ranked, scale, spans, total } from "@/studio/visits";
 import { changes, hasWords, pageOf, placeOf } from "@/studio/words";
 
@@ -30,6 +30,14 @@ describe("places in the draft", () => {
     expect(move(["a", "b", "c"], 2, 0)).toEqual(["c", "a", "b"]);
     expect(insert(["a", "c"], 1, "b")).toEqual(["a", "b", "c"]);
     expect(without(["a", "b"], 0)).toEqual(["b"]);
+  });
+
+  it("takes an optional thing away with its last field", () => {
+    const some = edited("projects.0.overview", { what: "a", who: "b" });
+    const less = clear(some, "projects.0.overview.who");
+    expect(less.projects[0].overview).toEqual({ what: "a" });
+    expect("overview" in clear(less, "projects.0.overview.what").projects[0]).toBe(false);
+    expect(clear({ list: [{ a: 1 }] }, "list.0.a")).toEqual({ list: [{}] }); // a row stays, for its remove button
   });
 
   it("sees whether two things say the same, whatever order they are written in", () => {
@@ -72,7 +80,7 @@ describe("words for places", () => {
     ...bundled,
     experience: [{ role: "r", org: "o", when: "w", text: "t" }], certifications: [{ title: "t", issuer: "i", date: "d", link: "https://a.b", file: file.src }],
     achievements: [{ ...bundled.achievements[0], link: "https://a.b", file: file.src }],
-    projects: [{ ...bundled.projects[0], code: "https://a.b", live: "https://a.b", note: "n", say: "s", diagram: picture, video: { src: "/files/x.mp4", about: "x" }, demo: "delay" } as Project],
+    projects: [{ ...bundled.projects[0], code: "https://a.b", live: "https://a.b", note: "n", say: "s", diagram: picture, video: { src: "/files/x.mp4", about: "x" }, demo: "delay", team: ["x"] } as Project],
     skills: [{ ...bundled.skills[0], icon: "/files/x.webp" }], sections: bundled.sections.map((s) => ({ ...s, accent: "x" })),
   };
   const leaves = (v: unknown, at = ""): string[] => (v && typeof v === "object" ? Object.entries(v).flatMap(([k, x]) => leaves(x, at ? `${at}.${k}` : k)) : [at]);
@@ -88,6 +96,8 @@ describe("words for places", () => {
     expect(placeOf(all, "guide.quickTour.1.say")).toBe("Quick tour, Stop 2, What he says there"); // there are two tours
     expect(placeOf(all, "profile.roles.1")).toBe("Roles, line 2");
     expect(placeOf(all, "projects.0.shots.1.alt")).toBe("Maarg, Screenshot 2, What it shows");
+    expect(placeOf(all, "projects.0.plan.parts.0.tech")).toBe(`Maarg, Architecture drawing, Parts, ${all.projects[0].plan!.parts[0].name}, Technology`);
+    expect(placeOf(all, "projects.0.plan.flows.0.steps.1.text")).toBe(`Maarg, Architecture drawing, Requests to follow, ${all.projects[0].plan!.flows[0].name}, Step 2, What happens`);
     expect(placeOf(all, "profile.photo.alt")).toContain("What the photo shows");
     expect(pageOf(all, "projects.0.name")).toBe("projects/maarg");
     expect(pageOf(all, "profile.resume")).toBe("resume");

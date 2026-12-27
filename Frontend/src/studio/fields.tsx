@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { counterpart, get, insert, keyOf, move, put, same, without } from "./paths";
+import { clear, counterpart, get, insert, keyOf, move, put, same, without } from "./paths";
 import { useStudio } from "./store";
 import { nameOf, wordsFor } from "./words";
 
@@ -11,7 +11,7 @@ export function useField<T>(at: string) {
   const s = useStudio(), value = get(s.draft, at) as T | undefined;
   return {
     id: `f-${at}`, value, problem: s.problems.get(at), changed: !same(value, counterpart(s.live, s.draft, at)),
-    set: (v: T | undefined) => s.set(at, v), ...wordsFor(at),
+    set: (v: T | undefined) => s.set(at, v), clear: () => s.edit((d) => clear(d, at)), ...wordsFor(at),
   };
 }
 const about = (id: string, help: unknown, changed: boolean, problem: unknown) =>
@@ -45,7 +45,7 @@ export function Text({ at, optional, placeholder, type = "text", ...own }: Texty
     <Frame {...f} label={own.label ?? f.label} help={help}>
       <input
         id={f.id} type={type} value={f.value ?? ""} placeholder={placeholder} aria-invalid={!!f.problem || undefined} aria-describedby={about(f.id, help, f.changed, f.problem)}
-        onChange={(e) => f.set(e.target.value || !optional ? e.target.value : undefined)}
+        onChange={(e) => (e.target.value || !optional ? f.set(e.target.value) : f.clear())}
       />
     </Frame>
   );
@@ -57,7 +57,7 @@ export function Area({ at, optional, rows = 3, placeholder, ...own }: Texty & { 
     <Frame {...f} label={own.label ?? f.label} help={help}>
       <textarea
         id={f.id} rows={rows} value={f.value ?? ""} placeholder={placeholder} aria-invalid={!!f.problem || undefined} aria-describedby={about(f.id, help, f.changed, f.problem)}
-        onChange={(e) => f.set(e.target.value || !optional ? e.target.value : undefined)}
+        onChange={(e) => (e.target.value || !optional ? f.set(e.target.value) : f.clear())}
       />
     </Frame>
   );
@@ -176,10 +176,14 @@ type RowsProps<T> = At & {
   max: number;
   /** A second line for a closed row. */
   sub?(item: T): ReactNode;
+  /** What a row is called, if it has no name of its own. */
+  called?(item: T): string;
+  /** Taking a row out changes more than the list: the whole that it belongs to, and how that is then. */
+  whole?: { at: string; without(i: number): unknown };
   children(at: string, item: T, i: number): ReactNode;
 };
 /** A list whose items have fields of their own. Each one opens by itself. */
-export function Rows<T extends object>({ at, quiet, add, blank, max, sub, children, ...own }: RowsProps<T>) {
+export function Rows<T extends object>({ at, quiet, add, blank, max, sub, called, whole, children, ...own }: RowsProps<T>) {
   const s = useStudio(), f = useField<T[]>(at), list = f.value ?? [], key = at.split(".").at(-1)!;
   const [fresh, setFresh] = useState<string | null>(null); // the one just added is open
   const inside = (i: number) => [...s.problems.keys()].some((p) => p === `${at}.${i}` || p.startsWith(`${at}.${i}.`));
@@ -188,7 +192,7 @@ export function Rows<T extends object>({ at, quiet, add, blank, max, sub, childr
       {list.length > 0 && (
         <ol className="rows">
           {list.map((item, i) => {
-            const here = `${at}.${i}`, name = nameOf(item, key, i), own = s.problems.get(here);
+            const here = `${at}.${i}`, name = called?.(item) || nameOf(item, key, i), own = s.problems.get(here);
             return (
               <li key={keyOf(item)}>
                 <details open={fresh === keyOf(item) || undefined} data-bad={inside(i) || undefined}>
@@ -200,7 +204,11 @@ export function Rows<T extends object>({ at, quiet, add, blank, max, sub, childr
                 </details>
                 <RowTools
                   name={name} i={i} of={list.length} onMove={(to) => f.set(move(list, i, to))}
-                  onRemove={() => s.remove(name, (d) => put(d, at, without(get(d, at) as T[], i)), (d) => put(d, at, insert(get(d, at) as T[], i, item)))}
+                  onRemove={() => {
+                    if (!whole) return s.remove(name, (d) => put(d, at, without(get(d, at) as T[], i)), (d) => put(d, at, insert(get(d, at) as T[], i, item)));
+                    const was = get(s.draft, whole.at);
+                    s.remove(name, (d) => put(d, whole.at, whole.without(i)), (d) => put(d, whole.at, was));
+                  }}
                 />
               </li>
             );
@@ -215,10 +223,10 @@ export function Rows<T extends object>({ at, quiet, add, blank, max, sub, childr
 }
 
 /** Fields that belong together, with a way to see where they are on the site. */
-export function Group({ title, text, where, children }: { title: string; text?: ReactNode; where?: string; children: ReactNode }) {
+export function Group({ title, text, where, wide, children }: { title: string; text?: ReactNode; where?: string; /** Uses the whole width, for something that needs it. */ wide?: boolean; children: ReactNode }) {
   const s = useStudio(), hidden = s.draft.sections.some((x) => !x.shown && where === `/#${x.id}`); // nothing to see there
   return (
-    <section className="group">
+    <section className={wide ? "group whole" : "group"}>
       <header>
         <h2>{title}</h2>
         {text && <p>{text}</p>}

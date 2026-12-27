@@ -167,6 +167,17 @@ button.version:hover strong { text-decoration: underline; text-underline-offset:
 .history { max-width: 60.5rem; }
 .opened { display: grid; gap: 1rem; padding: 0.3rem 0 1.6rem; }
 
+/* The drawing of a project's architecture, in the colours of the site */
+.group.whole { grid-template-columns: minmax(0, 1fr); }
+.group.whole > header { max-width: 42rem; }
+.fields.narrow { max-width: 42rem; }
+.stage { --ink: #101112; --paper: #f4f2ed; --muted: #adb1b5; --line: #f4f2ed24; --gutter: 0px; padding: 1.1rem 1.2rem; border-radius: 1rem; background: var(--ink); color: var(--paper); }
+.places { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.3rem; }
+.places button { height: 2.4rem; padding: 0 0.35rem; overflow: hidden; border: 1px dashed var(--edge); border-radius: 0.4rem; font-size: 0.85rem; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.places button:hover { border-style: solid; border-color: var(--ink); background: #1817150d; }
+.places button:disabled { border-style: solid; border-color: transparent; background: #18171512; color: var(--muted); cursor: default; }
+.places [aria-pressed="true"] { border-style: solid; border-color: var(--ink); background: var(--ink); color: #fff; }
+
 /* Files */
 .no-picture { display: grid; place-items: center; background: #1817150f; color: var(--muted); font-size: 0.85rem; }
 .picture { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.3rem; }

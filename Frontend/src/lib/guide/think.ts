@@ -8,7 +8,7 @@ import { capital, count, finder, howMany, list, plain, tidy } from "./words";
  * the visitor's browser, and unable to say anything that is not on the site. Where the rules are unsure they say so,
  * and only then is a language model asked, if the owner has set one up.
  */
-export const FACETS = ["problem", "how", "features", "stack", "role", "decisions", "challenges", "results", "next", "demo", "live", "code", "shots"] as const;
+export const FACETS = ["problem", "how", "architecture", "features", "stack", "role", "decisions", "challenges", "results", "next", "demo", "live", "code", "shots"] as const;
 export type Facet = (typeof FACETS)[number];
 export type Link = { label: string; href: string };
 export type Topic = { project?: string; facet?: Facet; skill?: string; listed?: string[] };
@@ -75,19 +75,20 @@ const ASKS: [Facet, RegExp][] = [
   ["demo", /\b(demo|play with)\b/],
   ["live", /\b(live|deployed|hosted|online|url|link|visit|try|open|launch|run)\b/],
   ["features", /\b(features?|functional\w*|capabilit\w*|able to|can (it|i|you|users?|people|people do)|what can)\b/],
-  ["how", /\b(how|architect\w*|works?|working|pipeline|hood|steps?|flow|algorithms?|designed?|structure\w*|technical\w*|engineer\w*|implement\w*|internals?|deeper|in detail)\b/],
+  ["architecture", /\b(architect\w*|structure\w*|system design|diagrams?|drawings?|components?|(which|what) parts|(put|fits?|fit) together)\b|\bhow (is|was) (\w+ )?(built|made|designed)$/],
+  ["how", /\b(how|works?|working|pipeline|hood|steps?|flow|algorithms?|designed?|technical\w*|engineer\w*|implement\w*|internals?|deeper|in detail)\b/],
 ];
 const ASK: Record<Facet, (name: string) => string> = {
-  problem: (n) => `What problem does ${n} solve?`, how: (n) => `How does ${n} work?`, features: (n) => `What can ${n} do?`,
+  problem: (n) => `What problem does ${n} solve?`, how: (n) => `How does ${n} work?`, architecture: (n) => `Show me the architecture of ${n}`, features: (n) => `What can ${n} do?`,
   stack: (n) => `What is ${n} built with?`, role: (n) => `What was his part in ${n}?`, decisions: (n) => `What were the key decisions in ${n}?`,
   challenges: (n) => `What was hard about ${n}?`, results: (n) => `Where does ${n} stand now?`, next: (n) => `What comes next for ${n}?`,
   demo: (n) => `Show me the ${n} demo`, live: (n) => `Open ${n}`, code: (n) => `Show me the ${n} code`, shots: (n) => `Show me ${n} screenshots`,
 };
 /** The order a conversation about one project naturally takes. */
-const STORY: Facet[] = ["how", "decisions", "challenges", "results", "next", "stack", "live", "demo", "code"];
+const STORY: Facet[] = ["how", "architecture", "decisions", "challenges", "results", "next", "stack", "live", "demo", "code"];
 /** Where each kind of answer lives on a case study page. */
 const PLACE: Partial<Record<Facet, string>> = {
-  problem: "problem", how: "how-it-works", features: "features", stack: "built-with", role: "role", decisions: "decisions",
+  problem: "problem", how: "how-it-works", architecture: "architecture", features: "features", stack: "built-with", role: "role", decisions: "decisions",
   challenges: "challenges", results: "results", next: "next-steps", demo: "demo", shots: "screenshots",
 };
 
@@ -183,7 +184,7 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
   for (const p of c.projects) {
     const own = (facet: Facet, say?: string) => say && add(say, { project: p.id, facet, say });
     add(`${p.name} ${p.summary} ${p.say ?? ""} ${p.tags.join(" ")}`, { project: p.id, say: intro(p) });
-    if (p.overview) { add(p.overview.what, { project: p.id, say: p.overview.what }); add(p.overview.who, { project: p.id, facet: "problem", say: p.overview.who }); own("problem", p.overview.why); }
+    if (p.overview) { add(p.overview.what, { project: p.id, say: p.overview.what }); if (p.overview.who) add(p.overview.who, { project: p.id, facet: "problem", say: p.overview.who }); if (p.overview.why) own("problem", p.overview.why); }
     own("problem", p.problem);
     p.background.forEach((s) => add(`${s.title} ${s.text}`, { project: p.id, facet: "problem", say: s.text }));
     own("problem", p.solution);
@@ -219,8 +220,9 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
     switch (f) {
       case "problem": return !!p.problem;
       case "how": return p.steps.length > 0;
+      case "architecture": return !!p.plan;
       case "stack": return true;
-      case "role": return !!p.role;
+      case "role": return !!p.role || p.own.length > 0;
       case "demo": return !!p.demo;
       case "live": return !!p.live;
       case "code": return !!p.code;
@@ -251,6 +253,16 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
     });
   }
 
+  /** The drawing in words: what people see, what works behind it, and what it leans on. */
+  function plan(p: Project, { parts }: NonNullable<Project["plan"]>) {
+    const of = (...kinds: string[]) => parts.filter((x) => !x.planned && kinds.includes(x.kind)).map((x) => x.name), later = parts.filter((x) => x.planned).map((x) => x.name);
+    const line = (lead: string, names: string[]) => names.length && `${lead} ${names.length > 5 ? `${list(names.slice(0, 4))} and ${count(names.length - 4)} more` : list(names)}.`;
+    return [
+      `${p.name} has ${howMany(parts.length, "part")}.`, line("People see:", of("screen")), line("Behind that work:", of("server", "logic", "ai")), line("Data is kept in:", of("data")),
+      line("It relies on:", of("service")), line("Not connected yet:", later), "Press any part of the drawing to read what it does.",
+    ].filter(Boolean).join(" ");
+  }
+
   function facet(p: Project, f: Facet, question = ""): Reply {
     const n = p.name;
     const at = (place?: string) => (p.featured ? [go("explain_project", p.id), ...(place ? [go("highlight_element", place)] : [])] : [go("show_project", p.id)]);
@@ -259,9 +271,10 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
     switch (f) {
       case "problem": return p.problem ? say(upTo([p.problem, p.solution!])) : say(intro(p));
       case "how": return p.steps.length ? say(`${n} works in ${howMany(p.steps.length, "step")}. ${p.steps.map((s) => `${s.title}: ${s.text}`).join(" ")}`) : say(`${intro(p)} It has no write-up here, but its code is public.`, codeLink(p));
+      case "architecture": return p.plan ? say(plan(p, p.plan)) : facet(p, "how", question);
       case "features": return p.features.length ? say(upTo(p.features)) : say(intro(p));
       case "stack": return say(`${n} is built with ${list(p.stack)}.`);
-      case "role": return p.role ? say(`On ${n}: ${p.role.charAt(0).toLowerCase()}${p.role.slice(1)}`, codeLink(p)) : missing(`how the work on ${n} was shared`);
+      case "role": return has(p, "role") ? say([p.role && `On ${n}: ${p.role.charAt(0).toLowerCase()}${p.role.slice(1)}`, p.own.length && `What he built: ${p.own.join("; ")}.`, p.team.length && `What the team built: ${p.team.join("; ")}.`].filter(Boolean).join(" "), codeLink(p)) : missing(`how the work on ${n} was shared`);
       case "decisions": return p.decisions.length ? say(upTo(p.decisions.map((d) => `${d.title}. ${d.text}`))) : missing(`how ${n} was decided`);
       case "challenges": return p.challenges.length ? say(`What was hard about ${n}: ${upTo(p.challenges.map((d) => d.text))}`) : missing(`what was hard about ${n}`);
       case "results": return p.results.length ? say([/\bhow many (users|people|customers|visitors|downloads)\b/.test(question) ? "No user numbers are published." : "", p.note && !plain(p.results.join(" ")).includes(plain(p.note)) ? p.note : "", ...p.results].filter(Boolean).join(" "), liveLink(p)) : p.live ? say(`${n} is live. No numbers are published for it.`, liveLink(p)) : missing(`how ${n} turned out`);
@@ -285,8 +298,9 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
     return wanted.length ? wanted : hits;
   }
 
-  function detail(p: Project, question: string, least: number): Reply | null {
-    const hits = passages(question, least, (d) => d.project === p.id && !!d.facet);
+  function detail(p: Project, question: string, least: number, wanted?: Facet): Reply | null {
+    let hits = passages(question, least, (d) => d.project === p.id && !!d.facet);
+    if (hits.some((h) => h.of.facet === wanted)) hits = hits.filter((h) => h.of.facet === wanted);
     if (!hits.length) return null;
     const asking = ASKS.find(([, re]) => re.test(question))?.[0], fits = (d: Doc) => Number(d.facet === asking);
     const best = hits.filter((h) => h.share >= hits[0].share).map((h) => h.of).sort((a, b) => fits(b) - fits(a)).slice(0, 2);
@@ -660,7 +674,7 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
   function one(p: Project, q: string, named: ReturnType<typeof find>): Reply {
     const s = named.skills[0];
     if (s) {
-      const use = usesOf(s).find((u) => u.p === p), reason = /\bwhy\b/.test(q) && detail(p, s.name, 1);
+      const use = usesOf(s).find((u) => u.p === p), reason = /\bwhy\b/.test(q) && detail(p, s.name, 1, "decisions");
       if (reason) return reason;
       if (use) return reply(`${p.name} uses ${s.name}. ${use.how}.`, { calls: [go("show_project", p.id)], next: onwards(p), topic: { project: p.id, skill: s.id } });
       if (!p.stack.includes(s.name)) return reply(`${p.name} does not list ${s.name}. It is built with ${list(p.stack)}.`, { calls: [go("show_project", p.id)], next: [`Where did he use ${s.name}?`, ...onwards(p)].slice(0, 3), topic: { project: p.id } });

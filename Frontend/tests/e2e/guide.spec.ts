@@ -59,7 +59,16 @@ test("shows the best AI projects, as in the brief", async ({ page }) => {
   expect(await next.count()).toBeGreaterThan(1);
   await next.first().click();
   await expect(page).toHaveURL(/\/projects\/maarg/, { timeout: 15_000 });
-  await expectLit(page, "How it works");
+  await expectLit(page, "How it works, step by step");
+  // The case study lies over the page he was asked on, and he goes on talking there.
+  await expect(page.locator(".over")).toHaveCount(1);
+  await expect(guide(page)).toBeVisible();
+  await ask(page, "Show me the architecture of Wanderly");
+  await expect(page).toHaveURL(/\/projects\/wanderly/, { timeout: 15_000 });
+  await expectLit(page, "How it is built");
+  await ask(page, "What has he won?");
+  await expect(page.locator(".over")).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.locator("#achievements h2")).toBeInViewport({ timeout: 15_000 });
   expect(errors).toEqual([]);
 });
 

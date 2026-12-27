@@ -18,6 +18,18 @@ const whenAlive = (steps: () => Promise<void>) => expect(steps).toPass({ timeout
 const detail = (page: Page) => page.locator(".skill-detail");
 const jump = (page: Page, selector: string, block: ScrollLogicalPosition = "center") => page.locator(selector).first().evaluate((el, block) => el.scrollIntoView({ behavior: "instant", block }), block);
 
+/** How far the darkest and the brightest spot are apart. Read from a picture of the page, because the drawing itself is thrown away after each frame. */
+async function contrast(page: Page, clip: { x: number; y: number; width: number; height: number }) {
+  const picture = (await page.screenshot({ clip })).toString("base64");
+  return page.evaluate(async (data) => {
+    const img = new Image(); img.src = `data:image/png;base64,${data}`; await img.decode();
+    const c = document.createElement("canvas"), g = c.getContext("2d")!; c.width = 50; c.height = 42; g.drawImage(img, 0, 0, 50, 42);
+    const { data: px } = g.getImageData(0, 0, 50, 42), light: number[] = [];
+    for (let i = 0; i < px.length; i += 4) light.push(px[i] + px[i + 1] + px[i + 2]);
+    return Math.max(...light) - Math.min(...light);
+  }, picture);
+}
+
 test.describe("the room", () => {
   test.use({ viewport: DESKTOP });
 
@@ -26,17 +38,18 @@ test.describe("the room", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(room(page)).toBeVisible(drawn);
     await page.waitForTimeout(1600);
-    // Read from a picture of the page, because the drawing itself is thrown away after each frame.
-    const picture = (await page.screenshot({ clip: { x: 760, y: 250, width: 500, height: 420 } })).toString("base64");
-    const spread = await page.evaluate(async (data) => {
-      const img = new Image(); img.src = `data:image/png;base64,${data}`; await img.decode();
-      const c = document.createElement("canvas"), g = c.getContext("2d")!; c.width = 50; c.height = 42; g.drawImage(img, 0, 0, 50, 42);
-      const { data: px } = g.getImageData(0, 0, 50, 42), light: number[] = [];
-      for (let i = 0; i < px.length; i += 4) light.push(px[i] + px[i + 1] + px[i + 2]);
-      return Math.max(...light) - Math.min(...light);
-    }, picture);
-    expect(spread).toBeGreaterThan(120);
+    expect(await contrast(page, { x: 760, y: 250, width: 500, height: 420 })).toBeGreaterThan(120);
     expect(errors).toEqual([]);
+  });
+
+  test("is there for someone who arrives after sunset", async ({ page }) => {
+    const refused: string[] = [];
+    page.on("console", (m) => { if (m.text().includes("GL_INVALID")) refused.push(m.text()); });
+    await visit(page, "/#contact");
+    await expect(room(page)).toBeVisible(drawn);
+    await page.waitForTimeout(1600);
+    expect(await contrast(page, { x: 760, y: 250, width: 500, height: 420 })).toBeGreaterThan(120);
+    expect(refused).toEqual([]);
   });
 
   test("the cube on the desk can be picked up and put back", async ({ page }) => {
@@ -197,6 +210,116 @@ test("every menu link stops with the heading in clear view", async ({ page }) =>
   }
 });
 
+test.describe("a case study", () => {
+  const over = (page: Page) => page.locator(".over:not(.gone)"), scrolled = (page: Page) => page.evaluate(() => Math.round(scrollY));
+  /** Goes to the wall and opens the project that hangs in the middle. */
+  async function open(page: Page) {
+    await expect(room(page)).toBeVisible(drawn);
+    await jump(page, ".show", "start");
+    await expect(page.locator(".show-rail > [data-now] h3")).toHaveText("Maarg");
+    await page.waitForTimeout(900);
+    const before = await scrolled(page), link = (await page.getByRole("link", { name: "Read the Maarg case study" }).boundingBox())!;
+    // With the mouse, as people do: Playwright's own click would first scroll the wall out of its place.
+    await page.mouse.click(link.x + link.width / 2, link.y + link.height / 2);
+    await expect(over(page).getByRole("heading", { level: 1, name: "Maarg" })).toBeVisible({ timeout: 15_000 });
+    return before;
+  }
+
+  test("opens over the room, and closes to exactly the same place", async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    const errors = await visit(page, "/"), before = await open(page);
+    await expect(page).toHaveURL(/\/projects\/maarg$/);
+    await expect(page).toHaveTitle(/^Maarg case study/);
+    // What lies beneath cannot be reached, by nobody.
+    expect(await page.locator("main").evaluate((el) => (el as HTMLElement).inert)).toBe(true);
+    expect(await page.evaluate(() => !!document.activeElement?.closest(".over"))).toBe(true);
+    await expect(page.locator(".over[data-there]")).toBeVisible(); // the camera has arrived
+    await page.mouse.move(700, 500);
+    await page.mouse.wheel(0, 1500);
+    await expect.poll(() => over(page).evaluate((el) => el.scrollTop)).toBeGreaterThan(600);
+    expect(await scrolled(page), "the page beneath stays").toBe(before);
+    await page.keyboard.press("Escape");
+    await expect(over(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/(#.*)?$/);
+    expect(Math.abs((await scrolled(page)) - before)).toBeLessThan(2);
+    expect(await page.locator("main").evaluate((el) => (el as HTMLElement).inert)).toBe(false);
+    await expect(page.getByRole("link", { name: "Read the Maarg case study" })).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+
+  test("leads to the next one, and back to where that hangs in the room", async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    const errors = await visit(page, "/");
+    await open(page);
+    await over(page).getByRole("link", { name: /^Next project/ }).click();
+    await expect(over(page).getByRole("heading", { level: 1, name: "Wanderly" })).toBeVisible();
+    await expect(page).toHaveURL(/\/projects\/wanderly$/);
+    expect(await over(page).evaluate((el) => el.scrollTop)).toBeLessThan(5);
+    await over(page).getByRole("button", { name: /Back|Close/ }).first().click();
+    await expect(over(page)).toHaveCount(0);
+    await expect(page.locator(".show-rail > [data-now] h3")).toHaveText("Wanderly");
+    expect(errors).toEqual([]);
+  });
+
+  test("is a page of its own when its address is opened", async ({ page }) => {
+    const errors = await visit(page, "/projects/learning-hub");
+    await expect(over(page)).toHaveCount(0);
+    await expect(page.locator("main").getByRole("heading", { level: 1, name: "Learning Hub" })).toBeVisible();
+    await expect(page).toHaveTitle(/^Learning Hub case study/);
+    expect(errors).toEqual([]);
+  });
+
+  test("has a drawing whose parts, requests and size can be explored", async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    const errors = await visit(page, "/projects/maarg"), plan = page.getByRole("figure", { name: "Architecture of Maarg" }), note = plan.locator(".plan-note");
+    await plan.scrollIntoViewIfNeeded();
+    const part = plan.locator("[data-node]").first(), name = (await part.locator("strong").textContent())!;
+    await whenAlive(async () => { await part.click(); await expect(part).toHaveAttribute("data-state", "on", { timeout: 700 }); });
+    await expect(note).toContainText(name);
+    await expect(plan.locator('[data-node][data-state="near"]').first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.mouse.move(5, 5); // the part under the pointer stays lit
+    await expect(plan.locator('[data-node][data-state="on"]')).toHaveCount(0);
+    // A request, step by step.
+    await plan.locator(".plan-flows button").first().click();
+    await expect(plan.locator('[data-node][data-state="on"]')).toHaveCount(2);
+    await expect(plan.locator(".wide .pulse")).toHaveCount(1);
+    const first = await note.locator(".say").textContent();
+    await note.getByRole("button", { name: "Next step" }).click();
+    await expect(note.locator(".say")).not.toHaveText(first!);
+    // Closer, moved about, and whole again.
+    const size = () => plan.locator(".plan-stage").evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).a);
+    await plan.getByRole("button", { name: "Zoom in" }).click();
+    expect(await size()).toBeGreaterThan(1.1);
+    await plan.getByRole("button", { name: /Reset|whole/i }).click();
+    expect(await size()).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test("shows its drawing and all its words without JavaScript", async ({ browser }) => {
+    const page = await (await browser.newContext({ javaScriptEnabled: false, viewport: DESKTOP })).newPage();
+    await page.goto("/projects/agrichain");
+    await expect(page.locator("[data-node]").first()).toBeVisible();
+    expect(await page.locator(".lines.wide .line").count()).toBeGreaterThan(5);
+    await expect(page.getByRole("heading", { name: "What was hard" })).toBeVisible();
+    await page.context().close();
+  });
+
+  test("fits a phone, also when it lies over the room", async ({ browser }) => {
+    const page = await (await browser.newContext(PHONE)).newPage(), errors = await visit(page, "/");
+    await jump(page, ".show", "start");
+    await page.getByRole("link", { name: "Read the Maarg case study" }).tap();
+    await expect(over(page).getByRole("heading", { level: 1, name: "Maarg" })).toBeVisible({ timeout: 15_000 });
+    expect(await over(page).evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(390);
+    const plan = over(page).getByRole("figure", { name: "Architecture of Maarg" });
+    await plan.scrollIntoViewIfNeeded();
+    const boxes = await plan.locator("[data-node]").evaluateAll((all) => all.map((el) => { const r = el.getBoundingClientRect(); return [r.left, r.right, r.height]; }));
+    for (const [left, right, height] of boxes) { expect(left).toBeGreaterThanOrEqual(0); expect(right).toBeLessThanOrEqual(390); expect(height).toBeGreaterThan(40); }
+    expect(errors).toEqual([]);
+    await page.context().close();
+  });
+});
+
 test.describe("projects", () => {
   test("can be filtered by type and technology, and the filter is in the address", async ({ page }) => {
     await visit(page, "/projects");
@@ -214,9 +337,12 @@ test.describe("projects", () => {
     await expect(rows).toHaveCount(1);
     await expect(rows).toContainText("AgriChain");
     await page.getByRole("link", { name: "Read the AgriChain case study" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("AgriChain");
-    await page.getByRole("link", { name: "All projects" }).click();
-    await expect(page).toHaveURL(/\/projects$/);
+    const study = page.locator(".over:not(.gone)");
+    await expect(study.getByRole("heading", { level: 1 })).toHaveText("AgriChain");
+    await page.keyboard.press("Escape"); // the list is still there, with its filter
+    await expect(study).toHaveCount(0);
+    await expect(page).toHaveURL(/\/projects\?tech=Solidity$/);
+    await expect(rows).toHaveCount(1);
   });
 
   test("a case study leads on to the next one", async ({ page }) => {
@@ -275,7 +401,7 @@ test.describe("projects", () => {
   test("no page is wider than a small phone", async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
     const page = await context.newPage();
-    for (const path of ["/", "/projects", "/projects/maarg", "/projects/wanderly", "/projects/agrichain", "/projects/gensathi"]) {
+    for (const path of ["/", "/projects", "/projects/maarg", "/projects/wanderly", "/projects/agrichain", "/projects/gensathi", "/projects/learning-hub"]) {
       await visit(page, path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360);
     }

@@ -167,15 +167,17 @@ function line(corners: Point[]) {
   return { d, tip: `M${n(x)} ${n(y)}L${n(x - dx * 8 - dy * 4.5)} ${n(y - dy * 8 - dx * 4.5)}L${n(x - dx * 8 + dy * 4.5)} ${n(y - dy * 8 + dx * 4.5)}Z`, mid };
 }
 
-const drawn = new WeakMap<Plan, Partial<Record<"wide" | "tall", Drawing>>>();
+/** Finding the ways takes a tenth of a second, so a drawing is kept for as long as nothing moves. Its words may change. */
+const drawn = new Map<string, Drawing>();
 export function draw(plan: Plan, kind: "wide" | "tall"): Drawing {
-  const known = drawn.get(plan) ?? {};
-  drawn.set(plan, known);
-  return (known[kind] ??= (() => {
-    const place = (kind === "wide" ? wide : tall)(plan);
-    return {
-      w: place.w * U, h: place.h * U, card: [place.cw * U, place.ch * U],
-      at: Object.fromEntries(plan.parts.map((p, i) => [p.id, [place.boxes[i].x * U, place.boxes[i].y * U]])), lines: route(plan, place).map(line),
-    } satisfies Drawing;
-  })());
+  const key = JSON.stringify([kind, plan.parts.map((p) => [p.id, p.at]), plan.links.map((l) => [l.from, l.to, l.planned])]), known = drawn.get(key);
+  if (known) return known;
+  const place = (kind === "wide" ? wide : tall)(plan);
+  const made: Drawing = {
+    w: place.w * U, h: place.h * U, card: [place.cw * U, place.ch * U],
+    at: Object.fromEntries(plan.parts.map((p, i) => [p.id, [place.boxes[i].x * U, place.boxes[i].y * U]])), lines: route(plan, place).map(line),
+  };
+  if (drawn.size > 80) drawn.delete(drawn.keys().next().value!);
+  drawn.set(key, made);
+  return made;
 }

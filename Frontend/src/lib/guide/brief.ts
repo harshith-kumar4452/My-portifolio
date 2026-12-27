@@ -29,7 +29,7 @@ export function notes(c: Content) {
     ...part("Projects (id | name | kind)", c.projects.flatMap((x) => [
       row(x.id, x.name, x.tags.join(", "), x.featured ? "has a case study" : "listed only"),
       `  ${x.summary}`,
-      ...some("What, who for, why", x.overview ? [x.overview.what, x.overview.who, x.overview.why] : []), ...some("Problem", x.problem ? [x.problem, ...x.background.map((s) => s.text)] : []), ...some("Approach", x.solution ? [x.solution] : []),
+      ...some("What, who for, why", [x.overview?.what, x.overview?.who, x.overview?.why].filter((v) => v !== undefined)), ...some("Problem", x.problem ? [x.problem, ...x.background.map((s) => s.text)] : []), ...some("Approach", x.solution ? [x.solution] : []),
       ...some("Does", x.features), ...some("How it works", x.steps.map((s) => `${s.title}: ${s.text}`)),
       ...some("Parts of its architecture", (x.plan?.parts ?? []).map((s) => `${s.name} (${s.tech}${s.planned ? ", not connected yet" : ""}): ${s.text}`)),
       ...some("Decisions", x.decisions.map((s) => `${s.title}. ${s.text}`)), ...some("Hard parts", x.challenges.map((s) => `${s.title}. ${s.text}`)),

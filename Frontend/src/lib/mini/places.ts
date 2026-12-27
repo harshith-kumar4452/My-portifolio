@@ -1,3 +1,5 @@
+import { front, over } from "@/lib/scroll";
+
 /** Finds somewhere to stand that covers nothing. Works in viewport pixels. */
 export type Box = { left: number; top: number; right: number; bottom: number };
 export type Line = { y: number; left: number; right: number };
@@ -58,12 +60,15 @@ export function findSpot(o: {
   return best;
 }
 
+/** What is in front of the visitor, and the foot of the page if nothing lies over it. */
+const seenNow = <T extends Element>(selector: string, foot: string) => [...front().querySelectorAll<T & HTMLElement>(selector), ...(over() ? [] : document.querySelectorAll<T & HTMLElement>(foot))];
+
 /** Everything a visitor might want to read or press that is on screen now. Text is measured line by line. */
 export function readObstacles(extra: Box[] = []): Box[] {
   const out: Box[] = [...extra];
   const seen = (r: DOMRect) => r.bottom > 0 && r.top < innerHeight && r.width > 1 && r.height > 1;
   const range = document.createRange();
-  document.querySelectorAll<HTMLElement>("main :is(h1,h2,h3,p,li,dt,dd,time,strong,small,span,a,button,img,input,textarea,canvas,svg), .footer :is(p,a)").forEach((el) => {
+  seenNow("h1,h2,h3,p,li,dt,dd,time,strong,small,span,a,button,img,input,textarea,canvas,svg", ".footer :is(p,a)").forEach((el) => {
     const r = el.getBoundingClientRect();
     if (!seen(r) || el.closest(".room") || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
     if (el.matches("img,input,textarea,button,svg,.btn,canvas")) {
@@ -81,7 +86,7 @@ export function readObstacles(extra: Box[] = []): Box[] {
 /** Edges worth standing on: where one section meets the next, and drawn rules. */
 export function readGrounds(): Line[] {
   const out: Line[] = [];
-  document.querySelectorAll("main article, main article section, .more li, .flow li, .footer").forEach((el) => {
+  seenNow("article, article section, .more li, .flow li", ".footer").forEach((el) => {
     const r = el.getBoundingClientRect();
     if (r.top > 0 && r.top < innerHeight) out.push({ y: r.top, left: r.left, right: r.right });
   });
@@ -90,7 +95,7 @@ export function readGrounds(): Line[] {
 
 /** Pictures whose top edge is in view with room to sit on it. */
 export function readPerches(size: { w: number; h: number }, boxes: Box[], top: number): (Line & { el: Element })[] {
-  return [...document.querySelectorAll("main .frame")].flatMap((el) => {
+  return [...front().querySelectorAll(".frame, .case-shots img")].flatMap((el) => {
     const r = el.getBoundingClientRect();
     if (r.top < top + size.h || r.top > innerHeight * 0.8 || r.width < size.w * 2) return [];
     const xs: number[] = [];

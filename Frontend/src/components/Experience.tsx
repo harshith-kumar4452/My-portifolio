@@ -12,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 /** The one scroll system: Lenis moves the page, and everything that follows the page reads it in the same tick. */
 export function Experience() {
   const path = usePathname();
-  const bar = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null), lay = useRef(false);
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -32,8 +32,12 @@ export function Experience() {
     };
   }, []);
 
-  // Letters arriving late change where things are, so a link to a place on the page is aimed again.
+  // Letters arriving late change where things are, so a link to a place on the page is aimed again. A case study that
+  // opens over the page has an address of its own, but the page beneath stays where it is, also when it closes.
   useEffect(() => {
+    const covered = "covered" in document.documentElement.dataset, same = covered || lay.current;
+    lay.current = covered;
+    if (same) return;
     let live = true;
     document.fonts.ready.then(() => {
       if (!live) return;

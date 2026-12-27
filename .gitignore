@@ -1,5 +1,5 @@
 
 # test output
-/Frontend/test-results/
+/Frontend/test-results*/
 /Frontend/playwright-report/
 __pycache__/

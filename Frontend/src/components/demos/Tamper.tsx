@@ -16,7 +16,7 @@ export default function Tamper() {
     <section className="demo light" id="demo">
       <div className="demo-words">
         <h2>Change one thing. Get caught.</h2>
-        <p>When a batch is anchored, only a fingerprint of its record goes on the blockchain. Edit the record below and compare. This is the same calculation AgriChain does; the batch is an example.</p>
+        <p>AgriChain works out a fingerprint of a batch’s record. The plan is to keep it on a blockchain, where nobody can change it unnoticed. Edit the record below and compare. The calculation is the one AgriChain does; the batch is an example.</p>
         <p className="demo-verdict" data-warn={!same || undefined} role="status">
           {same
             ? <><strong>The fingerprints match.</strong> Nobody has touched this record.</>
@@ -31,7 +31,7 @@ export default function Tamper() {
           <label>Harvested<input type="date" value={batch.harvestDate} onChange={(e) => change({ harvestDate: e.target.value })} /></label>
         </div>
         <dl className="demo-prints">
-          <dt>Fingerprint on the chain</dt>
+          <dt>Fingerprint of the original</dt>
           <dd>{STORED}</dd>
           <dt>Fingerprint of this record</dt>
           <dd>{[...now].map((c, i) => (c === STORED[i] ? c : <mark key={i}>{c}</mark>))}</dd>

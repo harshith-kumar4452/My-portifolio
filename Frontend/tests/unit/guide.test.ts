@@ -98,7 +98,10 @@ describe("answers", () => {
     ["show me mobile apps", "show_project:campus-pocket", "Campus Pocket"],
     ["how many projects has he built", "find_projects:all", "Eight projects"],
     ["what is his latest project", "show_project:maarg", "not dated"],
-    ["what is a piggy router", "show_project:maarg", "existing vehicle runs"],
+    ["what is a piggy router", "show_project:maarg", "vehicles that are already running"],
+    ["what is the architecture of agrichain", "explain_project:agrichain,highlight_element:architecture", "Not connected yet:"],
+    ["how is wanderly built", "explain_project:wanderly,highlight_element:architecture", "It relies on:"],
+    ["who built maarg", "explain_project:maarg,highlight_element:role", "The nine engines"],
     // skills
     ["does he know python", "show_skill:python", "Yes, in two projects"],
     ["does he know docker", "show_skill:docker", "no public project here uses it yet"],
@@ -168,7 +171,9 @@ describe("answers", () => {
     expect(ask("yes", ctx).text).toBe(ask(first.next[0]).text);
     const more = ask("tell me more", ctx);
     expect(more.topic).toEqual({ project: "wanderly", facet: "how" });
-    expect(ask("more", { topic: more.topic }).topic).toEqual({ project: "wanderly", facet: "decisions" });
+    const next = ask("more", { topic: more.topic });
+    expect(next.topic).toEqual({ project: "wanderly", facet: "architecture" });
+    expect(ask("more", { topic: next.topic }).topic).toEqual({ project: "wanderly", facet: "decisions" });
     const listed = ask("which projects are live");
     expect(did(ask("the second one", { topic: listed.topic }))).toEqual(["show_project:gensathi"]);
     expect(did(ask("where did he use it", { topic: ask("does he know python").topic }))).toEqual(["show_skill:python"]);
@@ -178,7 +183,7 @@ describe("answers", () => {
     for (const q of ["Explain this project's architecture.", "how does this work", "how does it work", "what was the hardest part", "what is the tech stack", "show me the code"]) {
       expect(ask(q, { page: "gensathi" }).topic?.project, q).toBe("gensathi");
     }
-    expect(did(ask("Explain this project's architecture.", { page: "maarg" }))).toEqual(["explain_project:maarg", "highlight_element:how-it-works"]);
+    expect(did(ask("Explain this project's architecture.", { page: "maarg" }))).toEqual(["explain_project:maarg", "highlight_element:architecture"]);
     expect(ask("tell me about this project", { project: "agrichain" }).topic?.project).toBe("agrichain");
     // about Harshith, not the project on screen
     expect(did(ask("what technologies does he use", { page: "gensathi" }))).toEqual(["navigate_to_section:stack"]);
@@ -211,7 +216,7 @@ describe("answers", () => {
   });
 
   it("answers every part of every project's story", () => {
-    const ways: Record<string, string> = { problem: "What problem does X solve?", how: "How does X work?", features: "What can X do?", stack: "What is X built with?", role: "What was his part in X?", decisions: "What were the key decisions in X?", challenges: "What was hard about X?", results: "Where does X stand now?", next: "What comes next for X?", demo: "Show me the X demo", live: "Open X", code: "Show me the X code", shots: "Show me X screenshots" };
+    const ways: Record<string, string> = { problem: "What problem does X solve?", how: "How does X work?", architecture: "Show me the architecture of X", features: "What can X do?", stack: "What is X built with?", role: "What was his part in X?", decisions: "What were the key decisions in X?", challenges: "What was hard about X?", results: "Where does X stand now?", next: "What comes next for X?", demo: "Show me the X demo", live: "Open X", code: "Show me the X code", shots: "Show me X screenshots" };
     for (const p of content.projects) for (const f of FACETS) {
       const r = ask(ways[f].replace("X", p.name));
       expect(r.topic?.project, `${p.name} ${f}`).toBe(p.id);

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const CASE_STUDIES = ["maarg", "wanderly", "agrichain", "gensathi"];
+const CASE_STUDIES = ["maarg", "wanderly", "agrichain", "gensathi", "learning-hub"];
 
 test("every picture exists, whatever the image cache says", async ({ request }) => {
   const files = new Set<string>();

@@ -268,6 +268,8 @@ export class Light {
     this.shade = new WebGLRenderTarget(size, size, { depthTexture: new DepthTexture(size, size, UnsignedIntType) });
     this.shade.depthTexture!.compareFunction = LessEqualCompare;
     this.shade.depthTexture!.minFilter = this.shade.depthTexture!.magFilter = LinearFilter;
+    // It has to exist from the start: whoever arrives after sunset never draws it, and without it nothing in the room can be drawn.
+    renderer.initRenderTarget(this.shade);
     u.tShade.value = this.shade.depthTexture!;
     this.low.layers.set(CASTS);
     const { xs, ys, zs } = facts.grid, n = xs[2] * ys.length * zs[2], step = n * 3 * 2 + n * 24;

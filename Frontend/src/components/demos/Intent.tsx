@@ -39,7 +39,7 @@ export default function Intent() {
               <li key={h.place}>
                 <strong>{h.place}</strong>, {h.state}
                 <span>{h.note}</span>
-                {h.score > 0 && <i style={{ width: `${(h.score / top) * 100}%` }} title={`Match score ${h.score.toFixed(1)}`} />}
+                {h.score > 0 && <i style={{ width: `${((h.score / top) * 100).toFixed(2)}%` }} title={`Match score ${h.score.toFixed(1)}`} />}
               </li>
             ))}
           </ul>

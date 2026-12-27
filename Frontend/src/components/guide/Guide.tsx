@@ -13,6 +13,7 @@ import { Session, type Ear, type Line, type Parts, type Status } from "@/lib/gui
 import { canListen, canSpeak, listen, say } from "@/lib/guide/speech";
 import { inFront, perform } from "@/lib/guide/stage";
 import type { Director } from "@/lib/mini/director";
+import { over } from "@/lib/scroll";
 import { setFloor } from "@/workspace/bus";
 
 type Props = {
@@ -73,14 +74,14 @@ export default function Guide({ face, director, ready, open, first, absent, cont
     fetch("/api/guide").then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).then(({ content, service }: { content: Content; service: { text: boolean; voice: boolean } }) => {
       if (!live) return;
       const mouth = () => director.current?.mouth;
-      const reach = { go: (path: string) => router.push(path), him: () => director.current, panel: () => panel.current, resume: () => { countOnce("resume", "opened"); setResume(content.profile.resume); } };
+      const reach = { go: (path: string) => (over() ? router.replace(path, { scroll: false }) : router.push(path, { scroll: !path.startsWith("/projects/") })), him: () => director.current, panel: () => panel.current, resume: () => { countOnce("resume", "opened"); setResume(content.profile.resume); } };
       made = new Session({
         content, service, can: { listen: canListen(), speak: canSpeak() },
         body: {
           hold: (mood) => director.current?.hold(mood) ?? (() => {}),
           act: (calls, signal) => perform(calls, content, reach, signal),
           front: () => ({ ...inFront(panel.current), absent: absent() }),
-          scroll: (way) => scrollBy({ top: way * innerHeight * 0.7, behavior: "smooth" }),
+          scroll: (way) => (over() ?? window).scrollBy({ top: way * innerHeight * 0.7, behavior: "smooth" }),
         },
         say: (text, loud, signal) => say(text, loud, mouth, signal),
         listen,

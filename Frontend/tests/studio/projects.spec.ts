@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, field, known, notice, publish, state, test, words } from "./studio";
 
 /** Enough of a video to be told apart from other files. It does not play. */
@@ -106,4 +107,116 @@ test("projects can be reordered, archived and brought back", async ({ desk, requ
   await publish(desk);
   expect((await request.get("/projects/gensathi")).status()).toBe(200);
   await expect(state(desk)).toHaveText(/^Published today/);
+});
+
+/** Where a project is in the content, from the name of one of its fields. */
+const placeOf = async (desk: Page) => (await desk.getByLabel("Summary", { exact: true }).getAttribute("id"))!.slice(2, -".summary".length);
+/** Opens a row of the drawing by its name. */
+const row = (desk: Page, name: string | RegExp) => desk.locator(".group.whole summary").filter({ has: desk.locator("strong", { hasText: name }) }).first();
+
+test("an architecture is drawn from nothing, and visitors can explore it", async ({ desk, visitor, request }) => {
+  await desk.goto("/admin/projects/knowledge-assistant");
+  const at = await placeOf(desk), plan = `${at}.plan`, drawing = desk.getByRole("figure", { name: "Architecture of Knowledge Assistant" });
+  await desk.getByRole("switch", { name: "Featured" }).check({ force: true });
+  await desk.getByRole("button", { name: "Start a drawing" }).click();
+  await expect(drawing.locator("[data-node]")).toHaveCount(3);
+
+  // What is still missing is named, and one press leads there.
+  await desk.getByRole("button", { name: "Publish", exact: true }).click();
+  const box = desk.getByRole("dialog", { name: "Not ready to publish" });
+  await box.getByRole("link").first().click();
+  await expect(box).toHaveCount(0);
+
+  for (const [i, [name, tech, text]] of [["Website", "HTML", "Where a question is typed."], ["Server", "Python", "Looks for passages and words the answer."], ["Database", "Files", "The documents."]].entries()) {
+    if (!(await field(desk, `${plan}.parts.${i}.tech`).isVisible())) await row(desk, name).click();
+    await field(desk, `${plan}.parts.${i}.tech`).fill(tech);
+    await field(desk, `${plan}.parts.${i}.text`).fill(text);
+  }
+  for (const [i, [name, text]] of [["Website to Server", "The question"], ["Server to Database", "All documents"]].entries()) {
+    await row(desk, name).click();
+    await field(desk, `${plan}.links.${i}.text`).fill(text);
+  }
+  await desk.getByRole("button", { name: "Add a part" }).click();
+  await field(desk, `${plan}.parts.3.name`).fill("Search");
+  await field(desk, `${plan}.parts.3.kind`).selectOption("An AI model");
+  await field(desk, `${plan}.parts.3.tech`).fill("Embeddings");
+  await field(desk, `${plan}.parts.3.text`).fill("Finds the passages that fit the question.");
+  const places = field(desk, `${plan}.parts.3.at`);
+  await expect(places.getByRole("button", { name: "Column 2, row 1, Server" })).toBeDisabled();
+  await places.getByRole("button", { name: "Column 2, row 3, free" }).click();
+  await expect(places.getByRole("button", { name: "Column 2, row 3, this part" })).toHaveAttribute("aria-pressed", "true");
+  await expect(drawing.locator("[data-node]", { hasText: "Search" })).toContainText("Embeddings");
+  await desk.getByRole("button", { name: "Add a connection" }).click();
+  await field(desk, `${plan}.links.2.from`).selectOption("Server");
+  await field(desk, `${plan}.links.2.to`).selectOption("Search");
+  await field(desk, `${plan}.links.2.text`).fill("Which passages fit?");
+  await desk.getByRole("button", { name: "Add a request to follow" }).click();
+  await field(desk, `${plan}.flows.0.name`).fill("Ask a question");
+  for (const [i, [way, text]] of [["Website to Server", "The question leaves the page."], ["Server to Search", "The passages are compared."]].entries()) {
+    await desk.locator(".group.whole").getByRole("button", { name: "Add a step" }).click();
+    await field(desk, `${plan}.flows.0.steps.${i}.to`).selectOption(way);
+    await field(desk, `${plan}.flows.0.steps.${i}.text`).fill(text);
+  }
+  await expect(drawing.getByRole("button", { name: "Ask a question" })).toBeVisible();
+
+  // The drawing is done. What a case study cannot do without is named as well, one field at a time.
+  await desk.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(box.getByRole("listitem")).toHaveCount(3);
+  await box.getByRole("link", { name: /The problem$/ }).click();
+  await expect(field(desk, `${at}.problem`)).toBeFocused();
+  await field(desk, `${at}.problem`).fill("Long documents hide the one passage that answers a question.");
+  await field(desk, `${at}.solution`).fill("Search by meaning first, then answer from what was found.");
+  const how = desk.getByRole("group", { name: "How it works, step by step" });
+  for (const [i, [title, text]] of [["Look", "Finds the passages."], ["Answer", "Words them."]].entries()) {
+    await how.getByRole("button", { name: "Add a step" }).click();
+    await field(desk, `${at}.steps.${i}.title`).fill(title);
+    await field(desk, `${at}.steps.${i}.text`).fill(text);
+  }
+  await publish(desk, "A drawing");
+
+  await visitor.goto("/projects/knowledge-assistant");
+  const seen = visitor.getByRole("figure", { name: "Architecture of Knowledge Assistant" }), note = seen.locator(".plan-note"), part = seen.locator("[data-node]", { hasText: "Search" });
+  await seen.scrollIntoViewIfNeeded();
+  await expect(async () => { await part.click(); await expect(note).toContainText("Finds the passages that fit the question.", { timeout: 700 }); }).toPass();
+  await expect(note).toContainText("Which passages fit?");
+  await seen.getByRole("button", { name: "Ask a question" }).click();
+  await expect(note).toContainText("The question leaves the page.");
+  await note.getByRole("button", { name: "Next step" }).click();
+  await expect(note).toContainText("The passages are compared.");
+  expect((await known(request)).projects.find((p: { id: string }) => p.id === "knowledge-assistant").plan.parts).toHaveLength(4); // the guide knows it as well
+});
+
+test("a drawing and the words around it change, and a slip can be taken back", async ({ desk, visitor, request }) => {
+  await desk.goto("/admin/projects/gensathi");
+  const at = await placeOf(desk), parts = desk.getByRole("figure", { name: "Architecture of GenSathi" }).locator("[data-node]"), links = desk.getByRole("group", { name: "Connections" }).locator("> ol > li"), full = [await parts.count(), await links.count()];
+
+  // A part takes its connections with it, and brings them back.
+  await desk.getByRole("button", { name: "Remove Photo checks", exact: true }).click();
+  await expect(notice(desk)).toContainText("Removed Photo checks.");
+  await expect(parts).toHaveCount(full[0] - 1);
+  await expect(links).toHaveCount(full[1] - 2);
+  await notice(desk).getByRole("button", { name: "Undo" }).click();
+  await expect(parts).toHaveCount(full[0]);
+  await expect(links).toHaveCount(full[1]);
+  await desk.getByRole("button", { name: "Remove the drawing" }).click();
+  await expect(desk.getByRole("button", { name: "Start a drawing" })).toBeVisible();
+  await notice(desk).getByRole("button", { name: "Undo" }).click();
+  await expect(parts).toHaveCount(full[0]);
+  await expect(state(desk)).toHaveText(/came with the code/); // as if nothing had happened
+
+  await field(desk, `${at}.overview.who`).fill("Everybody who passes a broken street light.");
+  await field(desk, `${at}.overview.why`).fill("");
+  await desk.getByRole("button", { name: "Add a point" }).click();
+  const point = (await desk.getByRole("group", { name: "More about the problem" }).locator("> ol > li").count()) - 1;
+  await field(desk, `${at}.background.${point}.title`).fill("What people do today");
+  await field(desk, `${at}.background.${point}.text`).fill("They phone an office and wait.");
+  await field(desk, `${at}.own`).fill("The map\nThe duplicate check");
+  await row(desk, /^Public map$/).click();
+  await field(desk, `${at}.plan.parts.1.text`).fill("Every report as a pin.");
+  await publish(desk, "New words");
+  const html = await words(request, "/projects/gensathi");
+  for (const text of ["Everybody who passes a broken street light.", "What people do today", "They phone an office and wait.", "The duplicate check", "Every report as a pin."]) expect(html, text).toContain(text);
+  expect((await known(request)).projects.find((p: { id: string }) => p.id === "gensathi").overview.why).toBeUndefined();
+  await visitor.goto("/projects/gensathi");
+  await expect(visitor.locator("#overview")).toContainText("Everybody who passes a broken street light.");
 });

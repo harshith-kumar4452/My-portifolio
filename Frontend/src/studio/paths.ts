@@ -26,6 +26,12 @@ export function put<T>(root: T, at: string, value: unknown): T {
   return copy as T;
 }
 
+/** Takes a field away, and with its last field the thing it belonged to. */
+export function clear<T>(root: T, at: string): T {
+  const next = put(root, at, undefined), up = steps(at).slice(0, -1).join("."), rest = up && get(next, up);
+  return isItem(rest) && !Object.keys(rest).length && !/(^|\.)\d+$/.test(up) ? put(next, up, undefined) : next;
+}
+
 export const insert = <T,>(list: T[], i: number, item: T) => [...list.slice(0, i), item, ...list.slice(i)];
 export const without = <T,>(list: T[], i: number) => list.filter((_, n) => n !== i);
 export function move<T>(list: T[], from: number, to: number) {

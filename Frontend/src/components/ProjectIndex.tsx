@@ -62,11 +62,11 @@ export function ProjectIndex({ projects }: { projects: Row[] }) {
         {shown.map((p) => (
           <li key={p.id} id={`project-${p.id}`} data-shot={p.shot ? true : undefined}>
             <div>
-              <h2>{p.featured ? <Link href={`/projects/${p.id}`}>{p.name}</Link> : <a href={p.live ?? p.code}>{p.name}</a>}</h2>
+              <h2>{p.featured ? <Link href={`/projects/${p.id}`} scroll={false}>{p.name}</Link> : <a href={p.live ?? p.code}>{p.name}</a>}</h2>
               <p className="summary">{p.summary}</p>
               <p className="stack-line">{p.stack.join(" · ")}</p>
               <div className="links">
-                {p.featured && <Link className="btn solid" href={`/projects/${p.id}`} aria-label={`Read the ${p.name} case study`}>Read case study</Link>}
+                {p.featured && <Link className="btn solid" href={`/projects/${p.id}`} scroll={false} aria-label={`Read the ${p.name} case study`}>Read case study</Link>}
                 {p.live && <a className="btn" href={p.live} aria-label={`Open ${p.name} live`}>Live site <ArrowUpRight size={17} aria-hidden /></a>}
                 {p.code && <a className="btn" href={p.code} aria-label={`${p.name} code on GitHub`}>Code <ArrowUpRight size={17} aria-hidden /></a>}
               </div>

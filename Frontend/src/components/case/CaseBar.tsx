@@ -11,7 +11,7 @@ type Props = { chapters: { id: string; label: string }[]; name: string; live?: s
 /** The way back, the chapters of a case study with the present one marked, and the project itself. */
 export function CaseBar({ chapters, name, live, code, over }: Props) {
   const bar = useRef<HTMLElement>(null), router = useRouter(), [now, setNow] = useState("");
-  const [back] = useState(() => (over && document.querySelector(".room") ? "Back to the room" : "Back"));
+  const [back] = useState(() => (over && typeof document !== "undefined" && document.querySelector(".room") ? "Back to the room" : "Back"));
 
   useEffect(() => {
     const article = bar.current!.closest("article")!, root = article.closest("[data-scroller]");

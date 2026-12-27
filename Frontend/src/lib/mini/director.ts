@@ -1,4 +1,5 @@
 import gsap from "gsap";
+import { front, over } from "@/lib/scroll";
 import { Brain, type Mood, type Pastime } from "./brain";
 import { CLIPS, SEAT, SPEED, type ClipName } from "./clips";
 import { Figure, STAGE, type FaceName } from "./figure";
@@ -74,7 +75,10 @@ export class Director {
       addEventListener(type, fn, { passive: true });
       this.off.push(() => removeEventListener(type, fn));
     };
-    on("scroll", () => { this.settleAt = this.now + 0.24; this.active = this.now; });
+    // A case study that lies over the page scrolls by itself, and that does not bubble.
+    const scrolled = (e: Event) => { if (e.target === document || e.target === over()) { this.settleAt = this.now + 0.24; this.active = this.now; } };
+    addEventListener("scroll", scrolled, { passive: true, capture: true });
+    this.off.push(() => removeEventListener("scroll", scrolled, true));
     on("resize", () => { this.settleAt = this.now + 0.3; });
     on("pointermove", (e) => { this.pointer = { x: e.clientX, y: e.clientY, at: this.now }; this.active = this.now; });
     on("pointerdown", () => { this.active = this.now; });
@@ -265,12 +269,12 @@ export class Director {
     if (!el && this.panel && Math.abs(this.panel.getBoundingClientRect().top - spot.y) < 1) el = this.panel;
     if (!el) {
       let area = Infinity;
-      document.querySelectorAll("main section, main article, main header, main > div:not(.room, .spots), main .stop, .show-stage, .footer").forEach((c) => {
+      [...front().querySelectorAll("section, article, header, :scope > div:not(.room, .spots), .stop, .show-stage"), ...(over() ? [] : document.querySelectorAll(".footer"))].forEach((c) => {
         const r = c.getBoundingClientRect();
         const inside = r.left <= spot.x && r.right >= spot.x && r.top <= spot.y - 2 && r.bottom >= spot.y - 2;
         if (inside && r.width * r.height < area) { area = r.width * r.height; el = c; }
       });
-      el ??= document.querySelector("main")!;
+      el ??= front();
     }
     const r = el.getBoundingClientRect();
     return { el, dx: spot.x - r.left, dy: spot.y - r.top, left: spot.left - r.left, right: spot.right - r.left };
@@ -529,7 +533,7 @@ export class Director {
           await this.perch(signal, some(6, 9));
           break;
         case "explore": {
-          const things = [...document.querySelectorAll("main h2, main h3, main .cube, main .frame, main .graph")].filter((el) => {
+          const things = [...front().querySelectorAll("h2, h3, .cube, .frame, .graph")].filter((el) => {
             const r = el.getBoundingClientRect();
             return r.top > NAV && r.bottom < innerHeight;
           });

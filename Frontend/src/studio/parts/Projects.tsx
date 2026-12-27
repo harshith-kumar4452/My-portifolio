@@ -2,12 +2,13 @@
 
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { DEMOS, type Content, type Project as P } from "@/lib/content/schema";
+import { DEMOS, LAYERS, type Content, type Project as P } from "@/lib/content/schema";
 import { Area, Choice, Hue, Group, Lines, RowTools, Rows, Switch, Text } from "../fields";
 import { Attached, Dialog, Picture, Thumb } from "../files";
 import { idFor, move, without } from "../paths";
 import { Go } from "../Shell";
 import { useStudio } from "../store";
+import { Drawing } from "./Drawing";
 
 /** Takes a project out, and everything elsewhere that points to it. */
 const drop = (d: Content, id: string): Content => {
@@ -71,7 +72,8 @@ export function Projects() {
   );
 }
 
-const DEMO: Record<(typeof DEMOS)[number], string> = { delay: "How a delay spreads (Maarg)", nearby: "What is close to a place (Wanderly)", tamper: "Changing a record on a chain (AgriChain)", intent: "What a spoken request means (GenSathi)" };
+const DEMO: Record<(typeof DEMOS)[number], string> = { delay: "How a delay spreads (Maarg)", nearby: "What is close to a place (GenSathi)", tamper: "Changing a record and its fingerprint (AgriChain)", intent: "What a request means (Wanderly)" };
+const BLANK = { title: "", text: "" };
 
 export function Project({ id }: { id: string }) {
   const s = useStudio(), take = useDrop(), i = s.draft.projects.findIndex((p) => p.id === id), p = s.draft.projects[i], at = `projects.${i}`;
@@ -101,33 +103,52 @@ export function Project({ id }: { id: string }) {
         <Text at={`${at}.code`} type="url" optional placeholder="https://github.com/" />
         <Text at={`${at}.live`} type="url" optional placeholder="https://" />
       </Group>
-      <Group title="Pictures and video" text="The first screenshot leads the case study and the home page." where={study ? page : undefined}>
+      <Group title="Pictures, video and demo" text="The first screenshot leads the case study and hangs on the wall of the home page." where={study ? page : undefined}>
         <Rows at={`${at}.shots`} add="Add a screenshot" max={8} blank={{ src: "", alt: "" }} sub={(x) => x.alt}>
           {(here) => <><Picture at={`${here}.src`} /><Text at={`${here}.alt`} /></>}
         </Rows>
         <Text at={`${at}.note`} optional />
         <Attached at={`${at}.video`} kind="video"><Text at={`${at}.video.about`} /></Attached>
-      </Group>
-      <Group title="The story" text={p.featured ? undefined : "Only a featured project has a case study that shows this. The guide can use it either way."} where={study ? `${page}#problem` : undefined}>
-        <Area at={`${at}.problem`} rows={4} optional />
-        <Area at={`${at}.solution`} rows={4} optional />
-        <Lines at={`${at}.features`} rows={5} />
-        <Area at={`${at}.role`} rows={2} optional />
-      </Group>
-      <Group title="How it works" where={study ? `${page}#how-it-works` : undefined}>
-        <Rows at={`${at}.steps`} add="Add a step" max={8} blank={{ title: "", text: "" }} sub={(x) => x.text}>
-          {(here) => <><Text at={`${here}.title`} /><Area at={`${here}.text`} rows={2} /></>}
-        </Rows>
-        <Attached at={`${at}.diagram`} kind="picture"><Text at={`${at}.diagram.alt`} /></Attached>
         <Choice at={`${at}.demo`} none="None" options={DEMOS.map((value) => ({ value, label: DEMO[value] }))} />
-        <Rows at={`${at}.decisions`} add="Add a decision" max={6} blank={{ title: "", text: "" }} sub={(x) => x.text}>
+      </Group>
+      <Group title="What it is" text={p.featured ? undefined : "Only a featured project has a case study that shows this and what follows. The guide can use it either way."} where={study ? `${page}#overview` : undefined}>
+        <Area at={`${at}.overview.what`} rows={3} optional />
+        <Area at={`${at}.overview.who`} rows={2} optional />
+        <Area at={`${at}.overview.why`} rows={2} optional />
+      </Group>
+      <Group title="The problem" where={study ? `${page}#problem` : undefined}>
+        <Area at={`${at}.problem`} rows={3} optional />
+        <Rows at={`${at}.background`} add="Add a point" max={4} blank={BLANK} sub={(x) => x.text}>
           {(here) => <><Text at={`${here}.title`} /><Area at={`${here}.text`} /></>}
         </Rows>
       </Group>
-      <Group title="Looking back" where={study ? `${page}#results` : undefined}>
-        <Lines at={`${at}.challenges`} />
+      <Group title="The solution" where={study ? `${page}#approach` : undefined}>
+        <Area at={`${at}.solution`} rows={4} optional />
+        <Lines at={`${at}.features`} rows={5} />
+        <Rows at={`${at}.steps`} add="Add a step" max={8} blank={BLANK} sub={(x) => x.text}>
+          {(here) => <><Text at={`${here}.title`} /><Area at={`${here}.text`} rows={2} /></>}
+        </Rows>
+      </Group>
+      <Drawing at={at} p={p} where={study ? `${page}#architecture` : undefined} />
+      <Group title="Built with" text="The short list for the filters is under Basics." where={study ? `${page}#built-with` : undefined}>
+        <Rows at={`${at}.built`} add="Add a technology" max={24} blank={{ layer: LAYERS[0], name: "", text: "" }} sub={(x) => `${x.layer}: ${x.text}`}>
+          {(here) => <><Text at={`${here}.name`} /><Choice at={`${here}.layer`} options={LAYERS.map((l) => ({ value: l, label: l }))} /><Text at={`${here}.text`} /></>}
+        </Rows>
+      </Group>
+      <Group title="Looking back" where={study ? `${page}#challenges` : undefined}>
+        <Rows at={`${at}.challenges`} add="Add a challenge" max={8} blank={BLANK} sub={(x) => x.text}>
+          {(here) => <><Text at={`${here}.title`} /><Area at={`${here}.text`} /></>}
+        </Rows>
+        <Rows at={`${at}.decisions`} add="Add a decision" max={6} blank={BLANK} sub={(x) => x.text}>
+          {(here) => <><Text at={`${here}.title`} /><Area at={`${here}.text`} /></>}
+        </Rows>
         <Lines at={`${at}.results`} />
         <Lines at={`${at}.next`} rows={3} />
+      </Group>
+      <Group title="Who made it" text="Services that others run are taken from the drawing." where={study ? `${page}#role` : undefined}>
+        <Lines at={`${at}.own`} />
+        <Lines at={`${at}.team`} rows={3} />
+        <Area at={`${at}.role`} rows={2} optional />
       </Group>
       <Group title="For the guide" text="Not shown on the pages.">
         <Area at={`${at}.say`} rows={2} optional />

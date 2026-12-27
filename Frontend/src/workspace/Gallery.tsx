@@ -89,14 +89,14 @@ export function Gallery({ title, exhibits }: { title: string; exhibits: Exhibit[
         <ol className="show-rail">
           {exhibits.map((p, i) => (
             <li key={p.id} id={`project-${p.id}`} data-tint={p.tint} data-now={i === active || undefined} style={{ "--tint": p.tint } as CSSProperties}>
-              <Link className="show-screen" href={`/projects/${p.id}`} tabIndex={-1} aria-hidden draggable={false}>
+              <Link className="show-screen" href={`/projects/${p.id}`} scroll={false} tabIndex={-1} aria-hidden draggable={false}>
                 {p.shot ? <Image src={p.shot.src} alt="" width={1440} height={900} sizes="(max-width: 900px) 90vw, 44vw" draggable={false} /> : <span>{p.name}</span>}
               </Link>
               <div className="show-words">
-                <h3><Link href={`/projects/${p.id}`}>{p.name}</Link></h3>
+                <h3><Link href={`/projects/${p.id}`} scroll={false}>{p.name}</Link></h3>
                 <p>{p.summary}</p>
                 <div className="links">
-                  <Link className="btn solid" href={`/projects/${p.id}`} aria-label={`Read the ${p.name} case study`}>How it works</Link>
+                  <Link className="btn solid" href={`/projects/${p.id}`} scroll={false} aria-label={`Read the ${p.name} case study`}>How it works</Link>
                   {p.live && <a className="btn" href={p.live} aria-label={`Open ${p.name} live`}>Live site <ArrowUpRight size={17} aria-hidden /></a>}
                   {p.code && <a className="btn" href={p.code} aria-label={`${p.name} code on GitHub`}>Code <ArrowUpRight size={17} aria-hidden /></a>}
                 </div>

@@ -68,7 +68,7 @@ export function CaseStudy({ c, id, over = false }: { c: Content; id: string; ove
         {p.overview && (
           <Chapter id="overview" title="What it is">
             <p className="lead">{p.overview.what}</p>
-            <Points of={[{ title: "Who it is for", text: p.overview.who }, { title: "Why I built it", text: p.overview.why }]} />
+            <Points of={[["Who it is for", p.overview.who], ["Why I built it", p.overview.why]].flatMap(([title, text]) => (title && text ? [{ title, text }] : []))} />
           </Chapter>
         )}
         {p.problem && <Chapter id="problem" title="The problem"><p className="lead">{p.problem}</p>{p.background.length > 0 && <Points of={p.background} />}</Chapter>}

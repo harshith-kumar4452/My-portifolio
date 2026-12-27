@@ -6,6 +6,7 @@ import type { Plan } from "@/lib/content/schema";
 import { countOnce } from "@/lib/count";
 import type { Drawing } from "@/lib/diagram";
 import { reveal } from "@/lib/scroll";
+import "./architecture.css";
 
 type Kind = Plan["parts"][number]["kind"];
 type Look = { flow: number; step: number } | { part: string } | null;
@@ -32,7 +33,9 @@ function useLens() {
   const view = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), at = useRef({ k: 1, x: 0, y: 0 });
   const [zoomed, setZoomed] = useState(false);
   const put = useCallback((k: number, x: number, y: number) => {
-    const v = view.current!, w = v.clientWidth, h = v.clientHeight, size = Math.min(3, Math.max(1, k));
+    const v = view.current;
+    if (!v) return; // the page was left in the same moment
+    const w = v.clientWidth, h = v.clientHeight, size = Math.min(3, Math.max(1, k));
     at.current = { k: size, x: Math.min(0, Math.max(w - w * size, x)), y: Math.min(0, Math.max(h - h * size, y)) };
     stage.current!.style.transform = size === 1 ? "" : `translate(${at.current.x}px, ${at.current.y}px) scale(${size})`;
     setZoomed(size > 1);
@@ -89,7 +92,7 @@ const reading = (text: string) => 1900 + text.length * 52;
  * How a project is built, to look around in: every part can be opened, every line says what it carries, and a request can
  * be followed on its way there and back. The words below the drawing say the same to people who cannot see it.
  */
-export function Architecture({ id, name, plan, wide, tall, code }: { id: string; name: string; plan: Plan; wide: Drawing; tall: Drawing; code?: string }) {
+export function Architecture({ id, name, plan, wide, tall, code }: { /** Counted under this name. Without one nothing is counted. */ id?: string; name: string; plan: Plan; wide: Drawing; tall: Drawing; code?: string }) {
   const { view, stage, zoomed, zoom, show, reset } = useLens(), root = useRef<HTMLElement>(null), [look, setLook] = useState<Look>(null), [over, setOver] = useState<string | null>(null), [line, setLine] = useState<number | null>(null), [playing, setPlaying] = useState(false);
   const part = (x: string) => plan.parts.find((p) => p.id === x)!;
   const flow = look && "flow" in look ? plan.flows[look.flow] : null, k = look && "flow" in look ? look.step : 0, step = flow?.steps[k];
@@ -97,7 +100,7 @@ export function Architecture({ id, name, plan, wide, tall, code }: { id: string;
   const linkOf = (s: { from: string; to: string }) => plan.links.findIndex((l) => (l.from === s.from && l.to === s.to) || (l.from === s.to && l.to === s.from));
   const way = flow ? flow.steps.map(linkOf) : [], now = step ? way[k] : -1, back = !!step && plan.links[now].from !== step.from;
 
-  const choose = (next: Look) => { countOnce("diagram", id); setLine(null); setLook(next); setPlaying(false); };
+  const choose = (next: Look) => { if (id) countOnce("diagram", id); setLine(null); setLook(next); setPlaying(false); };
   const follow = (i: number) => { if (look && "flow" in look && look.flow === i) return choose(null); choose({ flow: i, step: 0 }); setPlaying(!matchMedia("(prefers-reduced-motion: reduce)").matches); };
   const go = (to: number) => { if (look && "flow" in look) setLook({ flow: look.flow, step: to }); };
 

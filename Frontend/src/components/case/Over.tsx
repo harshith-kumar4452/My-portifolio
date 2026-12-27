@@ -3,17 +3,27 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { getStage } from "@/workspace/bus";
-import { scrollToElement } from "@/lib/scroll";
+import { scrollToElement, scrollToPlace, timesAsked } from "@/lib/scroll";
 
 /** How many case studies are open. For a moment there are two, when one follows the other. */
 let open = 0;
 /** What had the focus on the page beneath, to give it back. */
 let before: HTMLElement | null = null;
+/** Which page lies beneath and how far it was scrolled. The browser remembers that too, but only from before the first one opened. */
+let page: { is: Element | null | undefined; at: number } = { is: null, at: 0 };
+const remember = () => { page = { is: document.querySelector("main")?.firstElementChild, at: scrollY }; };
+/** Keeps the page beneath where it was left. After a step back the browser moves it, a moment after everything else has happened. */
+function settle(frames = 20, since = timesAsked()) {
+  if (open || timesAsked() !== since || page.is !== document.querySelector("main")?.firstElementChild) return;
+  if (Math.abs(scrollY - page.at) > 1) scrollToPlace(page.at, true);
+  else if (frames) requestAnimationFrame(() => settle(frames - 1, since));
+}
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const beneath = () => document.querySelectorAll<HTMLElement>("main, .nav, .footer, .skip");
 
 function cover() {
   if (open++) return;
+  remember();
   before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   document.documentElement.dataset.covered = "";
   beneath().forEach((el) => { el.inert = true; });
@@ -28,6 +38,7 @@ function uncover() {
     beneath().forEach((el) => { el.inert = false; });
     const stage = getStage();
     if (stage) { stage.covered = false; stage.approach(null); }
+    settle();
     if (!document.activeElement || document.activeElement === document.body) before?.focus({ preventScroll: true });
   });
 }
@@ -52,6 +63,7 @@ export function Over({ id, name, children }: { id: string; name: string; childre
   const box = useRef<HTMLDivElement>(null), router = useRouter();
   const [from] = useState<"room" | "next" | "page">(() => {
     if (open) return "next";
+    if (typeof document === "undefined") return "page"; // it is also drawn ahead of time, on the server
     const stage = getStage(), card = document.querySelector(".show-rail > [data-now]");
     return stage && !calm() && stage.scene === "work" && card?.id === `project-${id}` ? "room" : "page";
   });
@@ -59,16 +71,17 @@ export function Over({ id, name, children }: { id: string; name: string; childre
   useLayoutEffect(() => {
     const el = box.current!, stage = getStage();
     cover();
-    el.focus({ preventScroll: true });
+    // Whoever asked the guide for it goes on talking to him.
+    if (!document.activeElement?.closest(".guide")) el.focus({ preventScroll: true });
     let timer = 0;
     if (stage && from === "room") {
       const r = (el.querySelector(".case-shot img") ?? el.querySelector(".case-label"))!.getBoundingClientRect();
       stage.approach(r);
-      timer = window.setTimeout(() => { stage.covered = true; }, 1500);
+      timer = window.setTimeout(() => { stage.covered = true; el.dataset.there = ""; }, 1500);
     } else if (stage) timer = window.setTimeout(() => { stage.covered = true; }, 500);
     // Going on to another project takes the row of screens along, so that the way back leads to the last one read.
     const screen = from === "next" && stage?.scene === "work" && document.getElementById(`project-${id}`);
-    if (screen) scrollToElement(screen, false, undefined, true);
+    if (screen) { scrollToElement(screen, false, undefined, true); remember(); }
     return () => { clearTimeout(timer); if (!calm()) fade(el); uncover(); };
   }, [from, id]);
 

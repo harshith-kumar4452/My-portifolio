@@ -96,6 +96,7 @@ export const BUNDLED: z.input<typeof Content> = {
       summary: "Follows a batch of produce from farmer to shelf. Its QR code opens the whole journey.",
       ...STUDIES.agrichain,
       stack: ["Next.js", "React", "TypeScript", "Firebase", "Solidity", "Tailwind CSS"],
+      shots: [{ src: "/work/agrichain.jpg", alt: "AgriChain start page, where farmers, officers, aggregators, retailers and administrators choose their role" }],
       demo: "tamper",
       code: `${GH}/Agrichain`,
     },
@@ -341,7 +342,7 @@ export const BUNDLED: z.input<typeof Content> = {
       {
         question: "How was this website built?",
         also: ["What is this site made with?", "What technology does this portfolio use?", "How was this portfolio made?", "Who made this website?"],
-        answer: "It is a Next.js site written in TypeScript. The 3D scenes use Three.js, and I was modelled and animated in Blender. The cube, the skill balls and the project demos all run in your browser.",
+        answer: "It is a Next.js site written in TypeScript. The 3D scenes use Three.js, and I was modelled and animated in Blender. The room, the cube and the project demos all run in your browser.",
       },
       {
         question: "How were you made?",

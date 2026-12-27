@@ -35,7 +35,7 @@ export default function Delay() {
           <span>{zone}, {Math.round(temperature)} of 100</span>
         </output>
         <div className="demo-bar" data-zone={zone} aria-hidden>
-          {PARTS.map(([id]) => <i key={id} data-part={id} style={{ width: `${parts[id]}%` }} />)}
+          {PARTS.map(([id]) => <i key={id} data-part={id} style={{ width: `${parts[id].toFixed(2)}%` }} />)}
         </div>
         <ul className="demo-key">
           {PARTS.map(([id, label]) => <li key={id} data-part={id}>{label} <b>{Math.round(parts[id])}</b></li>)}

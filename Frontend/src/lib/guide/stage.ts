@@ -1,6 +1,6 @@
 import type { Content, SectionId } from "@/lib/content/schema";
 import type { Director } from "@/lib/mini/director";
-import { scrollToElement, whenStill } from "@/lib/scroll";
+import { front, scrollToElement, whenStill } from "@/lib/scroll";
 import type { Call, Move, ToolName } from "./tools";
 
 /**
@@ -8,7 +8,7 @@ import type { Call, Move, ToolName } from "./tools";
  * Mini Harshith fly over and point. Works the same without him, so nothing depends on the 3D character.
  */
 export type Reach = {
-  /** Moves to another page without reloading. */
+  /** Moves to another page without reloading. A case study opens over the page, and takes the place of one that is open already. */
   go(path: string): void;
   him(): Director | null;
   /** The guide's window, so that things land in the part of the screen it leaves free. */
@@ -45,14 +45,14 @@ function aim({ tool, value = "" }: Call, c: Content): Target | null {
   const here = location.pathname;
   const home = (selector: string): Target => ({ path: "/", find: () => one(selector) });
   const project = (id: string): Target =>
-    here === `/projects/${id}` ? { find: () => one("main h1") } : here === "/projects" && one(`#project-${id}`) ? { find: () => one(`#project-${id}`) } : home(`#project-${id}`);
+    here === `/projects/${id}` ? { find: () => front().querySelector("h1") } : here === "/projects" && one(`#project-${id}`) ? { find: () => one(`#project-${id}`) } : home(`#project-${id}`);
   switch (tool) {
     case "navigate_to_section": return { ...home(`#${value}`), plain: true };
     case "show_achievements": case "show_certifications": case "show_contact": return { ...home(`#${SECTION[tool]}`), plain: true };
     case "show_project": return project(value);
     case "explain_project": {
       const featured = c.projects.find((p) => p.id === value)?.featured;
-      return featured ? { path: `/projects/${value}`, find: () => one("main h1") } : project(value);
+      return featured ? { path: `/projects/${value}`, find: () => front().querySelector("h1") } : project(value);
     }
     case "find_projects": {
       const tagged = c.projects.some((p) => p.tags.includes(value));
@@ -73,7 +73,7 @@ function aim({ tool, value = "" }: Call, c: Content): Target | null {
       find: () => one(`[data-about="${value}"]`),
     };
     // The cube lies on the desk, where a button marks it.
-    case "highlight_element": return value === "cube" ? { ...home("#home"), also: () => [...document.querySelectorAll("[data-spot=cube]")] } : HOME[value] ? home(HOME[value]) : { find: () => document.getElementById(value) };
+    case "highlight_element": return value === "cube" ? { ...home("#home"), also: () => [...document.querySelectorAll("[data-spot=cube]")] } : HOME[value] ? home(HOME[value]) : { find: () => front().querySelector(`#${value}`) };
     default: return null;
   }
 }
@@ -113,7 +113,9 @@ async function step(call: Call, passing: boolean, c: Content, reach: Reach, sign
   if (!target) return false;
   if (target.path && location.pathname !== target.path) {
     reach.go(target.path);
-    if (!(await until(() => location.pathname === target.path && one("main section, main article"), signal))) return false;
+    if (!(await until(() => location.pathname === target.path && front().querySelector("section, article"), signal))) return false;
+    // In the room the camera goes up to the project's screen first.
+    await until(() => !one(".over[data-from=room]:not([data-there])"), signal, 2500);
     // The scroll scenes are rebuilt for each page, and that changes how long it is.
     await document.fonts.ready;
     await sleep(320, signal);
@@ -144,6 +146,6 @@ export function inFront(panel: Element | null) {
   return {
     page: /^\/projects\/([a-z0-9-]+)$/.exec(location.pathname)?.[1],
     project: (near("[id^=project-]") ?? (at.some((el) => el.closest(".show")) ? one(".show-rail > [data-now]")?.id : undefined))?.slice(8),
-    section: near("main section[id]"),
+    section: near("main section[id], .over section[id]"),
   };
 }

@@ -12,7 +12,7 @@ The owner's brief of 25 December 2026. The plan is in [WORKSPACE_PLAN.md](WORKSP
 | 1 | Audit and plan | Done |
 | 2 | Whole journey in simple shapes, with the projects gallery | Done |
 | 3 | Room, light and person | In progress |
-| 4 | Case studies with interactive architecture | In progress |
+| 4 | Case studies with interactive architecture | Done |
 | 5 | Voice, lip sync, captions | |
 | 6 | Visitors, dashboard, avatar and voice in the Studio | |
 | 7 | Phones and speed | |
@@ -42,6 +42,20 @@ and stored in five groups, so the evening can pass while the page is scrolled an
 - Measured in Chrome on this laptop (Intel Iris Xe), development version, at 1440 x 900: 60 frames a second standing still and 57 while scrolling through the whole page. At phone size on the same laptop 60 and 59. One hitch of about 0.2 s on the way is still there.
 - Not checked: a physical phone.
 - The person is still a stand-in.
+
+### Phase 4: checks run
+
+Maarg, Wanderly, AgriChain, GenSathi and the Learning Hub have a full case study each: overview, problem, solution, an
+architecture drawing to explore, what it is built with, a working demo, what was hard, decisions, state, next steps and who made what.
+
+- **Opened from the room**, a case study lies over it, and closing it leads back to exactly the same place. Opened by its address it is a page of its own. Both are the same page.
+- **The drawings are drawn from data**, not pictures. Parts can be pressed, requests followed step by step, the drawing moved and enlarged, by mouse, finger or keyboard. Without JavaScript the drawing and every explanation are still there.
+- **Only what is in the code** is drawn. What is planned looks different and says so: Maarg's Route Fusion and AgriChain's contract are written, but nothing calls them yet.
+- **The guide** works inside a case study: he moves the page, marks the right heading and points at it.
+- **The Studio** has a form for every text of a case study, and an editor for the drawing with a live preview. Looked at at 1440 and 390 px.
+- 320 unit tests, 55 browser tests of the site and 26 of the Studio pass on the production build. No sideways scrolling and no page errors at 1440 x 900 and 390 x 844.
+- Found and fixed on the way: after "Next project" and closing, the room came back at the wrong project; whoever arrived directly at a section after sunset got no room at all, because a picture for the sun's shadow was missing; AgriChain's text said more than its code does.
+- Not checked: a physical phone, the hosted preview.
 
 ## Portfolio 2.0, the design before it
 
@@ -175,14 +189,3 @@ Collected here as work proceeds, and handled at the end.
 2. Supabase project, for Stage 8.
 3. OpenAI key with a spending limit, for Stage 7 voice.
 4. Vercel sign-in, and approval to replace the live site.
-
-## In progress: case studies
-
-**Case studies.** Working: five case studies with an interactive architecture drawing each, on a page of their own and opened over the room. Checked in Chrome with Maarg at 1440 x 900 and Wanderly at 390 x 844: no sideways scrolling, no page errors, and closing with Escape returns to the same place in the room.
-
-Still to do:
-- The Studio has no fields or labels for the new texts and drawings, and the names of two demos are swapped there.
-- 4 of 300 unit tests fail: three expect the old texts and the old number of featured projects, one asks for those Studio labels.
-- The guide does not know the overlay yet, so it cannot point at things inside a case study opened over the room.
-- Next reports one difference between server and browser attributes on a case study page.
-- The browser tests, the Studio tests and a production build have not been run with these changes.
