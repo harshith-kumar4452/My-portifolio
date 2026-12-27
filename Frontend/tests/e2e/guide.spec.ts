@@ -38,9 +38,13 @@ const lit = (page: Page) => page.evaluate(() => {
 });
 async function expectLit(page: Page, text: string) {
   await expect.poll(async () => (await lit(page)).marked.map((m) => m.text), { timeout: 20_000 }).toContain(text);
-  const { marked, floor } = await lit(page), it = marked.find((m) => m.text === text)!;
-  expect(it.top, "below the menu").toBeGreaterThan(60);
-  expect(it.bottom, "above the window").toBeLessThan(floor);
+  // A project's words hang under its screen in the room, so they move until the camera is there.
+  await expect(async () => {
+    const { marked, floor } = await lit(page), it = marked.find((m) => m.text === text);
+    expect(it, "still marked").toBeDefined();
+    expect(it!.top, "below the menu").toBeGreaterThan(60);
+    expect(it!.bottom, "above the window").toBeLessThan(floor);
+  }).toPass({ timeout: 5000 });
 }
 
 test("shows the best AI projects, as in the brief", async ({ page }) => {

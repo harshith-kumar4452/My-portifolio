@@ -223,23 +223,39 @@ button.version:hover strong { text-decoration: underline; text-underline-offset:
 .visits { --data: #5f7a0f; max-width: 60.5rem; }
 .visits[data-stale] > :not(.lead) { opacity: 0.45; }
 .visits section { padding: 1.6rem 0; }
+.visits section > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem 2rem; }
+.visits section > ol + .help { margin-top: 1rem; }
+.visits a { font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+.visits code { padding: 0.1em 0.35em; border-radius: 0.3rem; background: #1817150d; }
+.dates { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
+.dates label { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.dates input { width: auto; min-height: 2.4rem; padding: 0 0.7rem; border: 1px solid var(--edge); border-radius: 0.6rem; background: var(--field); font-weight: 400; }
+.ever { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; padding-top: 1.8rem; }
+.ever strong { font-size: clamp(3rem, 2.2rem + 3vw, 4.4rem); letter-spacing: -0.04em; line-height: 1.05; }
+.across { overflow-x: auto; margin-top: 0.8rem; }
+.steps { width: 100%; min-width: 33rem; border-collapse: collapse; }
+.steps :is(th, td) { padding: 0.5rem 0 0.5rem 1.2rem; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; }
+.steps :is(th, td):first-child { padding-left: 0; text-align: left; }
+.steps thead th, .steps td:nth-child(3) { font-weight: 600; }
+.steps [data-none] { color: var(--muted); font-weight: 400; }
 .visits > .help:last-child { max-width: 70ch; padding-top: 1.4rem; border-top: 1px solid var(--line); }
 .totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1.6rem 2rem; padding: 0.6rem 0 1rem; }
 .totals dt { font-weight: 600; }
-.totals dd:not(.help) { font-size: 2.6rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
+.totals dd:not(.help) { font-size: 2.3rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; white-space: nowrap; }
+.overview .totals { width: 100%; }
 .plot { position: relative; height: 15rem; margin: 2.4rem 1rem 2.4rem 3rem; border-radius: 0.3rem; }
-.plot .mark { position: absolute; inset-inline: 0; height: 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; line-height: 0; text-indent: -3rem; }
+.plot .mark { position: absolute; inset-inline: 0; height: 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; line-height: 0; text-indent: -3rem; }
 .columns { position: absolute; inset: 0; display: flex; touch-action: pan-y; }
 .columns > div { position: relative; display: flex; flex: 1 1 0; align-items: flex-end; justify-content: center; min-width: 0; padding: 0 1px; }
 .columns i { width: 100%; max-width: 24px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--data); }
 .columns [data-on] i { background: var(--ink); }
 .columns :is(b, span) { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; }
-.columns b { padding-bottom: 0.2rem; font-weight: 600; }
+.columns b { z-index: 1; margin-bottom: 0.2rem; padding: 0 0.2rem; background: var(--page); font-weight: 600; line-height: 1.2; }
 .columns span { top: calc(100% + 0.5rem); color: var(--muted); font-size: 0.9rem; }
 .tip { position: absolute; z-index: 2; padding: 0.35rem 0.8rem; border-radius: 0.5rem; background: var(--ink); color: #d8d3c7; white-space: nowrap; pointer-events: none; }
 .tip strong { margin-right: 0.35rem; color: #fff; }
 .chart summary { display: inline-block; list-style: none; }
-.chart table { width: 100%; max-width: 28rem; margin-top: 0.6rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.chart table { width: 100%; max-width: 28rem; margin-top: 0.6rem; border-collapse: collapse; }
 .chart :is(th, td) { padding: 0.4rem 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
 .chart thead th { font-weight: 600; }
 .chart td, .chart th:last-child { text-align: right; }

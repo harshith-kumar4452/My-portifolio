@@ -4,6 +4,7 @@ import {
   ArrowUp, ArrowUpRight, AudioLines, CornerDownRight, Mic, MicOff, Pause, PhoneOff, Play, SkipBack, SkipForward, SlidersHorizontal, Square, Volume2, VolumeX, X,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
 import type { Content } from "@/lib/content/schema";
@@ -75,7 +76,7 @@ export default function Guide({ face, director, ready, open, first, absent, cont
     fetch("/api/guide").then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).then(({ content, service }: { content: Content; service: { text: boolean; voice: boolean } }) => {
       if (!live) return;
       const mouth = () => director.current?.mouth;
-      const reach = { go: (path: string) => (over() ? router.replace(path, { scroll: false }) : router.push(path, { scroll: !path.startsWith("/projects/") })), him: () => director.current, panel: () => panel.current, resume: () => { countOnce("resume", "opened"); setResume(content.profile.resume); } };
+      const reach = { go: (path: string) => (over() ? router.replace(path, { scroll: false }) : router.push(path, { scroll: !path.startsWith("/projects/") })), him: () => director.current, panel: () => panel.current, resume: () => { countOnce("resume"); setResume(content.profile.resume); } };
       made = new Session({
         content, service, can: { listen: canListen(), speak: canSpeak() },
         body: {
@@ -292,7 +293,7 @@ function Said({ line, again }: { line: Line; again(): void }) {
       {(line.doing || line.did.length > 0 || line.links.length > 0) && (
         <div className="line-foot">
           {line.did.map((d) => <button key={d} type="button" title="Show me again" onClick={again}><CornerDownRight size={16} aria-hidden />{d}</button>)}
-          {line.links.map((l) => (
+          {line.links.map((l) => /^\/[\w/-]*$/.test(l.href) ? <Link key={l.href} href={l.href}>{l.label}</Link> : (
             <a key={l.href} href={l.href} {...(/^https?:/.test(l.href) && { target: "_blank", rel: "noreferrer" })}>{l.label}<ArrowUpRight size={16} aria-hidden /></a>
           ))}
         </div>

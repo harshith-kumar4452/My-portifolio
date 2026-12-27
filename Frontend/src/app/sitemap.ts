@@ -4,5 +4,5 @@ import { SITE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { projects } = visible(await getLive());
-  return ["/", "/projects", ...projects.filter((p) => p.featured).map((p) => `/projects/${p.id}`)].map((path) => ({ url: SITE_URL + path }));
+  return ["/", "/projects", ...projects.filter((p) => p.featured).map((p) => `/projects/${p.id}`), "/privacy"].map((path) => ({ url: SITE_URL + path }));
 }

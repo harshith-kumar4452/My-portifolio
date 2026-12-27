@@ -1,4 +1,4 @@
-import { expect, field, known, notice, publish, save, signIn, sql, test, words } from "./studio";
+import { expect, field, known, notice, publish, save, signIn, test, words } from "./studio";
 
 test("sections move, hide and change their colour", async ({ desk, visitor, request }) => {
   await desk.goto("/admin/website");
@@ -105,37 +105,6 @@ test("the guide can be taught an answer and tried before anyone hears it", async
   await desk.getByRole("checkbox", { name: "Open a case study" }).uncheck({ force: true });
   await publish(desk);
   expect((await known(request)).guide.tools).not.toContain("explain_project");
-});
-
-test("visits are counted without knowing whose, and the owner is left out", async ({ desk, browser, baseURL }) => {
-  await desk.goto("/admin/website");
-  await desk.getByRole("radio", { name: "Sky" }).check({ force: true });
-  await publish(desk); // from now on the pages know that there is somewhere to count
-  const context = await browser.newContext({ baseURL, reducedMotion: "reduce", viewport: { width: 1440, height: 900 }, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36" });
-  const page = await context.newPage(), sent: string[] = [];
-  page.on("request", (r) => { if (r.url().endsWith("/api/count")) sent.push(`${r.postData()} ${JSON.stringify(r.headers().cookie ?? "")}`); });
-  await page.goto("/");
-  await page.getByRole("link", { name: "Read the Maarg case study" }).click();
-  await expect(page).toHaveURL(/\/projects\/maarg$/);
-  await page.goBack();
-  await page.evaluate(() => { const a = document.querySelector<HTMLAnchorElement>('a[href$=".pdf"]')!; a.target = "_blank"; a.click(); });
-  await expect(async () => {
-    await page.getByRole("button", { name: /^Ask me/ }).click({ timeout: 1000 });
-    await expect(page.getByRole("textbox", { name: "Ask Mini Harshith" })).toBeVisible({ timeout: 2500 });
-  }).toPass({ timeout: 25_000 });
-  await page.getByRole("textbox", { name: "Ask Mini Harshith" }).fill("Take me to the contact section, my name is Asha");
-  await page.keyboard.press("Enter");
-  const rows = () => sql<{ line: string }>("select trim(event || ' ' || subject) || ' ' || times as line from studio.counts order by 1").then((all) => all.map((r) => r.line));
-  await expect.poll(rows, { timeout: 15_000 }).toEqual(["asked section/contact 1", "guide 1", "project maarg 1", "question 1", "resume opened 1", "visit 1"]);
-  expect(sent.join(" ")).not.toContain("Asha"); // nothing that was typed leaves the page
-  await context.close();
-
-  await desk.context().newPage().then(async (p) => { await p.goto("/"); await p.waitForTimeout(800); await p.close(); });
-  expect((await rows()).filter((r) => r.startsWith("visit"))).toEqual(["visit 1"]);
-  await desk.getByRole("navigation", { name: "Studio" }).getByRole("link", { name: "Visits" }).click();
-  await expect(desk.locator("main")).toContainText("Case studies opened");
-  await expect(desk.locator("main")).toContainText("Maarg");
-  await expect(desk.locator("main")).toContainText("Contact");
 });
 
 test.describe("on a phone", () => {

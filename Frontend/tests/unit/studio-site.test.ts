@@ -70,37 +70,76 @@ describe("counting", () => {
   const count = async (body: unknown, headers?: Record<string, string>) => { const { POST } = await import("@/app/api/count/route"), r = await POST(from("/api/count", body, headers)); expect(r.status).toBe(204); return kept(); };
   const kept = async () => (await base.db.query<{ line: string }>("select event || ' ' || subject || ' ' || times as line from studio.counts order by 1")).rows.map((r) => r.line);
 
-  it("adds one to the day’s number, and keeps nothing else", async () => {
-    await count({ event: "visit", subject: "" });
-    await count({ event: "visit", subject: "" });
-    await count({ event: "project", subject: "maarg" });
-    await count({ event: "resume", subject: "downloaded" });
-    expect(await count({ event: "asked", subject: "section/contact" })).toEqual(["asked section/contact 1", "project maarg 1", "resume downloaded 1", "visit  2"]);
+  const told = (...events: [string, string, number?][]) => ({ events: events.map(([event, subject, times = 1]) => [event, subject, times]) }), VISIT = told(["visit", ""]);
+
+  it("adds to the day’s sums, and keeps nothing else", async () => {
+    await count(told(["visit", ""], ["visitor", "new"], ["source", "linkedin"], ["device", "phone"], ["view", "home"], ["section", "about"]), { "x-vercel-ip-country": "IN" });
+    await count(told(["visit", ""], ["visitor", "3"], ["source", "resume"], ["device", "computer"], ["seconds", "", 95]), { "x-vercel-ip-country": "nowhere" });
+    await count(told(["project", "maarg"], ["seen", "maarg"], ["diagram", "maarg"], ["code", "maarg"], ["demo", "wanderly"], ["seconds", "", 5]));
+    expect(await count(told(["asked", "section/contact"], ["resume", ""], ["download", ""], ["link", "github"], ["view", "maarg"], ["view", "privacy"]))).toEqual([
+      "asked section/contact 1", "browser chrome 2", "code maarg 1", "country IN 1", "demo wanderly 1", "device computer 1", "device phone 1", "diagram maarg 1", "download  1", "link github 1", "project maarg 1",
+      "resume  1", "seconds  100", "section about 1", "seen maarg 1", "source linkedin 1", "source resume 1", "view home 1", "view maarg 1", "view privacy 1", "visit  2", "visitor 3 1", "visitor new 1",
+    ]);
     const columns = (await base.db.query<{ name: string }>("select column_name as name from information_schema.columns where table_schema = 'studio' and table_name = 'counts' order by 1")).rows.map((r) => r.name);
     expect(columns).toEqual(["day", "event", "subject", "times"]);
   });
 
   it("takes only what exists on the site", async () => {
-    for (const body of [{ event: "project", subject: "nothing" }, { event: "visit", subject: "x" }, { event: "asked", subject: "project/nothing" }, { event: "asked", subject: "constructor/x" }, { event: "hello", subject: "" }, { event: "visit" }, { event: "visit", subject: "", more: 1 }, "x".repeat(300)]) {
-      expect(await count(body), JSON.stringify(body)).toEqual([]);
-    }
+    const wrong = [
+      told(["project", "nothing"]), told(["visit", "x"]), told(["asked", "project/nothing"]), told(["asked", "constructor/x"]), told(["asked", "constructor"]), told(["hello", ""]), told(["view", "nothing"]), told(["section", "nothing"]), told(["link", "elsewhere"]),
+      told(["browser", "chrome"]), told(["country", "IN"]), told(["kept", "question"]), told(["question", "", 2]), told(["seconds", "", 0]), told(["seconds", "", 4000]), told(["seconds", "", 1.5]),
+      told(["visitor", "new"]), told(["source", "linkedin"]), told(["device", "phone"]), // only with a visit
+      { events: [] }, { events: [["visit"]] }, { ...VISIT, more: 1 }, { event: "visit", subject: "" }, told(...Array.from({ length: 41 }, (): [string, string] => ["question", ""])), "x".repeat(5000),
+    ];
+    for (const body of wrong) expect(await count(body), JSON.stringify(body).slice(0, 90)).toEqual([]);
+    // What is right in a message counts all the same, and the beginning of a visit only once.
+    expect(await count(told(["visit", ""], ["visit", ""], ["visitor", "new"], ["visitor", "7"], ["source", "<script>"], ["device", "fridge"], ["project", "nothing"]))).toEqual(["browser chrome 1", "visit  1", "visitor new 1"]);
   });
 
   it("leaves out robots, other sites, the owner and trial copies of the site", async () => {
-    const visit = { event: "visit", subject: "" };
-    for (const agent of ["Googlebot/2.1", "HeadlessChrome/140", "Mozilla/5.0 Chrome-Lighthouse"]) expect(await count(visit, { "user-agent": agent })).toEqual([]);
-    expect(await count(visit, { origin: "https://elsewhere.test" })).toEqual([]);
-    expect(await count(visit, { cookie: "sb-abc-auth-token.0=x" })).toEqual([]);
+    for (const agent of ["Googlebot/2.1", "HeadlessChrome/140", "Mozilla/5.0 Chrome-Lighthouse"]) expect(await count(VISIT, { "user-agent": agent })).toEqual([]);
+    expect(await count(VISIT, { origin: "https://elsewhere.test" })).toEqual([]);
+    expect(await count(VISIT, { cookie: "sb-abc-auth-token.0=x" })).toEqual([]);
     vi.stubEnv("VERCEL_ENV", "preview");
-    expect(await count(visit)).toEqual([]);
+    expect(await count(VISIT)).toEqual([]);
     vi.unstubAllEnvs();
     await publish({ site: { ...content.bundled.site, counting: false } });
-    expect(await count(visit)).toEqual([]);
+    expect(await count(VISIT)).toEqual([]);
   });
 
   it("cannot be filled up by one visitor", async () => {
-    for (let i = 0; i < 125; i++) await count({ event: "visit", subject: "" }, { "x-forwarded-for": "10.9.9.9" });
-    expect(await kept()).toEqual(["visit  120"]);
+    const same = { "x-forwarded-for": "10.9.9.9" };
+    for (let i = 0; i < 45; i++) await count(told(["visit", ""], ["question", ""]), same);
+    expect(await kept()).toEqual(["browser chrome 40", "question  45", "visit  40"]);
+    for (let i = 0; i < 200; i++) await count(told(["question", ""]), same);
+    expect(await kept()).toContain("question  240");
+  });
+
+  it("does not matter to the visitor when the database is away", async () => {
+    vi.stubEnv("SUPABASE_URL", "http://127.0.0.1:9");
+    expect(await count(VISIT)).toEqual([]);
+    const { GET } = await import("@/app/api/numbers/route");
+    expect((await GET()).status).toBe(204);
+  });
+});
+
+describe("the number that everybody may see", () => {
+  const seen = async () => { const { GET } = await import("@/app/api/numbers/route"); return (await GET()).json(); };
+  const visitors = (n: number) => base.db.query("insert into studio.counts (day, event, subject, times) values (current_date - 5, 'visitor', 'new', $1), (current_date, 'visitor', '4', 50)", [n]); // fifty of them came back
+  const set = (visitors: string, counting = true) => publish({ site: { ...content.bundled.site, visitors, counting } });
+
+  it("is the number of people, and only shown as the owner wants it", async () => {
+    await visitors(99);
+    expect(await seen()).toEqual({ questions: 0 }); // from a hundred on, unless the owner says otherwise
+    await set("always");
+    expect(await seen()).toEqual({ questions: 0, visitors: 99 });
+    await base.db.query("update studio.counts set times = 100 where subject = 'new'");
+    await set("hundred");
+    expect(await seen()).toEqual({ questions: 0, visitors: 100 });
+    await set("never");
+    expect(await seen()).toEqual({ questions: 0 });
+    await set("always", false);
+    expect(await seen()).toEqual({ questions: 0 });
   });
 });
 

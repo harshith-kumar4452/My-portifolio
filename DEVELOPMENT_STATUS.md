@@ -15,8 +15,9 @@ The owner's brief of 25 December 2026. The plan is in [WORKSPACE_PLAN.md](WORKSP
 | 3 | Room, light and Mini Harshith in it | Done |
 | 4 | Case studies with interactive architecture | Done |
 | 5 | Voice, lip sync, captions | Done |
-| 5b | A box for questions: what a visitor writes becomes a paper and drops into a jar | Done. The owner reads them in the Studio once phase 6 is there |
-| 6 | Visitors, dashboard, avatar, voice and questions in the Studio | |
+| 5b | A box for questions: what a visitor writes becomes a paper and drops into a jar | Done |
+| 6 | Visitors: counting, the owner's numbers, the public number, a privacy page | Done |
+| 6b | Messages, avatar and voice in the Studio | |
 | 7 | Phones and speed, and the owner's 20 points as a repeatable check | |
 | 8 | Tests, three review rounds, report | |
 
@@ -105,6 +106,20 @@ itself twice and drop into it.
 - **Tests:** 387 unit tests. In Chrome, on a production build: 8 for the jar, 29 exploring, 11 guide, 11 character, 16 narration, 6 voice call, 2 pages, 29 in the Studio. Seven of these failed in the full run and passed when repeated: six because of the clock above, and one voice call that took longer than 20 seconds to connect while a second test browser was running.
 - Not checked: a real database (only the stand-in), a physical phone. On a phone held sideways the words cover most of the jar.
 
+### Phase 6: visitors
+
+The Studio shows how many people came to the site, for today, 7, 30 or 90 days, 12 months or any other dates.
+
+- **What the owner sees**: all visitors so far, new and returning ones, visits, pages, time per visit, case studies opened, résumé opened, questions and messages, each compared with the same number of days before. A chart by day, week or month, and the same numbers as a table. For every project how many saw it, opened it, used its drawing, its demo, its live site and its code. Sections, pages, sources, devices, browsers, countries, links, and what was done with Mini Harshith.
+- **What a visitor sees**: "1,204 visitors so far" in the footer, once there are 100. The number comes from the database and is at most a minute old. The owner chooses "always", "from 100" or "never".
+- **Nobody is identified.** No cookie, no address, no number for a person. The privacy page at `/privacy` says what is counted and kept, and changes with what is switched on.
+- **How different people are counted without knowing them** is described in the plan. It was checked against a simulated 300 people over 120 days: for every stretch of days tried, the formula gives exactly the number of different people, also when counting began after some of them had already been there.
+- **Not counted**: robots, the owner, test versions, and browsers that send Do Not Track or Global Privacy Control. One address can report 40 visits an hour at most.
+- **If the counting fails**, or the database does, the page does not notice.
+- Tests: the counting rules, the endpoint, the database functions and the whole way through a browser, from a visit to the number in the Studio. All 431 unit tests pass, and all 114 browser tests on a production build. One of those, a guide test, failed once in the full run because it measured a project's words while the camera was still on its way. It passes alone, and now waits for the camera.
+- Found and fixed on the way: a page fetched in advance counted before anybody saw it; the footer's number could never appear, because an empty hidden element is never "in sight"; people whose last visit was before the counting began were missing from the sum.
+- Not checked: a real Supabase project, the country (only the hosting service knows it, so it is tested with made-up requests).
+
 ## Portfolio 2.0, the design before it
 
 Complete on `feat/portfolio-2`, which stays as the backup. Its content, guide and Studio are the ground the workspace stands on.
@@ -137,7 +152,7 @@ guide and Studio made here.
 | Character | The owner's own Mini Harshith design, rebuilt in named pieces by Python scripts in Blender 5.3 | The website can recolour each part and change what he wears. Repeatable, and works on a laptop without a graphics card. |
 | Content | One published-content module with one zod schema, read by pages, guide and (Stage 8) the studio | The guide cannot drift from the site. |
 | Database | Supabase (Postgres, Auth, Storage) with row level security | As briefed. The site falls back to bundled content when it is not configured. |
-| Contact form | Keep the existing MongoDB endpoint | It works in production. |
+| Contact form | Into the Studio's inbox. MongoDB still works for whoever has set it up | One place for the owner to read everything. |
 | Guide | Allowlisted, validated tools. Rule-based first, language model when a key is present | Works with no key and no cost. The model can never call anything outside the list. |
 | LangGraph | Not used unless guided tours outgrow a small state machine | The brief asks to avoid unnecessary frameworks. |
 | Voice | Browser speech first. OpenAI Realtime once a key and spending limit exist | Free fallback, no surprise bills. |
@@ -236,4 +251,4 @@ Collected here as work proceeds, and handled at the end.
 1. An up-to-date résumé.
 2. Supabase project, for Stage 8.
 3. OpenAI key with a spending limit, for Stage 7 voice.
-4. Vercel sign-in, and approval to replace the live site.
+4. Approval before later phases go live.

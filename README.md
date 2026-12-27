@@ -44,6 +44,11 @@ can be brought back. It keeps them in a [Supabase](https://supabase.com) project
    `SUPABASE_SECRET_KEY`. All three are under **Settings, API Keys** in Supabase. The secret key belongs nowhere else.
 7. Deploy again, and open `/admin`.
 
+**Visitors.** From then on the Studio counts them, under *Visits*. Your own visits are left out while you are signed in. The
+number of visitors so far appears in the footer once there are 100; *Website* has the switch for it. To see where people come
+from, end the address you hand out with a name of your choice: `https://your-site/?from=resume`. What is counted, and that
+nobody can be recognised by it, is explained to visitors at `/privacy`.
+
 A forgotten password is reset in Supabase, under Authentication. If the database cannot be reached, visitors keep seeing
 the site.
 

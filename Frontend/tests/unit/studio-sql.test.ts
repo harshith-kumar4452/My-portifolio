@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { arrive, dayAt, type Memory } from "@/lib/visit";
 import { open } from "../../supabase/local/database.mjs";
 
 /** The real migration, run on a real Postgres, tried by everyone who could try it. */
@@ -22,7 +23,7 @@ beforeAll(async () => {
   owner = { role: "authenticated", sub: await base.person("owner@studio.test", true) };
   stranger = { role: "authenticated", sub: await base.person("stranger@studio.test") };
   await base.call(owner, "studio_save", { content: { secret: "draft" } });
-  await base.call(server, "site_count", { event: "visit" });
+  await base.call(server, "site_count", { list: [{ event: "visit", subject: "", times: 1 }] });
   await base.call(owner, "studio_file_add", { path: "cv-0123456789ab.pdf", kind: "document", name: "CV", bytes: 10 });
 }, 60_000);
 
@@ -107,12 +108,63 @@ describe("the draft", () => {
 });
 
 describe("counts and limits", () => {
+  const day = (n: number) => new Date(Date.parse("2027-01-01") + n * 864e5).toISOString().slice(0, 10);
+  const count = (...list: [event: string, subject: string, times: number][]) => base.call(server, "site_count", { list: list.map(([event, subject, times]) => ({ event, subject, times })) });
+
   it("add up by day, event and subject", async () => {
-    for (const subject of ["maarg", "maarg", "wanderly"]) await base.call(server, "site_count", { event: "project", subject });
-    const seen = await base.call(owner, "studio_counts", { since: "2020-01-01" });
-    expect(seen.map(({ event, subject, times }: Record<string, unknown>) => [event, subject, times])).toEqual(expect.arrayContaining([["visit", "", 1], ["project", "maarg", 2], ["project", "wanderly", 1]]));
-    expect(await base.call(owner, "studio_counts", { since: "2999-01-01" })).toEqual([]);
-    expect(await answer(base.call(server, "site_count", { event: "DROP TABLE" }))).toBe("23514");
+    await count(["project", "maarg", 1], ["seconds", "", 40], ["project", "maarg", 1], ["project", "wanderly", 1]);
+    await count(["seconds", "", 25], ["visitor", "new", 1], ["visitor", "12", 1]);
+    const now = dayAt(Date.now()), all = await base.call(owner, "studio_numbers", { spans: [{ a: "2020-01-01", b: "2020-01-31" }, { a: now, b: now }] });
+    expect(all).toEqual({ // who was last here twelve days ago was here before the counting began, so nobody has counted them yet
+      all: { visit: 1, project: 3, seconds: 65, visitor: 2, new: 1 }, before: { visitor: 0, new: 0 }, columns: [{ visitor: 0, new: 0 }, { visit: 1, project: 3, seconds: 65, visitor: 2, new: 1 }],
+      subjects: [["project", "maarg", 2], ["project", "wanderly", 1]], ever: 2, since: now,
+    });
+    for (const [event, subject, times] of [["DROP TABLE", "", 1], ["visit", "", 0], ["visit", "", -5], ["visitor", "yes", 1], ["visitor", "0", 1], ["visit", "x".repeat(61), 1]] as const) expect(await answer(count([event, subject, times])), event).toBe("23514");
+  });
+
+  it("know how many different people came, without knowing one of them", async () => {
+    await base.db.query("truncate studio.counts");
+    let seed = 11;
+    const random = () => ((seed = (seed * 48271) % 2147483647) / 2147483647), people: string[][] = [], sums = new Map<string, number>();
+    for (let p = 0; p < 300; p++) {
+      const often = random() ** 3, days: string[] = [];
+      let memory: Memory | null = null;
+      for (let d = 0; d < 100; d++) if (random() < often * 0.5) {
+        const a = arrive(memory, Date.parse(day(d)) + 6 * 36e5);
+        memory = a.memory; days.push(day(d));
+        sums.set(`${day(d)} ${a.gap}`, (sums.get(`${day(d)} ${a.gap}`) ?? 0) + 1);
+      }
+      people.push(days);
+    }
+    for (const [key, n] of sums) await base.db.query("insert into studio.counts (day, event, subject, times) values ($1, 'visitor', $2, $3)", [...key.split(" "), n]);
+    const truth = (a: string, b: string) => people.filter((days) => days.some((x) => x >= a && x <= b)).length;
+    const spans = Array.from({ length: 6 }, (_, i) => ({ a: day(40 + i * 7), b: day(46 + i * 7) })), got = await base.call(owner, "studio_numbers", { spans });
+    expect(got.all.visitor).toBe(truth(day(40), day(81)));
+    expect(got.before.visitor).toBe(truth(day(-2), day(39)));
+    expect(got.columns.map((c: { visitor: number }) => c.visitor)).toEqual(spans.map(({ a, b }) => truth(a, b)));
+    expect(got.all.new).toBe(people.filter((days) => days[0] >= day(40) && days[0] <= day(81)).length);
+    expect(got.ever).toBe(people.filter((days) => days.length).length);
+    expect((await base.call(server, "site_numbers")).visitors).toBe(got.ever);
+    expect(got.all.visitor).toBeGreaterThan(50);
+
+    // The same people, but the counting begins only on the thirtieth day. Whoever comes back after that is still somebody the numbers do not know.
+    await base.db.query("delete from studio.counts where day < $1", [day(30)]);
+    const late = await base.call(owner, "studio_numbers", { spans: [{ a: day(20), b: day(50) }] });
+    expect(late.all.visitor).toBe(truth(day(30), day(50)));
+    expect(late.ever).toBe(truth(day(30), day(99)));
+    expect(late.since).toBe(day(30));
+    await base.db.query("truncate studio.counts");
+  });
+
+  it("add new sources together once a day has sixty of them", async () => {
+    await count(...Array.from({ length: 40 }, (_, i): [string, string, number] => ["source", `a${i}.test`, 1]));
+    await count(...Array.from({ length: 40 }, (_, i): [string, string, number] => ["source", `b${i}.test`, 1]));
+    await count(...Array.from({ length: 30 }, (_, i): [string, string, number] => ["source", `c${i}.test`, 1]), ["source", "a1.test", 1]);
+    const { subjects, all } = await base.call(owner, "studio_numbers", { spans: [{ a: dayAt(Date.now()), b: dayAt(Date.now()) }] });
+    expect(all.source).toBe(111);
+    expect(subjects).toHaveLength(81); // two full messages, and then one name for all the others
+    expect(subjects.slice(0, 2)).toEqual([["source", "other", 30], ["source", "a1.test", 2]]);
+    await base.db.query("truncate studio.counts");
   });
 
   it("count a use against every limit, or against none", async () => {

@@ -34,9 +34,9 @@ export async function readPublished() {
 }
 
 export const keepStored = (letter: { kind: string; body: string; name: string; email: string }) => ask<null>("site_keep", letter);
-/** The two numbers that visitors may see. */
+/** How many visitors and questions there have been so far. */
 export const readNumbers = () => ask<{ visitors: number; questions: number }>("site_numbers");
-export const addCount = (event: string, subject: string) => ask<null>("site_count", { event, subject });
+export const addCounts = (list: { event: string; subject: string; times: number }[]) => ask<null>("site_count", { list });
 export const spendStored = (limits: { key: string; most: number; minutes: number }[]) => ask<boolean>("site_spend", { limits });
 
 /** Where the public copy of an uploaded file is. */

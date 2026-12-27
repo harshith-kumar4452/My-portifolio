@@ -76,13 +76,17 @@ create table studio.inbox (
   sent_at timestamptz not null default now()
 );
 
-/** How often something happened on a day. Nothing about who did it. */
+/**
+ * How often something happened on a day, and nothing about who did it. The event "visitor" is counted on somebody's first
+ * visit of a day, under the number of days since their last one, or "new". Their browser remembers that, not this table.
+ */
 create table studio.counts (
   day date not null,
   event text not null check (event ~ '^[a-z]{2,20}$'),
   subject text not null default '' check (char_length(subject) <= 60),
-  times integer not null default 1,
-  primary key (day, event, subject)
+  times integer not null check (times > 0),
+  primary key (day, event, subject),
+  check (event <> 'visitor' or subject ~ '^(new|[1-9][0-9]{0,3})$')
 );
 
 /** How much of a limit has been used. Keys hold one-way codes, never addresses, and rows go away soon after they end. */
@@ -245,12 +249,51 @@ begin
   delete from studio.inbox i where i.id = studio_inbox_remove.id;
 end $$;
 
-/** The daily totals since a day, as one value: Supabase cuts lists of rows off at a thousand without saying so. */
-create function public.studio_counts(since date) returns jsonb
+/**
+ * How many different visitors came from one day to another. Everybody is counted once, on the first of their days in that
+ * time: that is the day on which their last visit lies before it began, or on which they were new. Who was last here
+ * before the counting began is not in the numbers yet, so nothing earlier than that is looked at. Without a first day, it
+ * is everybody since then.
+ */
+create function studio.visitors(a date, b date) returns bigint
+language sql stable set search_path = '' as $$
+  select coalesce(sum(c.times), 0)::bigint from studio.counts c, (select greatest(a, min(d.day)) as a from studio.counts d where d.event = 'visitor') first
+  where c.event = 'visitor' and c.day between first.a and b and case c.subject when 'new' then true else c.subject::integer > c.day - first.a end
+$$;
+
+/** How often each thing happened from one day to another. "visitor" is the number of different visitors, "new" those who had never been here. */
+create function studio.sums(a date, b date) returns jsonb
+language sql stable set search_path = '' as $$
+  select coalesce((select jsonb_object_agg(x.event, x.times) from
+      (select c.event, sum(c.times) as times from studio.counts c where c.day between a and b and c.event <> 'visitor' group by c.event) x), '{}')
+    || jsonb_build_object('visitor', studio.visitors(a, b),
+      'new', (select coalesce(sum(c.times), 0) from studio.counts c where c.day between a and b and c.event = 'visitor' and c.subject = 'new'))
+$$;
+
+revoke all on function studio.visitors(date, date), studio.sums(date, date) from public;
+grant execute on function studio.visitors(date, date), studio.sums(date, date) to authenticated;
+grant execute on function studio.visitors(date, date) to service_role;
+
+/**
+ * The numbers for a stretch of days, which "spans" cuts into the columns of a chart: [{"a": "2027-01-01", "b": "2027-01-07"}].
+ * It returns the sums of all of it, of just as many days before, and of each column, what exactly was opened, read and
+ * pressed, and how many visitors there have ever been, since when.
+ */
+create function public.studio_numbers(spans jsonb) returns jsonb
 language plpgsql stable set search_path = '' as $$
+declare a date; b date;
 begin
   perform studio.must_own();
-  return (select coalesce(jsonb_agg(to_jsonb(c) order by c.day), '[]') from studio.counts c where c.day >= since);
+  select min(s.a), max(s.b) into a, b from jsonb_to_recordset(spans) as s (a date, b date);
+  return jsonb_build_object(
+    'all', studio.sums(a, b),
+    'before', studio.sums(a - (b - a + 1), a - 1),
+    'columns', (select coalesce(jsonb_agg(studio.sums(s.a, s.b) order by s.a), '[]') from jsonb_to_recordset(spans) as s (a date, b date)),
+    'subjects', (select coalesce(jsonb_agg(jsonb_build_array(x.event, x.subject, x.times) order by x.times desc, x.subject), '[]') from
+      (select c.event, c.subject, sum(c.times) as times from studio.counts c where c.day between a and b and c.subject <> '' and c.event <> 'visitor' group by c.event, c.subject) x),
+    'ever', studio.visitors(null, 'infinity'),
+    'since', (select min(c.day) from studio.counts c)
+  );
 end $$;
 
 -- For the site's server ---------------------------------------------------------------------------------------------
@@ -259,11 +302,25 @@ end $$;
 create function public.site_content() returns jsonb
 language sql stable set search_path = '' as $$ select v.content from studio.versions v order by v.id desc limit 1 $$;
 
-/** Adds one to today's count. Days follow the clock in Hyderabad, where the owner reads them. */
-create function public.site_count(event text, subject text default '') returns void
+/**
+ * Adds to today's counts: [{"event": "section", "subject": "about", "times": 1}]. Days follow the clock in Hyderabad, where
+ * the owner reads them. Where visitors come from is the one name that somebody else could make up. So once a day has sixty
+ * of them, new ones are counted together.
+ */
+create function public.site_count(list jsonb) returns void
 language sql set search_path = '' as $$
-  insert into studio.counts as c (day, event, subject) values ((now() at time zone 'Asia/Kolkata')::date, site_count.event, site_count.subject)
-  on conflict (day, event, subject) do update set times = c.times + 1
+  with today as (select (now() at time zone 'Asia/Kolkata')::date as day),
+  told as (
+    select x.event, x.times, case when x.event = 'source'
+        and not exists (select 1 from studio.counts k, today t where k.day = t.day and k.event = 'source' and k.subject = x.subject)
+        and (select count(*) from studio.counts k, today t where k.day = t.day and k.event = 'source') >= 60
+      then 'other' else x.subject end as subject
+    from jsonb_to_recordset(list) as x (event text, subject text, times integer)
+  )
+  insert into studio.counts as c (day, event, subject, times)
+  select t.day, o.event, o.subject, sum(o.times) from told o, today t group by t.day, o.event, o.subject
+  order by o.event, o.subject -- always in the same order, so that two requests can never wait for each other
+  on conflict (day, event, subject) do update set times = c.times + excluded.times
 $$;
 
 /** Puts something into the inbox. It is counted as well, so the jar can say how many questions there were, whatever becomes of them. */
@@ -271,14 +328,13 @@ create function public.site_keep(kind text, body text, name text default '', ema
 language plpgsql set search_path = '' as $$
 begin
   insert into studio.inbox (kind, body, name, email) values (site_keep.kind, site_keep.body, site_keep.name, site_keep.email);
-  perform public.site_count('kept', site_keep.kind);
+  perform public.site_count(jsonb_build_array(jsonb_build_object('event', 'kept', 'subject', site_keep.kind, 'times', 1)));
 end $$;
 
 /** The two numbers that visitors may see: how many have been here, and how many questions are in the jar. */
 create function public.site_numbers() returns jsonb
 language sql stable set search_path = '' as $$
-  select jsonb_build_object('visitors', coalesce(sum(c.times) filter (where c.event = 'visitor'), 0), 'questions', coalesce(sum(c.times) filter (where c.event = 'kept'), 0))
-  from studio.counts c where (c.event, c.subject) in (('visitor', 'new'), ('kept', 'question'))
+  select jsonb_build_object('visitors', studio.visitors(null, 'infinity'), 'questions', (select coalesce(sum(c.times), 0) from studio.counts c where c.event = 'kept' and c.subject = 'question'))
 $$;
 
 /**

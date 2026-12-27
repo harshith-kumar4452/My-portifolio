@@ -12,6 +12,7 @@ import { Content, Id } from "@/lib/content/schema";
 import { services } from "@/lib/guide/brief";
 import { consult } from "@/lib/guide/model";
 import { spend, visitor } from "@/lib/limits";
+import type { Counted } from "@/studio/visits";
 import { address, publicKey } from "./database";
 import { lend, openStudio, owner, signedIn, type Owner } from "./owner";
 import { inspect, KINDS, MB, type Kind, type StoredFile } from "./uploads";
@@ -228,8 +229,8 @@ export async function tryModel(content: unknown, question: string, page?: string
 
 // Visits ------------------------------------------------------------------------------------------------------------
 
-export type Count = { day: string; event: string; subject: string; times: number };
-/** The daily totals since a day, written 2026-12-25. */
-export async function counts(since: string) {
-  return asOwner<{ counts: Count[] }>(async ({ db }) => ({ ok: true, counts: must(await db.rpc("studio_counts", { since: z.iso.date().parse(since) })) as Count[] }));
+const Spans = z.array(z.strictObject({ a: z.iso.date(), b: z.iso.date() }).refine((s) => s.a <= s.b)).min(1).max(80);
+/** What was counted in the days from "a" to "b" of each of these, written 2026-12-25. They touch, and are the columns of a chart. */
+export async function numbers(spans: { a: string; b: string }[]) {
+  return asOwner<{ numbers: Counted }>(async ({ db }) => ({ ok: true, numbers: must(await db.rpc("studio_numbers", { spans: Spans.parse(spans) })) as Counted }));
 }

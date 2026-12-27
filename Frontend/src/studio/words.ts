@@ -114,6 +114,7 @@ const WORDS: Record<string, [label: string, help?: string]> = {
   "site.character": ["Mini Harshith", "He comes out when a visitor opens his window. Visitors can also hide him for themselves."],
   "site.guide": ["AI guide", "The “Ask me” button and its window."],
   "site.counting": ["Count visits", "Totals only. Nothing about who the visitor is, and nothing they typed or said."],
+  "site.visitors": ["Show the number of visitors on the site", "At the foot of every page: “1,204 visitors so far”. Everybody is counted once, however often they come."],
 
   "guide": ["Guide"],
   "guide.greeting": ["First words in his window"],

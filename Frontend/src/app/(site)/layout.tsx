@@ -11,6 +11,7 @@ import { PreviewBar } from "@/components/PreviewBar";
 import { Voice } from "@/components/voice/Voice";
 import { hubot, mona } from "@/fonts";
 import { getContent, visible } from "@/lib/content";
+import { watched } from "@/lib/count";
 import { ACCENTS } from "@/lib/content/schema";
 import { SITE_URL } from "@/lib/site";
 import { connected } from "@/lib/studio/database";
@@ -51,12 +52,12 @@ export default async function RootLayout({ children, over }: { children: React.R
         <Experience />
         <Nav items={[{ id: "home", label: "Home" }, ...c.sections.filter((x) => x.menu).map(({ id, label }) => ({ id, label }))]} voice={c.voice.on} />
         <main id="main">{children}</main>
-        <Footer profile={c.profile} />
+        <Footer profile={c.profile} visitors={site.counting && site.visitors !== "never" && connected()} />
         {/* A case study that was opened from another page of the site lies over that page. */}
         {over}
         {c.voice.on && <Voice lines={linesOf(c)} note={c.voice.note} face={c.avatar.face} />}
         {(site.character || site.guide) && <MiniHarshith avatar={c.avatar} character={site.character} guide={site.guide} />}
-        {previewing ? <PreviewBar draft={!!(await draftForPreview())} /> : site.counting && connected() && <Counter resume={c.profile.resume} />}
+        {previewing ? <PreviewBar draft={!!(await draftForPreview())} /> : site.counting && connected() && <Counter links={watched(c)} />}
       </body>
     </html>
   );

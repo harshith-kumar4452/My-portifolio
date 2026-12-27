@@ -4,7 +4,7 @@ import { complete } from "@/lib/content/complete";
 import { Content, type Project } from "@/lib/content/schema";
 import { inspect } from "@/lib/studio/uploads";
 import { clear, counterpart, get, idFor, insert, keyOf, move, put, same, without } from "@/studio/paths";
-import { ranked, scale, spans, total } from "@/studio/visits";
+import { lasting, NAMES, ranked, scale, spans, stretch, times } from "@/studio/visits";
 import { changes, hasWords, pageOf, placeOf } from "@/studio/words";
 
 const edited = (at: string, value: unknown) => put(bundled, at, value);
@@ -144,24 +144,31 @@ describe("uploaded files", () => {
 });
 
 describe("visits", () => {
-  const row = (day: string, times: number, event = "visit", subject = "") => ({ day, event, subject, times });
-
   it("cuts time into days, weeks and months that touch and do not overlap", () => {
-    for (const range of ["week", "month", "quarter", "year"] as const) {
-      const list = spans(range, "2026-03-01"), next = (day: string) => new Date(Date.parse(day) + 864e5).toISOString().slice(0, 10);
-      list.forEach((s, i) => { if (i) expect(s.from).toBe(next(list[i - 1].to)); });
-      expect(list.at(-1)!.from <= "2026-03-01" && list.at(-1)!.to >= "2026-03-01").toBe(true);
+    const end = "2026-03-01", next = (day: string) => new Date(Date.parse(day) + 864e5).toISOString().slice(0, 10);
+    for (const [from, to, by, n] of [
+      [...stretch("today", end), "day", 1], [...stretch("week", end), "day", 7], [...stretch("month", end), "day", 30], [...stretch("quarter", end), "week", 13], [...stretch("year", end), "month", 12],
+      ["2026-01-10", "2026-02-23", "day", 45], ["2026-01-10", "2026-02-24", "week", 7], ["2024-01-15", "2026-03-01", "month", 27],
+    ] as const) {
+      const cut = spans(from, to);
+      expect([cut.by, cut.list.length, cut.list[0].from, cut.list.at(-1)!.to]).toEqual([by, n, from, to]);
+      cut.list.forEach((s, i) => { expect(s.from <= s.to).toBe(true); if (i) expect(s.from).toBe(next(cut.list[i - 1].to)); });
     }
-    expect(spans("week", "2026-03-01")).toHaveLength(7);
-    expect(spans("quarter", "2026-03-01")[0].from).toBe("2025-12-01");
-    const year = spans("year", "2024-02-29");
-    expect([year[0].from, year[0].to, year.at(-1)!.to]).toEqual(["2023-03-01", "2023-03-31", "2024-02-29"]);
+    expect(stretch("quarter", end)[0]).toBe("2025-12-02");
+    expect(stretch("year", "2024-02-29")).toEqual(["2023-03-01", "2024-02-29"]);
+    expect(spans("2024-01-15", "2024-12-31").list.map((s) => s.name).slice(0, 2)).toEqual(["15 Jan to 31 Jan", "February 2024"]);
   });
 
-  it("adds up one thing between two days", () => {
-    const all = [row("2026-01-01", 3), row("2026-01-02", 4), row("2026-01-02", 9, "project", "maarg"), row("2026-01-03", 5)];
-    expect(total(all, "visit", "2026-01-02", "2026-01-03")).toBe(9);
-    expect(ranked([...all, row("2026-01-03", 2, "project", "maarg"), row("2026-01-03", 1, "project", "wanderly")], "project", (s) => s.toUpperCase())).toEqual([["MAARG", 11], ["WANDERLY", 1]]);
+  it("puts the most frequent first, and adds up what does not fit", () => {
+    const subjects: [string, string, number][] = [["project", "maarg", 9], ["project", "wanderly", 1], ["asked", "project/maarg", 3], ...Array.from({ length: 9 }, (_, i): [string, string, number] => ["source", `s${i}.test`, 9 - i])];
+    expect(ranked({ subjects }, "project", (s) => s.toUpperCase())).toEqual([["MAARG", 9], ["WANDERLY", 1]]);
+    expect(ranked({ subjects }, "source", NAMES.source, 4)).toEqual([["s0.test", 9], ["s1.test", 8], ["s2.test", 7], ["6 others", 21]]);
+    expect([times({ subjects }, "project", "maarg"), times({ subjects }, "demo", "maarg")]).toEqual([9, 0]);
+  });
+
+  it("says names and times the way people do", () => {
+    expect([NAMES.source("direct"), NAMES.source("linkedin"), NAMES.source("resume"), NAMES.source("a.test"), NAMES.device("phone"), NAMES.browser("samsung"), NAMES.country("IN")]).toEqual(["Directly, or not known", "LinkedIn", "Your link “resume”", "a.test", "Phones", "Samsung Internet", "India"]);
+    expect([0, 44.6, 60, 200, 599, 725].map(lasting)).toEqual(["0 s", "45 s", "1 min", "3 min 20 s", "9 min 59 s", "12 min"]);
   });
 
   it("chooses round numbers for the scale", () => {

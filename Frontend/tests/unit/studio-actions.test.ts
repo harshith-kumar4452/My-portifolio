@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { people, settings, start } from "../../supabase/local/server.mjs";
+import { today } from "@/studio/visits";
 
 /**
  * The Studio's own server code against a real Postgres with the real migration, as three people: someone who is not
@@ -53,7 +54,7 @@ const doors = () => ({
   publish: () => actions.publish(new Date().toISOString(), ""), past: () => actions.past(), version: () => actions.version(1), restore: () => actions.restore(1),
   startUpload: () => actions.startUpload({ kind: "picture", type: "image/webp", name: "x", bytes: 10 }), finishUpload: () => actions.finishUpload("x-000000000000.webp", "x"),
   renameFile: () => actions.renameFile("x-000000000000.webp", "y"), removeFile: () => actions.removeFile("x-000000000000.webp"),
-  tryModel: () => actions.tryModel(content.bundled, "Hello?"), counts: () => actions.counts("2026-01-01"),
+  tryModel: () => actions.tryModel(content.bundled, "Hello?"), numbers: () => actions.numbers([{ a: "2026-01-01", b: "2026-01-02" }]),
 });
 
 describe("who may come in", () => {
@@ -239,10 +240,10 @@ describe("files", () => {
 describe("visits and the guide", () => {
   it("gives the owner the totals", async () => {
     await enter("owner");
-    await base.call({ role: "service_role" }, "site_count", { event: "visit" });
-    const { counts } = yes(await actions.counts("2020-01-01"));
-    expect(counts).toEqual([{ day: expect.stringMatching(/^\d{4}-\d\d-\d\d$/), event: "visit", subject: "", times: 1 }]);
-    expect(await actions.counts("yesterday")).toMatchObject({ ok: false });
+    await base.call({ role: "service_role" }, "site_count", { list: [{ event: "visit", subject: "", times: 1 }, { event: "visitor", subject: "new", times: 1 }, { event: "source", subject: "linkedin", times: 1 }] });
+    const now = today(), { numbers } = yes(await actions.numbers([{ a: now, b: now }]));
+    expect(numbers).toEqual({ all: { visit: 1, visitor: 1, new: 1, source: 1 }, before: { visitor: 0, new: 0 }, columns: [{ visit: 1, visitor: 1, new: 1, source: 1 }], subjects: [["source", "linkedin", 1]], ever: 1, since: now });
+    for (const wrong of ["yesterday", [], [{ a: "yesterday", b: now }], [{ a: now, b: "2020-01-01" }], Array(81).fill({ a: now, b: now })]) expect(await actions.numbers(wrong as never)).toMatchObject({ ok: false });
   });
 
   it("says so when there is no key for the language model", async () => {

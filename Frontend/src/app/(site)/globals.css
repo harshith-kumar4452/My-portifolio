@@ -116,7 +116,7 @@ p { text-wrap: pretty; }
 .contact-form .err { color: #ffa38f; }
 
 .footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.75rem var(--gutter) 6rem; border-top: 1px solid var(--line); color: var(--muted); }
-.footer nav { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+.footer nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .footer a:hover { color: var(--lime); }
 .footer .top { display: inline-flex; align-items: center; gap: 0.4rem; }
 
@@ -199,6 +199,16 @@ p { text-wrap: pretty; }
 
 .missing { display: grid; gap: 1.5rem; justify-items: start; align-content: center; min-height: 80svh; padding: 8rem var(--gutter) 4rem; }
 .missing h1 { font-size: clamp(2.6rem, 7vw, 6rem); }
+
+/* A page of plain words */
+.plain { max-width: calc(44rem + 2 * var(--gutter)); padding: clamp(7.5rem, 13vw, 11rem) var(--gutter) var(--space); }
+.plain h1 { font-size: clamp(2.6rem, 7vw, 6rem); }
+.plain .lead { margin-top: 1.6rem; font-size: clamp(1.15rem, 1.5vw, 1.45rem); line-height: 1.45; }
+.plain h2 { max-width: none; margin: 2.8rem 0 0.7rem; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.02em; }
+.plain p + p { margin-top: 0.9rem; }
+.plain h2 ~ p { color: var(--muted); }
+.plain a { color: var(--fg); text-decoration: underline; text-underline-offset: 0.2em; }
+.plain a:hover { color: var(--lime); }
 
 /* How far down the page */
 .progress { position: fixed; inset: 0 0 auto; z-index: 21; height: 2px; background: var(--lime); transform: scaleX(0); transform-origin: left; pointer-events: none; }

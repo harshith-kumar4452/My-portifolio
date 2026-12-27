@@ -1,12 +1,34 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import * as actions from "@/lib/studio/actions";
 import { Changes, count, Go, Problems } from "../Shell";
-import { useStudio } from "../store";
+import { call, useStudio } from "../store";
+import { onDay, spans, stretch, today, type Counted } from "../visits";
 
 const some = new Intl.ListFormat("en", { type: "conjunction" });
 /** The first few by name, and how many more there are. */
 const few = (names: string[]) => some.format(names.length > 4 ? [...names.slice(0, 3), `${names.length - 3} more`] : names);
+
+/** How many people have been here: the first thing the owner wants to know. */
+function People() {
+  const s = useStudio(), [sums, setSums] = useState<Counted | null>(null), [failed, setFailed] = useState<string | null>(null);
+  useEffect(() => {
+    let wanted = true;
+    void call(actions.numbers(spans(...stretch("week", today())).list.map((x) => ({ a: x.from, b: x.to })))).then((r) => { if (wanted) { if (r.ok) setSums(r.numbers); else setFailed(r.error); } });
+    return () => { wanted = false; };
+  }, []);
+  const figures: [string, number | undefined][] = [["Today", sums?.columns.at(-1)?.visitor], ["In the last 7 days", sums?.all.visitor], [sums?.since ? `Since ${onDay(sums.since)}` : "In all", sums?.ever]];
+  return (
+    <section>
+      <h2>Visitors</h2>
+      {failed ? <p>{failed}</p> : (
+        <dl className="totals" aria-busy={!sums}>{figures.map(([name, n]) => <div key={name}><dt>{name}</dt><dd>{sums ? (n ?? 0).toLocaleString("en-IN") : "–"}</dd></div>)}</dl>
+      )}
+      <p className="help">{s.live.site.counting ? <>Everybody is counted once, however often they come, and you are left out. <Go to="visits">All numbers</Go></> : <>Counting is switched off under <Go to="website" at="site.counting">Website</Go>.</>}</p>
+    </section>
+  );
+}
 
 export function Overview() {
   const s = useStudio(), { draft } = s;
@@ -20,6 +42,7 @@ export function Overview() {
 
   return (
     <div className="overview">
+      <People />
       <section>
         <h2>{s.pending.length ? `${count(s.pending.length, "change")} waiting to be published` : "Nothing is waiting to be published"}</h2>
         {s.pending.length ? (

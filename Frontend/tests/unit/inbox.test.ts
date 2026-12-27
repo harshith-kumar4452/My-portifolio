@@ -36,7 +36,7 @@ describe("a question", () => {
       { kind: "question", body: "How long did the planner take?\nAnd who tested it?", name: "", email: "", state: "new" },
       { kind: "question", body: "Do you like tea?", name: "", email: "asha@example.com", state: "new" },
     ]);
-    expect(await (await numbers.GET()).json()).toEqual({ visitors: 0, questions: 2 });
+    expect(await (await numbers.GET()).json()).toEqual({ questions: 2 });
   });
 
   it("is refused with a reason when something is wrong with it, and then nothing is kept", async () => {

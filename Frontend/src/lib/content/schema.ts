@@ -211,8 +211,10 @@ export const Site = z.object({
   guide: z.boolean(),
   /** Counts of visits and of what is opened. Nothing about who. */
   counting: z.boolean(),
+  /** Whether everybody may see how many visitors there have been. */
+  visitors: z.enum(["never", "hundred", "always"]),
 });
-const SITE: z.infer<typeof Site> = { accent: "lime", character: true, guide: true, counting: true };
+const SITE: z.infer<typeof Site> = { accent: "lime", character: true, guide: true, counting: true, visitors: "hundred" };
 
 /** Mini Harshith himself. Everything here is changed in the Studio's avatar editor. */
 export const Avatar = z.object({

@@ -491,7 +491,7 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
     if (is(/^help$|\bwhat can (you|i) (do|ask|say)\b|\bhow (do|can) i use (you|this)\b|\bwhat should i ask\b|\bwhat do you (know|do)\b|\bcan you help\b/))
       return reply("Ask about a project, a skill, his studies or his results, by typing or speaking. I can open things for you, point at them, and give a short tour.", { next: openers() });
 
-    if (was(/\b(record|recording|recorded|saved?|stored?|keep|track|tracking|privacy|private)\b/) && was(/\b(you|me|my|this (chat|conversation))\b/) && was(/\b(me|my|chat|conversation|voice|questions?|privacy)\b/)) return reply(privacy, { next: ["How do you know the answers?", ...openers()] });
+    if (was(/\b(record|recording|recorded|saved?|stored?|keep|track|tracking|privacy|private)\b/) && was(/\b(you|me|my|this (chat|conversation))\b/) && was(/\b(me|my|chat|conversation|voice|questions?|privacy)\b/)) return reply(privacy, { next: ["How do you know the answers?", ...openers()], links: [{ label: "Privacy", href: "/privacy" }] });
     if (was(/\bjokes?\b|\bsing\b|\bpoem\b|\ba story\b/)) return reply("I am better at football than at that.", { calls: [go("trigger_character_animation", "football")], next: openers() });
 
     // ---- one or more projects by name

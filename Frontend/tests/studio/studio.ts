@@ -55,8 +55,12 @@ export const test = base.extend<{ desk: Page; visitor: Page }, { session: State 
   },
 });
 
+const lists = new WeakMap<Page, string[]>();
+/** After something was broken on purpose. */
+export const forgive = (page: Page) => { lists.get(page)!.length = 0; };
 export function noted(page: Page) {
   const errors: string[] = [];
+  lists.set(page, errors);
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   return errors;

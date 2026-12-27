@@ -80,9 +80,16 @@ nothing is drawn that is not in the code. All of it can be edited in the Studio.
 
 ## Visitors
 
-The counting from Stage 8 grows: visitors, returning visitors, visits, time, sources, devices, browsers, countries. No cookie
-and no identifier: the browser only remembers the date of its last visit and sends how many days ago that was. If counting
-fails, the page never notices.
+The owner sees how many people came, how many of them came back, how long they stayed, where they came from, what they read
+and how far they went with each project, for any stretch of days.
+
+- **No cookie and no identifier.** The browser remembers the day of its last visit and what was already counted in this one. It sends "new", or how many days ago it was here. That is enough to count different people: in the days from A to B, everybody counts on the first day they came, and that is the day whose gap reaches back behind A.
+- **A visit** ends after 30 minutes without a sign of life. Days are those of Hyderabad.
+- **Every fact has its own total.** The database keeps "27 December, India: 12" and "27 December, Chrome: 31", never which visitor was both.
+- **Not counted:** robots, the owner, test versions, browsers that ask not to be tracked, and browsers that keep nothing.
+- **If counting fails, the page never notices.** It sends its totals on the side and does not wait for an answer.
+- **The public number** stands in the footer once there have been 100 visitors. The owner can show it from the first one, or never.
+- `?from=name` at the end of an address names the place a link was put, such as `?from=resume`.
 
 ## Kept, changed, removed
 

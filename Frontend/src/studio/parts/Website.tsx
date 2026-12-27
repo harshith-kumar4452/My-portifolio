@@ -1,7 +1,7 @@
 "use client";
 
 import { ACCENTS, type Accent } from "@/lib/content/schema";
-import { Frame, Group, RowTools, Switch, Text, useField } from "../fields";
+import { Choice, Frame, Group, RowTools, Switch, Text, useField } from "../fields";
 import { move } from "../paths";
 import { Go } from "../Shell";
 import { useStudio } from "../store";
@@ -50,6 +50,7 @@ export function Website() {
       </Group>
       <Group title="Visits" text={<>The totals are under <Go to="visits">Visits</Go>.</>}>
         <Switch at="site.counting" />
+        <Choice at="site.visitors" options={[{ value: "hundred", label: "Once there have been 100" }, { value: "always", label: "From the first one on" }, { value: "never", label: "Never" }]} />
       </Group>
       <Group title="Contact details" text={<>The public email address and links are under <Go to="profile" at="profile.email">Profile</Go>.</>}>{null}</Group>
     </>
