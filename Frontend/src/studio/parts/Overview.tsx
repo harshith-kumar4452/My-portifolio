@@ -43,6 +43,7 @@ export function Overview() {
   return (
     <div className="overview">
       <People />
+      {s.waiting > 0 && <section><h2>{count(s.waiting, "new message")}</h2><p>From the question jar and the contact form. <Go to="messages">Read {s.waiting === 1 ? "it" : "them"}</Go></p></section>}
       <section>
         <h2>{s.pending.length ? `${count(s.pending.length, "change")} waiting to be published` : "Nothing is waiting to be published"}</h2>
         {s.pending.length ? (

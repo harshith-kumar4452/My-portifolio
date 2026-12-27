@@ -9,10 +9,10 @@ import { useStudio } from "./store";
 import { pageOf, placeOf, type Change } from "./words";
 
 export const PAGES: Record<string, string> = {
-  "": "Overview", profile: "Profile", projects: "Projects", skills: "Skills", achievements: "Achievements", resume: "Résumé", media: "Media",
-  avatar: "Mini Harshith", voice: "Voice", guide: "Guide", website: "Website", visits: "Visits", history: "History",
+  "": "Overview", messages: "Messages", visits: "Visits", profile: "Profile", projects: "Projects", skills: "Skills", achievements: "Achievements", resume: "Résumé", media: "Media",
+  avatar: "Mini Harshith", voice: "Voice", guide: "Guide", website: "Website", history: "History",
 };
-const MENU = [["", "profile", "projects", "skills", "achievements", "resume", "media"], ["guide"], ["website", "visits", "history"]];
+const MENU = [["", "messages", "visits"], ["profile", "projects", "skills", "achievements", "resume", "media"], ["avatar", "voice", "guide"], ["website", "history"]];
 
 /** A link inside the Studio. What has been typed stays, because the page is not loaded again. */
 export function Go({ to, at, children, ...rest }: { to: string; at?: string; className?: string; children: ReactNode; onGo?(): void }) {
@@ -176,18 +176,26 @@ export function Shell({ children }: { children: ReactNode }) {
   const { target, arrived } = s;
   useEffect(() => {
     if (!target || target.to !== path) return;
-    let found: HTMLElement | null = null;
-    // A problem may be in one line of a field, so look for what is around it too.
-    for (let at = target.at; at && !found; at = at.includes(".") ? at.slice(0, at.lastIndexOf(".")) : "") found = document.getElementById(`f-${at}`);
-    if (found) {
-      for (let d = found.closest("details"); d; d = d.parentElement?.closest("details") ?? null) d.open = true;
-      found.scrollIntoView({ block: "center" });
-      found.focus({ preventScroll: true });
-    } else {
-      scrollTo(0, 0);
-      title.current?.focus({ preventScroll: true });
-    }
-    arrived();
+    const arrive = () => {
+      let found: HTMLElement | null = null;
+      // A problem may be in one line of a field, so look for what is around it too.
+      for (let at = target.at; at && !found; at = at.includes(".") ? at.slice(0, at.lastIndexOf(".")) : "") found = document.getElementById(`f-${at}`);
+      if (found) {
+        for (let d = found.closest("details"); d; d = d.parentElement?.closest("details") ?? null) d.open = true;
+        found.scrollIntoView({ block: "center" });
+        found.focus({ preventScroll: true });
+      } else {
+        scrollTo(0, 0);
+        title.current?.focus({ preventScroll: true });
+      }
+      arrived();
+    };
+    const coming = () => !!document.querySelector("#page [data-coming]");
+    if (!coming()) return arrive();
+    // The page is still being fetched, and the field with it.
+    const watch = new MutationObserver(() => { if (!coming()) { watch.disconnect(); arrive(); } });
+    watch.observe(document.getElementById("page")!, { childList: true, subtree: true });
+    return () => watch.disconnect();
   }, [target, path, arrived]);
 
   return (
@@ -206,7 +214,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 const bad = [...s.problems.keys()].filter((at) => pageOf(s.draft, at).split("/")[0] === to).length, changed = s.pending.some((c) => c.page === to);
                 return (
                   <li key={to} aria-current={to === page ? "page" : undefined}>
-                    <Go to={to} onGo={() => setMenu(false)}>{PAGES[to]}{changed && <i title="Changed, not published yet"><span className="sr">, changed</span></i>}{bad > 0 && <b>{bad}<span className="sr"> to fix</span></b>}</Go>
+                    <Go to={to} onGo={() => setMenu(false)}>{PAGES[to]}{changed && <i title="Changed, not published yet"><span className="sr">, changed</span></i>}{bad > 0 && <b>{bad}<span className="sr"> to fix</span></b>}{to === "messages" && s.waiting > 0 && <b data-new>{s.waiting}<span className="sr"> new</span></b>}</Go>
                   </li>
                 );
               })}

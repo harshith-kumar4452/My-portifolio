@@ -33,8 +33,9 @@ export async function shrink(file: Blob, side = 2000): Promise<Blob> {
   }
 }
 
-/** A character file as Blender writes it, packed the way the site loads it. */
-const pack = (file: Blob) => new Response(file.stream().pipeThrough(new CompressionStream("gzip"))).blob().then((b) => new Blob([b], { type: "application/gzip" }));
+/** Browsers have several names for the same kind of recording, and sometimes none, so its ending decides. */
+const SOUNDS: Record<string, string> = { mp3: "audio/mpeg", m4a: "audio/mp4", ogg: "audio/ogg", opus: "audio/ogg", wav: "audio/wav" };
+const soundOf = (file: Blob) => SOUNDS[(file instanceof File && /\.(\w+)$/.exec(file.name)?.[1].toLowerCase()) || ""] ?? file.type;
 
 const put = (url: string, body: Blob, onProgress: (part: number) => void) => new Promise<boolean>((done) => {
   const x = new XMLHttpRequest();
@@ -46,16 +47,16 @@ const put = (url: string, body: Blob, onProgress: (part: number) => void) => new
   x.send(body);
 });
 
-/** Sends one file to the private library. The server looks at it before it counts. */
-export async function send(kind: Kind, file: Blob, name: string, onProgress: (part: number) => void = () => {}): Promise<{ file: StoredFile; url: string } | { error: string }> {
+/** Sends one file to the private library. The server looks at it before it counts. Its address begins with `as`, if that is given. */
+export async function send(kind: Kind, file: Blob, name: string, onProgress: (part: number) => void = () => {}, as = name): Promise<{ file: StoredFile; url: string } | { error: string }> {
   let body = file;
   try {
     if (kind === "picture") body = await shrink(file);
-    if (kind === "model" && !/gzip/.test(file.type)) body = await pack(file);
+    if (kind === "sound") body = new Blob([file], { type: soundOf(file) });
   } catch {
     return { error: kind === "picture" ? "This browser cannot open that picture. Try a JPEG, PNG or WebP." : "That file could not be read." };
   }
-  const started = await call(startUpload({ kind, type: body.type, name, bytes: body.size }));
+  const started = await call(startUpload({ kind, type: body.type, name: as, bytes: body.size }));
   if (!started.ok) return { error: started.error };
   if (!(await put(started.url, body, onProgress))) return { error: "The upload did not get through. Check your connection and try again." };
   const done = await call(finishUpload(started.path, name));

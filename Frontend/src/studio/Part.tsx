@@ -14,10 +14,13 @@ import { Skills } from "./parts/Skills";
 import { Website } from "./parts/Website";
 
 /** These come when they are opened, and are shown once they can be used. */
-const wait = () => <p className="empty">One moment.</p>;
+const wait = () => <p className="empty" data-coming>One moment.</p>;
 const Guide = dynamic(() => import("./parts/Guide").then((m) => m.Guide), { ssr: false, loading: wait });
+const Avatar = dynamic(() => import("./parts/Avatar").then((m) => m.Avatar), { ssr: false, loading: wait });
+const Voice = dynamic(() => import("./parts/Voice").then((m) => m.Voice), { ssr: false, loading: wait });
+const Messages = dynamic(() => import("./parts/Messages").then((m) => m.Messages), { ssr: false, loading: wait });
 const Visits = dynamic(() => import("./parts/Visits").then((m) => m.Visits), { ssr: false, loading: wait });
-const PARTS: Record<string, React.ComponentType> = { "": Overview, profile: Profile, projects: Projects, skills: Skills, achievements: Achievements, resume: Resume, media: Media, guide: Guide, website: Website, visits: Visits, history: History };
+const PARTS: Record<string, React.ComponentType> = { "": Overview, profile: Profile, projects: Projects, skills: Skills, achievements: Achievements, resume: Resume, media: Media, avatar: Avatar, voice: Voice, guide: Guide, website: Website, messages: Messages, visits: Visits, history: History };
 
 /** The page of the Studio that the address asks for. */
 export function Part() {

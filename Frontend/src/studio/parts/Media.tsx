@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, FileText, Film } from "lucide-react";
+import { AudioLines, FileText, Film } from "lucide-react";
 import { useState } from "react";
 import { fileAddress } from "@/lib/content/files";
 import * as actions from "@/lib/studio/actions";
@@ -10,7 +10,7 @@ import { Go, when } from "../Shell";
 import { call, useStudio } from "../store";
 import { pageOf, placeOf } from "../words";
 
-const KIND: Record<Kind, string> = { picture: "Pictures", document: "PDFs", video: "Videos", model: "Character files" };
+const KIND: Record<Kind, string> = { picture: "Pictures", document: "PDFs", video: "Videos", sound: "Recordings of his voice" };
 
 /** Every place in some content that holds this address. */
 function placesOf(value: unknown, address: string, at = ""): string[] {
@@ -38,7 +38,7 @@ function File({ f }: { f: StoredFile }) {
   return (
     <li>
       <a className="file" href={real} target="_blank" rel="noreferrer" aria-label={`Open ${f.name}`}>
-        {f.kind === "picture" ? <Thumb src={src} /> : f.kind === "document" ? <FileText aria-hidden /> : f.kind === "video" ? <Film aria-hidden /> : <Box aria-hidden />}
+        {f.kind === "picture" ? <Thumb src={src} /> : f.kind === "document" ? <FileText aria-hidden /> : f.kind === "video" ? <Film aria-hidden /> : <AudioLines aria-hidden />}
       </a>
       <input value={name} maxLength={120} aria-label="Name" onChange={(e) => setName(e.target.value)} onBlur={() => void rename()} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
       <p>{size(f.bytes)}{f.width && `, ${f.width} by ${f.height}`}, {when(f.added_at)}</p>

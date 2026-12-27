@@ -138,7 +138,12 @@ describe("uploaded files", () => {
     expect(inspect("video", "video/mp4", bytes("MZ", Array(20).fill(0)))).toBeNull();
     expect(inspect("video", "video/mp4", bytes([0, 0, 0, 24], "ftypmp42"))).not.toBeNull();
     expect(inspect("video", "video/webm", bytes([0x1a, 0x45, 0xdf, 0xa3]))).not.toBeNull();
-    expect(inspect("model", "application/gzip", bytes("glTF"))).toBeNull();
+    expect(inspect("sound", "audio/mpeg", bytes("ID3", [4, 0, 0]))).not.toBeNull();
+    expect(inspect("sound", "audio/mpeg", bytes([0xff, 0xfb, 0x90, 0]))).not.toBeNull();
+    expect(inspect("sound", "audio/mp4", bytes([0, 0, 0, 28], "ftypM4A "))).not.toBeNull();
+    expect(inspect("sound", "audio/ogg", bytes("OggS", [0]))).not.toBeNull();
+    expect(inspect("sound", "audio/wav", bytes("RIFF", [0, 0, 0, 0], "WAVEfmt "))).not.toBeNull();
+    for (const type of ["audio/mpeg", "audio/mp4", "audio/ogg", "audio/wav"]) expect(inspect("sound", type, webp)).toBeNull(); // a picture begins like a recording: RIFF
     expect(inspect("picture", "image/webp", new Uint8Array())).toBeNull();
   });
 });

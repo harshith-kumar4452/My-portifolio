@@ -8,6 +8,7 @@ import * as actions from "@/lib/studio/actions";
 import type { No, Yes } from "@/lib/studio/actions";
 import type { StoredFile } from "@/lib/studio/uploads";
 import { put, same } from "./paths";
+import { newFace, upToDate } from "./portrait";
 import { changes, type Change } from "./words";
 
 export type Start = {
@@ -16,6 +17,8 @@ export type Start = {
   bundled: Content;
   draft: { content: unknown; saved_at: string } | null;
   live: { content: unknown; id: number; published_at: string } | null;
+  /** How many of the visitors' messages the owner has not seen yet. */
+  waiting: number;
   files: StoredFile[];
   /** Addresses at which the owner's browser can see private files for a while. */
   lent: Record<string, string>;
@@ -35,6 +38,7 @@ type Store = {
   /** By place, such as "projects.2.name". */
   problems: Map<string, string>;
   files: StoredFile[];
+  waiting: number;
   busy: string | null;
   notice: Notice | null;
   clash: boolean;
@@ -49,7 +53,7 @@ type Store = {
   remove(what: string, change: (d: Content) => Content, back: (d: Content) => Content): void;
   say(text: string, bad?: boolean): void;
   hush(): void;
-  save(): Promise<string | null | false>;
+  save(): Promise<boolean>;
   publish(note: string): Promise<boolean>;
   discard(): Promise<void>;
   /** After a clash: take the other draft, or put this one in its place. */
@@ -66,6 +70,7 @@ type Store = {
   addressOf(src?: string): string | undefined;
   added(file: StoredFile, url: string): void;
   setFiles(change: (files: StoredFile[]) => StoredFile[]): void;
+  setWaiting(n: number): void;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -91,6 +96,7 @@ export function Studio({ start, children }: { start: Start; children: ReactNode 
   const [savedAt, setSavedAt] = useState(start.draft?.saved_at ?? null);
   const [version, setVersion] = useState(start.live && { id: start.live.id, at: start.live.published_at });
   const [files, setFiles] = useState(start.files);
+  const [waiting, setWaiting] = useState(start.waiting);
   const [lent, setLent] = useState(start.lent);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -98,8 +104,8 @@ export function Studio({ start, children }: { start: Start; children: ReactNode 
   const [preview, setPreview] = useState<Store["preview"]>(null);
   const [target, setTarget] = useState<Store["target"]>(null);
 
-  const now = useRef({ draft, kept, live, savedAt });
-  useEffect(() => { now.current = { draft, kept, live, savedAt }; }, [draft, kept, live, savedAt]);
+  const now = useRef({ draft, kept, live, savedAt, files });
+  useEffect(() => { now.current = { draft, kept, live, savedAt, files }; }, [draft, kept, live, savedAt, files]);
 
   // Checking everything takes a few milliseconds, so typing goes first.
   const settled = useDeferredValue(draft);
@@ -113,25 +119,32 @@ export function Studio({ start, children }: { start: Start; children: ReactNode 
 
   const say = useCallback((text: string, bad?: boolean) => setNotice({ text, bad }), []);
   const set = useCallback((at: string, value: unknown) => setDraft((d) => put(d, at, value)), []);
+  const added = useCallback((file: StoredFile, url: string) => { setFiles((all) => [file, ...all.filter((f) => f.path !== file.path)]); setLent((all) => ({ ...all, [file.path]: url })); }, []);
   const act = useCallback<Store["act"]>((text, change, back) => { setDraft(change); setNotice({ text, back }); }, []);
 
-  const save = useCallback(async () => {
-    const { draft, kept, live, savedAt } = now.current;
-    if (same(draft, kept)) return savedAt;
+  /** Saves the draft, and says what exactly was saved. The owner may go on typing meanwhile. */
+  const keep = useCallback(async () => {
+    const { draft: typed, kept, live, savedAt, files } = now.current;
+    if (same(typed, kept)) return { at: savedAt, content: typed };
     setBusy("Saving");
+    // His round button shows a picture of him, so new looks need a new one.
+    const face = upToDate(typed.avatar) ? null : await newFace(typed.avatar, files, added), draft = face ? put(typed, "avatar.face", face) : typed;
+    if (face) setDraft((d) => put(d, "avatar.face", face));
     // A draft that says what the site already says is no draft.
     const drop = () => actions.discard().then((r) => (r.ok ? { ...r, saved_at: null } : r));
     const r = await call<{ saved_at: string | null }>(same(draft, live) ? drop() : actions.save(draft, savedAt));
     setBusy(null);
     if (!r.ok) {
       if (r.why === "saved elsewhere") setClash(true); else say(r.error, true);
-      return false;
+      return null;
     }
     setKept(draft);
     setSavedAt(r.saved_at);
     setPreview((p) => p && { ...p, turn: p.turn + 1 });
-    return r.saved_at;
-  }, [say]);
+    if (!upToDate(draft.avatar)) say("Saved, but his round button still shows how he looked before: this browser could not take a new picture of him.", true);
+    return { at: r.saved_at, content: draft };
+  }, [say, added]);
+  const save = useCallback(async () => !!(await keep()), [keep]);
 
   const published = useCallback((content: Content, id: number) => {
     setLive(content);
@@ -140,21 +153,20 @@ export function Studio({ start, children }: { start: Start; children: ReactNode 
   }, []);
 
   const publish = useCallback(async (note: string) => {
-    const at = await save();
-    if (!at) return false;
-    const { draft } = now.current;
+    const saved = await keep();
+    if (!saved?.at) return false;
     setBusy("Publishing");
-    const r = await call(actions.publish(at, note));
+    const r = await call(actions.publish(saved.at, note));
     setBusy(null);
     if (!r.ok) {
       if (r.why === "saved elsewhere") setClash(true); else say(r.error, true);
       return false;
     }
     setSavedAt(null);
-    published(draft, r.version);
+    published(saved.content, r.version);
     say("Published. The site and the guide now use it.");
     return true;
-  }, [save, say, published]);
+  }, [keep, say, published]);
 
   const discard = useCallback(async () => {
     setBusy("Discarding");
@@ -190,7 +202,7 @@ export function Studio({ start, children }: { start: Start; children: ReactNode 
       if (!detached.current) void call(actions.preview(false));
       return;
     }
-    if ((await save()) === false) return;
+    if (!(await save())) return;
     const r = await call(actions.preview(true));
     if (!r.ok) return say(r.error, true);
     setPreview((p) => ({ path, asked: (p?.asked ?? 0) + 1, turn: p?.turn ?? 0 }));
@@ -217,15 +229,14 @@ export function Studio({ start, children }: { start: Start; children: ReactNode 
   }, [unsaved]);
 
   const store = useMemo<Store>(() => ({
-    start, draft, live, version, savedAt, unsaved, pending, problems, files, busy, notice, clash, preview, target,
+    start, draft, live, version, savedAt, unsaved, pending, problems, files, waiting, busy, notice, clash, preview, target,
     set, edit: setDraft, act, remove: (what, change, back) => act(`Removed ${what}.`, change, back), say, hush: () => setNotice(null), save, publish, discard, settle, published, see, go,
     replace: (content) => setDraft(complete(content, start.bundled)),
     detach: () => { detached.current = true; },
     arrived: () => setTarget(null),
     addressOf: (src) => { const name = src && fileName(src); return name ? lent[name] : src; },
-    added: (file, url) => { setFiles((all) => [file, ...all.filter((f) => f.path !== file.path)]); setLent((all) => ({ ...all, [file.path]: url })); },
-    setFiles,
-  }), [start, draft, live, version, savedAt, unsaved, pending, problems, files, busy, notice, clash, preview, target, lent, set, act, say, save, publish, discard, settle, published, see, go]);
+    added, setFiles, setWaiting,
+  }), [start, draft, live, version, savedAt, unsaved, pending, problems, files, waiting, busy, notice, clash, preview, target, lent, set, act, added, say, save, publish, discard, settle, published, see, go]);
 
   return <Ctx value={store}>{children}</Ctx>;
 }

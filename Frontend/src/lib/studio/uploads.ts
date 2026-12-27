@@ -3,7 +3,7 @@ export const KINDS = {
   picture: { types: { "image/webp": "webp", "image/jpeg": "jpg" }, most: 4, label: "picture" },
   document: { types: { "application/pdf": "pdf" }, most: 10, label: "PDF" },
   video: { types: { "video/mp4": "mp4", "video/webm": "webm" }, most: 50, label: "video" },
-  model: { types: { "application/gzip": "glb.gz" }, most: 8, label: "character model" },
+  sound: { types: { "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/ogg": "ogg", "audio/wav": "wav" }, most: 8, label: "recording" },
 } as const satisfies Record<string, { types: Record<string, string>; most: number; label: string }>;
 export type Kind = keyof typeof KINDS;
 export const MB = 1024 * 1024;
@@ -42,5 +42,9 @@ export function inspect(kind: Kind, type: string, start: Uint8Array): { width: n
   }
   if (kind === "document") return ascii(start, 0, 5) === "%PDF-" ? nothing : null;
   if (kind === "video") return (type === "video/mp4" ? ascii(start, 4, 8) === "ftyp" : u16(start, 0) === 0x1a45 && u16(start, 2) === 0xdfa3) ? nothing : null;
-  return u16(start, 0) === 0x1f8b ? nothing : null;
+  const sounds: Record<string, boolean> = {
+    "audio/mpeg": ascii(start, 0, 3) === "ID3" || (start[0] === 0xff && start[1] >= 0xe0), "audio/mp4": ascii(start, 4, 8) === "ftyp",
+    "audio/ogg": ascii(start, 0, 4) === "OggS", "audio/wav": ascii(start, 0, 4) === "RIFF" && ascii(start, 8, 12) === "WAVE",
+  };
+  return sounds[type] ? nothing : null;
 }

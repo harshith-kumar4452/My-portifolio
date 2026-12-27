@@ -40,8 +40,8 @@ const webp = (() => { const b = new Uint8Array(40); b.set([..."RIFF"].map((c) =>
 const pdf = (words = "x") => new TextEncoder().encode(`%PDF-1.7 ${words}`);
 
 /** Sends a file the way the browser does: ask for an address, put the bytes there, have them checked. */
-async function upload(kind: "picture" | "document", bytes: Uint8Array<ArrayBuffer>, name: string) {
-  const type = kind === "picture" ? "image/webp" : "application/pdf";
+async function upload(kind: "picture" | "document" | "sound", bytes: Uint8Array<ArrayBuffer>, name: string) {
+  const type = { picture: "image/webp", document: "application/pdf", sound: "audio/mpeg" }[kind];
   const to = yes(await actions.startUpload({ kind, type, name, bytes: bytes.length }));
   const sent = await fetch(to.url, { method: "PUT", headers: { "content-type": type }, body: bytes });
   expect(sent.status).toBe(200);
@@ -54,6 +54,7 @@ const doors = () => ({
   publish: () => actions.publish(new Date().toISOString(), ""), past: () => actions.past(), version: () => actions.version(1), restore: () => actions.restore(1),
   startUpload: () => actions.startUpload({ kind: "picture", type: "image/webp", name: "x", bytes: 10 }), finishUpload: () => actions.finishUpload("x-000000000000.webp", "x"),
   renameFile: () => actions.renameFile("x-000000000000.webp", "y"), removeFile: () => actions.removeFile("x-000000000000.webp"),
+  letters: () => actions.letters(null), markLetter: () => actions.markLetter(1, "read"), seeLetters: () => actions.seeLetters(1), removeLetter: () => actions.removeLetter(1),
   tryModel: () => actions.tryModel(content.bundled, "Hello?"), numbers: () => actions.numbers([{ a: "2026-01-01", b: "2026-01-02" }]),
 });
 
@@ -229,6 +230,19 @@ describe("files", () => {
     expect(await open("site", other)).toBe(200);
   });
 
+  it("takes the owner's own recordings, and plays them to visitors once they are published", async () => {
+    const mp3 = new Uint8Array(400); mp3.set([0x49, 0x44, 0x33, 4]);
+    const { path, done } = await upload("sound", mp3, "home.mp3"), { file } = yes(done);
+    expect(path).toMatch(/^home-[0-9a-f]{12}\.mp3$/);
+    expect(file).toMatchObject({ kind: "sound", name: "home.mp3", bytes: 400 });
+    const own = { ...content.bundled, voice: { ...content.bundled.voice, own: [{ key: "0a1b2c3d", src: `/files/${path}` }] } };
+    expect(await open("site", path)).toBe(400);
+    yes(await actions.publish(yes(await actions.save(own, null)).saved_at, ""));
+    expect(await open("site", path)).toBe(200);
+    expect((await content.getLive()).voice.own[0].src).toBe(`${base.origin}/storage/v1/object/public/site/${path}`);
+    expect((await upload("sound", new TextEncoder().encode("MZ a program"), "home.mp3")).done).toMatchObject({ ok: false, error: expect.stringContaining("not a recording") });
+  });
+
   it("renames a file without changing its address", async () => {
     const { path } = await upload("document", pdf(), "a.pdf");
     yes(await actions.renameFile(path, "  Résumé, December "));
@@ -237,8 +251,34 @@ describe("files", () => {
   });
 });
 
+describe("what visitors wrote", () => {
+  it("reaches the owner, who can mark it, answer it and throw it away", async () => {
+    await base.db.query("truncate studio.inbox restart identity");
+    await enter("owner");
+    const server = { role: "service_role" } as const;
+    await base.call(server, "site_keep", { kind: "question", body: "Is Maarg live?" });
+    await base.call(server, "site_keep", { kind: "message", body: "I would like to talk about a job.", name: "Ada", email: "ada@example.com" });
+    const { letters } = yes(await actions.letters(null));
+    expect(letters).toMatchObject([
+      { id: 2, kind: "message", body: "I would like to talk about a job.", name: "Ada", email: "ada@example.com", state: "new" },
+      { id: 1, kind: "question", body: "Is Maarg live?", name: "", email: "", state: "new" },
+    ]);
+    expect(yes(await actions.letters(2)).letters.map((l) => l.id)).toEqual([1]);
+    const states = async () => (await base.db.query<{ state: string }>("select state from studio.inbox order by id")).rows.map((r) => r.state);
+    yes(await actions.markLetter(2, "answered"));
+    // One that arrives while the owner is reading is still new afterwards.
+    await base.call(server, "site_keep", { kind: "question", body: "And Wanderly?" });
+    yes(await actions.seeLetters(2));
+    expect(await states()).toEqual(["read", "answered", "new"]);
+    yes(await actions.removeLetter(1));
+    expect(await states()).toEqual(["answered", "new"]);
+    for (const wrong of [actions.markLetter(2, "burned" as never), actions.markLetter("2; drop table" as never, "read"), actions.letters("x" as never), actions.seeLetters(1.5), actions.removeLetter(null as never)]) expect(await wrong).toMatchObject({ ok: false });
+  });
+});
+
 describe("visits and the guide", () => {
   it("gives the owner the totals", async () => {
+    await base.db.query("truncate studio.counts");
     await enter("owner");
     await base.call({ role: "service_role" }, "site_count", { list: [{ event: "visit", subject: "", times: 1 }, { event: "visitor", subject: "new", times: 1 }, { event: "source", subject: "linkedin", times: 1 }] });
     const now = today(), { numbers } = yes(await actions.numbers([{ a: now, b: now }]));

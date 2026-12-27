@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { CaseStudy } from "@/components/case/CaseStudy";
 import { Over } from "@/components/case/Over";
 import { getContent, getLive } from "@/lib/content";
-import { caseMeta, studies } from "@/lib/content/case";
+import { caseMeta } from "@/lib/content/case";
+import { studies } from "@/lib/content/visible";
 
 type Props = { params: Promise<{ slug: string }> };
 

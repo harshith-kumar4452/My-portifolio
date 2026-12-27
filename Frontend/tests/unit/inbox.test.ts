@@ -117,7 +117,7 @@ describe("the inbox", () => {
     expect(await look({ role: "anon" })).toBe("42501");
     expect(await look(stranger)).toBe(0);
     expect(await look(owner)).toBe(1);
-    for (const who of [stranger, server, { role: "anon" } as const]) for (const [name, args] of [["studio_inbox", {}], ["studio_inbox_mark", { id: 1, state: "read" }], ["studio_inbox_remove", { id: 1 }]] as const) expect(await refused(base.call(who, name, args))).toBe("42501");
+    for (const who of [stranger, server, { role: "anon" } as const]) for (const [name, args] of [["studio_inbox", {}], ["studio_inbox_mark", { id: 1, state: "read" }], ["studio_inbox_seen", { upto: 1 }], ["studio_inbox_remove", { id: 1 }]] as const) expect(await refused(base.call(who, name, args))).toBe("42501");
     expect(await refused(base.call(stranger, "site_keep", { kind: "question", body: "Me too" }))).toBe("42501");
   });
 

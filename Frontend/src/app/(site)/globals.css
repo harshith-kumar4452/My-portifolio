@@ -115,7 +115,7 @@ p { text-wrap: pretty; }
 .contact-form .ok { color: var(--lime); }
 .contact-form .err { color: #ffa38f; }
 
-.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.75rem var(--gutter) 6rem; border-top: 1px solid var(--line); color: var(--muted); }
+.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.75rem var(--gutter) 6rem; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 84%, transparent); color: var(--muted); }
 .footer nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .footer a:hover { color: var(--lime); }
 .footer .top { display: inline-flex; align-items: center; gap: 0.4rem; }

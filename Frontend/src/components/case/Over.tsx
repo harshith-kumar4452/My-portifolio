@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { getStage } from "@/workspace/bus";
 import { scrollToElement, scrollToPlace, timesAsked } from "@/lib/scroll";
@@ -59,7 +59,12 @@ function fade(el: HTMLElement) {
  * In the room the camera first goes up to the project's screen, until it lies exactly where the picture of the case
  * study is, and then the case study appears around it.
  */
-export function Over({ id, name, children }: { id: string; name: string; children: ReactNode }) {
+export function Over(study: { id: string; name: string; children: ReactNode }) {
+  // On the way to an address that does not exist, Next would leave it open over the page that says so.
+  return usePathname() === `/projects/${study.id}` ? <Study {...study} /> : null;
+}
+
+function Study({ id, name, children }: { id: string; name: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null), router = useRouter();
   const [from] = useState<"room" | "next" | "page">(() => {
     if (open) return "next";

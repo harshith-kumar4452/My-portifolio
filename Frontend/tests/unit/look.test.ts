@@ -75,7 +75,7 @@ describe("avatar settings", () => {
     expect(avatar).toMatchObject({ ...LOOK, size: 1, energy: "normal" });
   });
   it("refuse anything the model or the page cannot show", () => {
-    for (const wrong of [{ colours: { skin: "red" } }, { colours: { cape: "#ffffff" } }, { size: 5 }, { head: 0.1 }, { extras: ["sword"] }, { greeting: "" }, { still: "https://example.com/x.webp" }, { pastimes: ["fight"] }]) {
+    for (const wrong of [{ colours: { skin: "red" } }, { colours: { cape: "#ffffff" } }, { size: 5 }, { head: 0.1 }, { extras: ["sword"] }, { greeting: "" }, { face: "https://example.com/x.webp" }, { pastimes: ["fight"] }]) {
       expect(Avatar.safeParse({ ...avatar, ...wrong }).success, JSON.stringify(wrong)).toBe(false);
     }
     expect(Avatar.safeParse({ ...avatar, colours: { jacket: "#0a5c36" }, pastimes: [] }).success).toBe(true);

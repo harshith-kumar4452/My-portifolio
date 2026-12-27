@@ -1,5 +1,5 @@
-import { studies } from "@/lib/content/case";
 import type { Content } from "@/lib/content/schema";
+import { studies } from "@/lib/content/visible";
 import recorded from "./recorded.json";
 import { keyOf, type Line } from "./take";
 

@@ -9,6 +9,7 @@ import { complete } from "./complete";
 import { withFiles } from "./files";
 import { Content } from "./schema";
 
+export { visible } from "./visible";
 export { bundled };
 
 /** Pages made from the published content are kept until this mark is refreshed, which publishing does. */
@@ -26,9 +27,3 @@ export const getLive = cache(async (): Promise<Content> => {
 
 /** What this visitor should see: the published content, or the draft for the owner in the preview. Every page, and the guide, reads this and nothing else. */
 export const getContent = cache(async (): Promise<Content> => ((await draftMode()).isEnabled && (await draftForPreview())) || getLive());
-
-export const visible = (c: Content) => ({
-  ...c,
-  sections: c.sections.filter((s) => s.shown),
-  projects: c.projects.filter((p) => !p.archived),
-});

@@ -56,8 +56,8 @@ create table studio.draft (
 
 /** Files that were uploaded and checked. The bytes are in the private bucket "studio". */
 create table studio.files (
-  path text primary key check (path ~ '^[a-z0-9][a-z0-9-]{2,90}\.(webp|jpg|pdf|mp4|webm|glb\.gz)$'),
-  kind text not null check (kind in ('picture', 'document', 'video', 'model')),
+  path text primary key check (path ~ '^[a-z0-9][a-z0-9-]{2,90}\.(webp|jpg|pdf|mp4|webm|mp3|m4a|ogg|wav)$'),
+  kind text not null check (kind in ('picture', 'document', 'video', 'sound')),
   name text not null check (char_length(name) between 1 and 120),
   bytes integer not null check (bytes > 0),
   width integer check (width > 0),
@@ -242,6 +242,14 @@ begin
   update studio.inbox i set state = studio_inbox_mark.state where i.id = studio_inbox_mark.id;
 end $$;
 
+/** The owner has seen everything up to this one, so none of it is new any more. */
+create function public.studio_inbox_seen(upto integer) returns void
+language plpgsql set search_path = '' as $$
+begin
+  perform studio.must_own();
+  update studio.inbox i set state = 'read' where i.state = 'new' and i.id <= studio_inbox_seen.upto;
+end $$;
+
 create function public.studio_inbox_remove(id integer) returns void
 language plpgsql set search_path = '' as $$
 begin
@@ -376,7 +384,7 @@ end $$;
 -- and removes what it no longer uses. So a picture in a draft, or an old résumé, is never public.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-select id, id, id = 'site', 50 * 1024 * 1024, array['image/webp', 'image/jpeg', 'application/pdf', 'video/mp4', 'video/webm', 'application/gzip']
+select id, id, id = 'site', 50 * 1024 * 1024, array['image/webp', 'image/jpeg', 'application/pdf', 'video/mp4', 'video/webm', 'audio/mpeg', 'audio/mp4', 'audio/ogg', 'audio/wav']
 from unnest(array['studio', 'site']) as id
 on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 

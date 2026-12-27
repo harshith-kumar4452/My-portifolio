@@ -233,14 +233,13 @@ export const Avatar = z.object({
   /** What he may do when nobody needs him. None at all is fine: he stands and breathes. */
   pastimes: z.array(z.enum(PASTIMES)).max(PASTIMES.length),
   greeting: line(90),
-  /** For devices that ask for less motion or have no 3D, and for his round button. */
-  still: Picture,
+  /** For his round button. The Studio takes a new one whenever his looks change. */
   face: Picture,
 });
 export type Avatar = z.infer<typeof Avatar>;
 const AVATAR: Avatar = {
   ...LOOK, size: 1, energy: "normal", pastimes: [...PASTIMES], greeting: "Hi! I’m Mini Harshith, his AI guide. Ask me anything.",
-  still: "/character/mini-harshith.webp", face: "/character/mini-harshith-face.webp",
+  face: "/character/mini-harshith-face.webp",
 };
 
 /** Where he has something to say. "thanks" is for somebody who has dropped a question in the jar. */

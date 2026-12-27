@@ -8,8 +8,8 @@ import { Frame, useField } from "./fields";
 import { useStudio } from "./store";
 import { send } from "./upload";
 
-const ACCEPT: Record<Kind, string> = { picture: "image/*", document: "application/pdf", video: "video/mp4,video/webm", model: ".glb,model/gltf-binary" };
-const plain = (name: string) => name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "File";
+export const ACCEPT: Record<Kind, string> = { picture: "image/*", document: "application/pdf", video: "video/mp4,video/webm", sound: ".mp3,.m4a,.ogg,.opus,.wav,audio/*" };
+export const plain = (name: string) => name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "File";
 export const size = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
 /** A button that takes a file from the computer and puts it in the library. */
@@ -19,7 +19,7 @@ export function UploadButton({ kind, children, onDone, main }: { kind: Kind | Ki
   const take = async (list: FileList | null) => {
     const file = list?.[0];
     if (!file) return;
-    const real = kinds.length === 1 ? kinds[0] : kinds.find((k) => (k === "picture" ? file.type.startsWith("image/") : k === "document" ? file.type === "application/pdf" : k === "video" ? file.type.startsWith("video/") : /\.glb$/i.test(file.name)));
+    const real = kinds.length === 1 ? kinds[0] : kinds.find((k) => (k === "picture" ? file.type.startsWith("image/") : k === "document" ? file.type === "application/pdf" : k === "video" ? file.type.startsWith("video/") : file.type.startsWith("audio/")));
     if (!real) return setProblem("The site cannot use that kind of file.");
     setProblem(null);
     setPart(0);

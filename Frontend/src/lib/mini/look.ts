@@ -85,7 +85,7 @@ export const PROPS: Record<string, readonly string[]> = {
   football: ["dribble", "kick", "juggle"], laptop: ["laptop"], book: ["read"], orbs: ["orbs"],
 };
 
-/** How the two still pictures are framed. The Studio takes new ones whenever his looks are changed. */
+/** How his still pictures are framed: all of him, and his face for the round button, which the Studio takes again whenever his looks change. */
 export const PICTURES = {
   still: { w: 336, h: 800, middle: 0.892, tall: 1.88, turn: -0.3, clip: "idle", at: 0.6, face: "calm", shadow: true },
   face: { w: 224, h: 224, middle: 1.455, tall: 0.64, turn: -0.14, clip: "idle", at: 0.6, face: "happy", shadow: false },

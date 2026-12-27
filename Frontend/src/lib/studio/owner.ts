@@ -41,7 +41,7 @@ type Live = { content: unknown; id: number; published_at: string };
 export async function openStudio({ db }: Owner) {
   const { data, error } = await db.rpc("studio_open");
   if (error) throw new Error(`The Studio's database did not answer: ${error.message}`);
-  return data as { draft: Saved | null; live: Live | null };
+  return data as { draft: Saved | null; live: Live | null; waiting: number };
 }
 
 /** Private files, made reachable for a while for the person holding the address. */

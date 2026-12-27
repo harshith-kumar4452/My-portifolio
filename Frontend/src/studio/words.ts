@@ -141,10 +141,10 @@ const WORDS: Record<string, [label: string, help?: string]> = {
 
   "avatar": ["Mini Harshith"],
   "avatar.colours": ["Colours"], "avatar.hair": ["Hair"], "avatar.lift": ["Height of the quiff"], "avatar.sweep": ["Sweep to the side"],
-  "avatar.beard": ["Beard"], "avatar.top": ["Top"], "avatar.extras": ["Extras"], "avatar.head": ["Size of his head"],
+  "avatar.beard": ["Beard"], "avatar.top": ["Top"], "avatar.extras": ["What he wears and carries"], "avatar.head": ["Size of his head"],
   "avatar.expression": ["Resting face"], "avatar.size": ["Size on the page"], "avatar.energy": ["Energy", "How often he finds something to do by himself."],
-  "avatar.pastimes": ["What he does when nobody needs him"], "avatar.greeting": ["What he says when he arrives"],
-  "avatar.still": ["Picture for devices without 3D"], "avatar.face": ["Picture on his button"], "avatar.model": ["Character file"],
+  "avatar.pastimes": ["What he does when nobody needs him", "None is fine too: he then stands and looks around."], "avatar.greeting": ["What he says when he arrives", "Only while the guide is switched off. With it, the guide’s first words are said instead."],
+  "avatar.face": ["Picture on his button"],
 };
 
 const pattern = (at: string) => at.replace(/\.\d+(?=\.|$)/g, ".*");

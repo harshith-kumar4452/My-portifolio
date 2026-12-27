@@ -19,7 +19,7 @@ describe("bundled content", () => {
   });
 
   it("only refers to files that exist", () => {
-    for (const file of [content.profile.resume, content.profile.photo.src, content.avatar.still, content.avatar.face, ...content.projects.flatMap((p) => p.shots.map((s) => s.src))]) expect(existsSync(`public${file}`), file).toBe(true);
+    for (const file of [content.profile.resume, content.profile.photo.src, content.avatar.face, ...content.projects.flatMap((p) => p.shots.map((s) => s.src))]) expect(existsSync(`public${file}`), file).toBe(true);
   });
 
   it("backs every use of a skill with a project that lists it", () => {

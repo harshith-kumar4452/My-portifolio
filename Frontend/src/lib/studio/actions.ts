@@ -227,6 +227,23 @@ export async function tryModel(content: unknown, question: string, page?: string
   });
 }
 
+// What visitors wrote -----------------------------------------------------------------------------------------------
+
+export type Letter = { id: number; kind: "question" | "message"; body: string; name: string; email: string; state: "new" | "read" | "answered"; sent_at: string };
+/** Questions from the jar and messages from the contact form, newest first, two hundred at a time. */
+export async function letters(before: number | null) {
+  return asOwner<{ letters: Letter[] }>(async ({ db }) => ({ ok: true, letters: must(await db.rpc("studio_inbox", { before: z.int().nullable().parse(before) })) as Letter[] }));
+}
+export async function markLetter(id: number, state: Letter["state"]) {
+  return asOwner(async ({ db }) => { must(await db.rpc("studio_inbox_mark", { id: z.int().parse(id), state: z.enum(["new", "read", "answered"]).parse(state) })); return { ok: true }; });
+}
+export async function seeLetters(upto: number) {
+  return asOwner(async ({ db }) => { must(await db.rpc("studio_inbox_seen", { upto: z.int().parse(upto) })); return { ok: true }; });
+}
+export async function removeLetter(id: number) {
+  return asOwner(async ({ db }) => { must(await db.rpc("studio_inbox_remove", { id: z.int().parse(id) })); return { ok: true }; });
+}
+
 // Visits ------------------------------------------------------------------------------------------------------------
 
 const Spans = z.array(z.strictObject({ a: z.iso.date(), b: z.iso.date() }).refine((s) => s.a <= s.b)).min(1).max(80);

@@ -1,10 +1,8 @@
 import "server-only";
 import type { Metadata } from "next";
-import { getContent, visible } from ".";
-import type { Content, Project } from "./schema";
-
-/** The projects that have a case study, in their order. */
-export const studies = (c: Content) => visible(c).projects.filter((p) => p.featured);
+import { getContent } from ".";
+import type { Project } from "./schema";
+import { studies } from "./visible";
 
 /** For projects without a colour of their own. */
 const TINTS = ["#b8691f", "#1f6f8f", "#3f7a3a", "#7a4fc0", "#a83f4f"];
