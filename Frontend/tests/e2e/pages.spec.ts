@@ -39,3 +39,11 @@ for (const slug of CASE_STUDIES.slice(5)) {
     await expect(page.locator(".plan-note:visible")).toBeVisible();
   });
 }
+
+test("browser policies preserve Studio previews and microphone access", async ({ request }) => {
+  const headers = (await request.get("/")).headers();
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'self'");
+  expect(headers["permissions-policy"]).toContain("microphone=(self)");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["x-frame-options"]).toBe("SAMEORIGIN");
+});

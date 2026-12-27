@@ -89,12 +89,12 @@ Maarg, Wanderly, AgriChain, GenSathi and the Learning Hub have a full page each:
 
 ### 6. Speed, safety and credits
 
-- [ ] Measure Lighthouse and frame rates again. The last numbers are from before the 3D room.
-- [ ] Add the security headers that browsers understand, and check that everything still works with them.
-- [ ] Let GitHub run the tests by itself after every push, and look for secrets in the code.
+- [x] Measure Lighthouse and frame rates again. The last numbers are from before the 3D room.
+- [x] Add the security headers that browsers understand, and check that everything still works with them.
+- [x] Let GitHub run the tests by itself after every push, and look for secrets in the code.
 - [ ] Check the whole site with the keyboard alone, with a screen reader's view of the page, and with reduced motion.
-- [ ] Write one list of credits for the free 3D models, textures, fonts and the AI voice.
-- [ ] Clean up styles that nothing uses any more.
+- [x] Write one list of credits for the free 3D models, textures, fonts and the AI voice.
+- [x] Clean up styles that nothing uses any more.
 
 ### 7. Three review rounds
 

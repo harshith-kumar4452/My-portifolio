@@ -7,6 +7,19 @@ const local = store?.hostname === "127.0.0.1"; // the stand-in on the owner's ow
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
+  async headers() {
+    return [{
+      source: "/:path*",
+      headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self)" },
+        { key: "Content-Security-Policy", value: "base-uri 'self'; frame-ancestors 'self'; object-src 'none'" },
+      ],
+    }];
+  },
   // What is published to the stand-in is gone when it stops, so no page made from it may stay behind.
   experimental: { isrFlushToDisk: !local },
   images: {

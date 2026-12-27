@@ -270,3 +270,5 @@ The list is in [REMAINING_TASKS.md](REMAINING_TASKS.md), under "What only you ca
 - Task 4. Reserve header space for the guide, improve small screens and provide a room still, 10 Chrome checks passed
 
 - Task 5. Publishable standalone studies for Knowledge Assistant, Campus Pocket and Campus Vehicle with source-linked drawings and Chrome coverage
+
+- Task 6. Add CI, browser policies, credits and keyboard review captures. Lighthouse mobile 75 96 100 100, scrolling 57 and 60 fps
