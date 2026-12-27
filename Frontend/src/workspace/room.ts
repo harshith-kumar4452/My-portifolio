@@ -1,6 +1,6 @@
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Color, Group, ImageBitmapLoader, LinearFilter, LinearMipmapLinearFilter, Mesh, NoColorSpace, PlaneGeometry,
-  RepeatWrapping, ShaderMaterial, SRGBColorSpace, Texture, type Material, type Object3D, type Scene, type WebGLRenderer,
+  RepeatWrapping, ShaderMaterial, SRGBColorSpace, Texture, type Material, type MeshStandardMaterial, type Object3D, type Scene, type WebGLRenderer,
 } from "three";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -11,8 +11,8 @@ import { ROOM, SEAT, WINDOW } from "./plan";
 
 export type Room = {
   chair: Group; light: Light;
-  /** Gives something that moves its light, in the colours it already has. */
-  dress(model: Object3D): void;
+  /** Gives something that moves its light. The function that comes back sets the colours of its materials by name. */
+  dress(model: Object3D): (colours: Record<string, string>) => void;
   update(dt: number, mood: Mood): void; dispose(): void;
 };
 
@@ -99,19 +99,21 @@ export async function furnish(renderer: WebGLRenderer, world: Scene, lite: boole
   all.add(view, glass);
   world.add(all);
   const hands = [live.hour_hand, live.minute_hand];
-  const start = new Date(), dressed: Material[] = [];
+  const start = new Date();
 
   return {
     chair, light,
     dress(body) {
+      const paint = new Map<string, ShaderMaterial>();
       body.traverse((m) => {
         if (!(m instanceof Mesh)) return;
-        const old = m.material as Material & { color?: Color; roughness?: number };
-        m.material = light.moving({ tint: old.color?.clone() ?? tint(0.6, 0.6, 0.6), rough: old.roughness ?? 0.7 });
-        dressed.push(m.material as Material);
+        const old = m.material as MeshStandardMaterial;
+        if (!paint.has(old.name)) paint.set(old.name, light.moving({ tint: old.color.clone(), rough: old.roughness, edge: /^(skin|hair|brows|beard|eye|iris|pupil|mouth|tongue)/.test(old.name) ? 0.1 : 0.45 }));
+        m.material = paint.get(old.name)!;
         old.dispose();
       });
       light.casts(body);
+      return (colours) => paint.forEach((m, name) => { if (colours[name]) (m.uniforms.uTint.value as Color).set(colours[name]); });
     },
     update(dt, mood) {
       light.set(mood, dt);

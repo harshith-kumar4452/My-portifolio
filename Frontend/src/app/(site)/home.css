@@ -171,6 +171,12 @@
   .motion .show h2 { top: 4.9rem; font-size: 1.5rem; }
   [data-floor].motion .show h2 { visibility: hidden; }
 }
+/* On a phone the guide's button is in the corner right next to these. */
+@media (max-width: 480px) {
+  .scene.home .links { gap: 0.5rem; padding-right: 3.6rem; }
+  .scene.home .btn { padding: 0 1rem; font-size: 0.95rem; }
+}
+@media (max-width: 380px) { .scene.home .btn svg { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .show { background: linear-gradient(transparent, #101112e0 8rem, #101112e0); }

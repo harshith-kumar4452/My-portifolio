@@ -123,12 +123,45 @@
     "read": {
       "seconds": 6.0,
       "loop": true
+    },
+    "desk": {
+      "seconds": 7.0,
+      "loop": true
+    },
+    "chair": {
+      "seconds": 5.0,
+      "loop": true
+    },
+    "rise": {
+      "seconds": 0.95,
+      "loop": false
+    },
+    "settle": {
+      "seconds": 1.1,
+      "loop": false
+    },
+    "stride": {
+      "seconds": 0.72,
+      "loop": true
     }
   },
   "speed": {
     "walk": 0.508,
     "run": 1.698,
-    "dribble": 0.764
+    "dribble": 0.764,
+    "stride": 1.029
   },
-  "seat": 0.311
+  "seat": 0.311,
+  "room": {
+    "chair": 0.5,
+    "slide": 0.33,
+    "rise": [
+      0.18,
+      0.58
+    ],
+    "settle": [
+      0.26,
+      0.62
+    ]
+  }
 }

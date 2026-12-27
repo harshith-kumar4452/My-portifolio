@@ -1,144 +1,158 @@
 import {
-  AnimationMixer, LoopOnce, LoopRepeat, MathUtils, Matrix4, Quaternion, SkinnedMesh, Vector3,
-  type AnimationAction, type AnimationClip, type Group, type Object3D,
+  AnimationMixer, LoopOnce, LoopRepeat, MathUtils, Quaternion, SkinnedMesh, Vector3,
+  type AnimationAction, type AnimationClip, type Object3D,
 } from "three";
-import { Face } from "./face";
-import { KEYS, SCREENS, SEAT, type Act, type Mark, type V3 } from "./plan";
+import { CHAIR, CLIPS, SPEED, type ClipName } from "@/lib/mini/clips";
+import { Face, shape, type FaceName } from "@/lib/mini/face";
+import { PROPS, wardrobe, type Look } from "@/lib/mini/look";
+import { SCREENS, SEAT, type Act, type Mark, type V3 } from "./plan";
 import { turnBy, Walker } from "./walker";
 
 const { clamp, damp, smoothstep } = MathUtils;
 const UP = new Vector3(0, 1, 0);
-const LEGS = /^(root|pelvis|thigh|calf|foot|ball)/;
+/** Metres in one figure unit: as large as the chair needs him to be. */
+export const SIZE = SEAT.height / CHAIR.chair;
+/** How far in front of the middle of the chair he sits, so that his legs hang over its edge. */
+const FORE = 0.06;
+const LEGS = /^(Root|Hips|Leg|Knee|Foot|Toe)/;
 /** Bones that are turned by code after the clip has set them. */
-const GUIDED = /^(spine_03|neck_01|head|(upperarm|lowerarm|(index|middle|ring|pinky)_0[12])_[lr])$/;
-
-/** How far his hips are behind the point between his feet when he sits, and how fast the walking clip really goes. */
-const HIPS = 0.33;
-const STRIDE = 0.93;
+const GUIDED = ["Chest", "Neck", "Head", "ArmL", "ArmR", "ElbowL", "ElbowR"];
+/** What he may do while a visitor reads, so that he never just stands there. */
+const PASTIMES: ClipName[] = ["nod", "think", "watch", "nod", "stretch"];
 
 /** Where he should be and what he should do there. No mark means at his desk. */
-export type Goal = { mark?: Mark; act: Act; /** What he shows or presents. */ show?: V3 | null };
-
-type Layer = { now: AnimationAction | null; name: string };
+export type Goal = { mark?: Mark; act: Act; /** What he shows or presents. */ show?: V3 | null; /** What he does once when he gets there. */ hello?: ClipName };
+type Part = "legs" | "body";
+type Layer = { now: AnimationAction | null; name: ClipName | null };
 
 /**
- * The person in the room. He is given a goal and gets there by himself: up from the chair, across the floor, and back
- * to his desk. His legs and his upper body are separate layers, so he can talk while he walks.
+ * Mini Harshith in his room. He is given a goal and gets there by himself: off the chair, across the floor, and back to
+ * his desk. His legs and his upper body are separate layers, so he can point or talk whatever his feet are doing.
  */
 export class Person {
-  readonly walker: Walker;
+  readonly walker = new Walker({ x: 0, z: 0, yaw: 0 });
   readonly face: Face;
   /** True while a voice line plays. */
   talking = false;
-  /** He has seen the visitor. Until then he only works. */
-  noticed = false;
   private mixer: AnimationMixer;
   private clips = new Map<string, AnimationClip>();
-  private actions = new Map<string, AnimationAction>();
-  private legs: Layer = { now: null, name: "" };
-  private body: Layer = { now: null, name: "" };
-  private bones: Record<string, Object3D> = {};
-  private rest = new Map<Object3D, Quaternion>();
+  private layers: Record<Part, Layer> = { legs: { now: null, name: null }, body: { now: null, name: null } };
+  private bones = new Map<string, Object3D>();
   private clean = new Map<Object3D, Quaternion>();
+  private hair: SkinnedMesh[] = [];
+  private head = 1;
   private goal: Goal = { act: "type" };
   private pose: "seated" | "rising" | "standing" | "sitting" = "seated";
-  private until = 0;
   private time = 0;
   /** The way he and his chair face while he sits. */
   private seat = SEAT.desk;
-  private typing = 1;
+  private look = new Vector3(...SCREENS);
+  private eyes = { yaw: 0, pitch: 0 };
+  private glance = { at: 3, x: 0, y: 0 };
+  /** What his hands are busy with, until when, and when they will be again. */
+  private hands: { name: ClipName | null; until: number; next: number; met: boolean } = { name: null, until: 0, next: 0, met: false };
+  /** While he works he looks round now and then to whoever has come in. */
+  private visitor = { at: 2.4, until: 0 };
+  /** How far a pointing arm has turned from where the clip holds it to what he means. */
   private reach = 0;
   private aim = new Vector3();
-  private look = new Vector3(SCREENS[0], SCREENS[1], SCREENS[2]);
-  private keys = { at: 0, side: 0, hits: [0, 0, 0, 0, 0, 0, 0, 0] };
-  private glance = { at: 3, x: 0, y: 0 };
-  private m = new Matrix4();
   private q = [new Quaternion(), new Quaternion(), new Quaternion(), new Quaternion()];
-  private v = Array.from({ length: 8 }, () => new Vector3());
+  private v = Array.from({ length: 5 }, () => new Vector3());
 
-  constructor(readonly model: Group, clips: AnimationClip[], private chair: Object3D | null) {
-    this.mixer = new AnimationMixer(model);
+  constructor(readonly model: Object3D, clips: AnimationClip[], private chair: Object3D | null) {
+    model.scale.setScalar(SIZE);
     model.traverse((o) => {
-      if (o.name && !this.bones[o.name]) this.bones[o.name] = o;
-      if (o instanceof SkinnedMesh) { o.frustumCulled = false; o.castShadow = true; }
-      if (!(o as { isBone?: boolean }).isBone) return;
-      this.rest.set(o, o.quaternion.clone());
-      if (GUIDED.test(o.name)) this.clean.set(o, o.quaternion.clone());
+      if (o.name && !this.bones.has(o.name)) this.bones.set(o.name, o);
+      if (!(o instanceof SkinnedMesh)) return;
+      o.frustumCulled = false; // bounds are those of the rest pose
+      if (o.morphTargetDictionary?.Lift !== undefined) this.hair.push(o);
     });
+    for (const name of GUIDED) { const b = this.bones.get(name); if (b) this.clean.set(b, b.quaternion.clone()); }
     this.face = new Face(model);
+    this.mixer = new AnimationMixer(model);
     for (const c of clips) for (const part of ["legs", "body"] as const) {
       const clip = c.clone();
       clip.tracks = c.tracks.filter((t) => LEGS.test(t.name) === (part === "legs"));
       this.clips.set(`${c.name}:${part}`, clip);
     }
-    this.walker = new Walker({ x: 0, z: 0, yaw: 0 });
     this.sit(SEAT.desk);
-    this.play("legs", "sitting-idle", 0);
-    this.play("body", "sitting-idle", 0);
+    this.both("desk", 0);
   }
 
-  /** Whether he is where he was sent, and free to talk with his hands. */
+  /** Clothes and hair. His backpack stays off in here, and what he plays with elsewhere is put away. */
+  wear(look: Look) {
+    for (const [name, on] of Object.entries({ ...wardrobe(look), ...Object.fromEntries(Object.keys(PROPS).map((p) => [p, false])), Backpack: false })) {
+      const piece = this.bones.get(name);
+      if (piece) piece.visible = on;
+    }
+    this.head = look.head;
+    this.face.rest(look.expression);
+    shape(this.hair, { Lift: look.lift, Sweep: look.sweep });
+  }
+
+  /** Whether he is where he was sent. */
   get there() { return this.pose === (this.goal.mark ? "standing" : "seated") && (this.pose === "seated" || this.walker.left < 0.3); }
   get seated() { return this.pose === "seated"; }
   get position() { return this.model.position; }
+  /** The height of the top of his hair, and how far he reaches to either side, in metres. */
+  get top() { return (this.pose === "seated" ? 1.69 : 1.75) * SIZE; }
+  readonly half = 0.24 * SIZE;
 
   go(goal: Goal) {
+    const { mark, show } = this.goal, same = mark === goal.mark && this.goal.act === goal.act;
     this.goal = goal;
+    if (!same || show !== goal.show) { this.hands.name = null; this.hands.next = 0; }
+    if (!same) this.hands.met = false;
     if (goal.mark && this.pose === "standing") this.walker.to(goal.mark);
   }
 
-  /** At once, for when nobody can see it, or for a visitor who asked for less motion. */
-  put(goal: Goal) {
+  /** At once, for when nobody can see it. For a still picture he looks at the visitor, even from his desk. */
+  put(goal: Goal, still = false) {
     this.goal = goal;
-    if (goal.mark) { this.pose = "standing"; this.walker.place(goal.mark); this.typing = 0; }
-    else { this.pose = "seated"; this.sit(this.facing(goal)); this.typing = goal.act === "type" ? 1 : 0; }
-    const stand = this.pose === "standing";
-    this.play("legs", stand ? "idle-subtle" : "sitting-idle", 0);
-    this.play("body", stand ? "idle-subtle" : "sitting-idle", 0);
+    this.hands = { name: null, until: 0, next: 0, met: false };
+    if (goal.mark) { this.pose = "standing"; this.walker.place(goal.mark); this.both("idle", 0); return; }
+    this.visitor = { at: this.time + 2.4, until: still ? Infinity : 0 };
+    this.pose = "seated";
+    this.sit(this.facing());
+    this.both(this.busy ? "desk" : "chair", 0);
   }
 
   /** Shortens a way that is out of sight: he is in his chair, or a step or two from where he is going. */
   hasten(steps = 1.3) {
     const { mark } = this.goal;
     if (!mark) return this.put(this.goal);
-    if (this.pose !== "standing") { this.pose = "standing"; this.walker.place({ ...this.front(), yaw: SEAT.out }); this.typing = 0; }
+    if (this.pose !== "standing") { this.pose = "standing"; this.walker.place(this.front()); }
     this.walker.to(mark);
     this.walker.skip(steps);
   }
 
-  private facing(goal: Goal) { return goal.act === "type" ? SEAT.desk : SEAT.talk; }
-  private front() { return { x: SEAT.x + Math.sin(SEAT.out) * HIPS, z: SEAT.z + Math.cos(SEAT.out) * HIPS }; }
-  /** Turns him about the axis of the chair, not about his own feet. */
-  private sit(yaw: number) {
+  /** At his keys, and not looking round at somebody. */
+  private get busy() { return !this.goal.mark && this.goal.act === "type" && this.time >= this.visitor.until; }
+  private facing() { return this.goal.mark ? SEAT.out : this.busy ? SEAT.desk : this.goal.act === "type" ? SEAT.hello : SEAT.talk; }
+  private front(): Mark { const far = FORE + CHAIR.slide * SIZE; return { x: SEAT.x + Math.sin(SEAT.out) * far, z: SEAT.z + Math.cos(SEAT.out) * far, yaw: SEAT.out }; }
+  /** Turns him about the axis of the chair, not about his own feet. `ahead` is how far he has moved off the seat. */
+  private sit(yaw: number, ahead = 0) {
     this.seat = yaw;
-    this.model.position.set(SEAT.x + Math.sin(yaw) * HIPS, 0, SEAT.z + Math.cos(yaw) * HIPS);
+    const far = FORE + ahead * CHAIR.slide * SIZE;
+    this.model.position.set(SEAT.x + Math.sin(yaw) * far, 0, SEAT.z + Math.cos(yaw) * far);
     this.model.rotation.y = yaw;
   }
 
-  private play(part: "legs" | "body", name: string, fade = 0.3, once = false, rate = 1) {
-    const layer = this[part];
-    if (layer.name === name) { if (layer.now) layer.now.timeScale = rate; return layer.now; }
-    const clip = this.clips.get(`${name}:${part}`);
-    if (!clip) return layer.now;
-    const key = `${name}:${part}`, next = this.actions.get(key) ?? this.mixer.clipAction(clip);
-    this.actions.set(key, next);
-    next.reset().setLoop(once ? LoopOnce : LoopRepeat, once ? 1 : Infinity);
-    next.clampWhenFinished = once;
-    next.timeScale = rate;
-    next.setEffectiveWeight(1).play();
-    if (layer.now && fade) next.crossFadeFrom(layer.now, fade, false);
-    else layer.now?.stop();
+  private play(part: Part, name: ClipName, fade = 0.3, rate = 1) {
+    const layer = this.layers[part], other = this.layers[part === "legs" ? "body" : "legs"], clip = this.clips.get(`${name}:${part}`);
+    if (layer.name === name || !clip) { layer.now?.setEffectiveTimeScale(rate); return; }
+    const next = this.mixer.clipAction(clip), { loop } = CLIPS[name];
+    next.reset().setLoop(loop ? LoopRepeat : LoopOnce, Infinity);
+    next.clampWhenFinished = true;
+    if (other.name === name && other.now) next.time = other.now.time; // arms and legs keep step
+    next.setEffectiveTimeScale(rate).setEffectiveWeight(1).play();
+    if (layer.now && fade) { next.fadeIn(fade); layer.now.fadeOut(fade); } else layer.now?.stop();
     layer.now = next;
     layer.name = name;
-    return next;
   }
-
-  /** Both halves together, from the same instant. */
-  private both(name: string, fade = 0.3, once = false, rate = 1) {
-    this.play("legs", name, fade, once, rate);
-    this.play("body", name, fade, once, rate);
-    return (this.clips.get(`${name}:legs`)?.duration ?? 1) / rate;
-  }
+  private both(name: ClipName, fade = 0.3, rate = 1) { this.play("legs", name, fade, rate); this.play("body", name, fade, rate); }
+  /** How far through its clip his lower half is, from 0 to 1. */
+  private get done() { const { now } = this.layers.legs; return now ? now.time / now.getClip().duration : 1; }
 
   update(dt: number, eye: Vector3) {
     this.time += dt;
@@ -147,176 +161,142 @@ export class Person {
     this.clean.forEach((q, bone) => bone.quaternion.copy(q));
     this.mixer.update(dt);
     this.clean.forEach((q, bone) => q.copy(bone.quaternion));
+    this.bones.get("Head")?.scale.setScalar(this.head);
+    if (this.pose === "rising") this.sit(SEAT.out, smoothstep(this.done, ...CHAIR.rise));
+    if (this.pose === "sitting") this.sit(SEAT.out, 1 - smoothstep(this.done, ...CHAIR.settle));
     this.model.updateMatrixWorld(true);
     this.attend(dt, eye);
-    this.hands(dt);
-    this.face.update(dt, this.talking);
+    this.point(dt);
+    this.face.show(this.mood());
+    this.face.update(dt, this.eyes);
   }
 
   private decide(dt: number) {
-    const { goal, walker } = this;
+    const { goal, walker, chair } = this;
     if (this.pose === "seated") {
-      const want = goal.mark ? SEAT.out : this.facing(goal), off = turnBy(this.seat, want);
-      this.typing = damp(this.typing, goal.act === "type" && !goal.mark && Math.abs(off) < 0.12 ? 1 : 0, 6, dt);
+      const off = turnBy(this.seat, this.facing()), turned = Math.abs(off) < 0.12;
+      if (goal.act === "type" && !goal.mark && this.time > this.visitor.at) this.visitor = { until: this.time + 4.1, at: this.time + 21 + Math.random() * 8 };
       // Hands off the keys first, then the chair turns.
-      if (this.typing < 0.35 || Math.abs(off) < 0.12) this.sit(this.seat + clamp(off * 3.2, -2.3, 2.3) * dt);
-      this.play("legs", "sitting-idle", 0.4);
-      this.play("body", this.talking && !goal.mark ? "sitting-talking" : "sitting-idle", 0.5);
-      if (goal.mark && Math.abs(off) < 0.09) {
-        this.pose = "rising";
-        this.until = this.time + this.both("sitting-exit", 0.2, true, 1.05) - 0.12;
+      if (this.layers.legs.name !== "desk" || turned) this.sit(this.seat + clamp(off * 3.4, -2.7, 2.7) * dt);
+      if (this.busy && turned) this.both("desk", 0.35);
+      else {
+        this.play("legs", "chair", 0.3);
+        this.play("body", (turned && !goal.mark && this.occupied()) || "chair", 0.35);
       }
-      if (this.chair) { this.chair.position.set(SEAT.x, 0, SEAT.z); this.chair.rotation.y = this.seat; }
+      if (goal.mark && Math.abs(off) < 0.09) { this.pose = "rising"; this.both("rise", 0.16); }
+      if (chair) { chair.position.set(SEAT.x, 0, SEAT.z); chair.rotation.y = this.seat; }
       return;
     }
     if (this.pose === "rising") {
-      this.push(1 - (this.until - this.time) / 1.1);
-      if (this.time < this.until) return;
+      this.push(this.done);
+      if (this.done < 0.995) return;
       this.pose = "standing";
-      walker.place({ x: this.model.position.x, z: this.model.position.z, yaw: this.seat });
+      walker.place(this.front());
       if (goal.mark) walker.to(goal.mark);
     }
     if (this.pose === "sitting") {
-      this.push((this.until - this.time) / 1.4);
-      if (this.time < this.until) return;
-      this.pose = "seated";
+      this.push(1 - this.done);
+      if (this.done >= 0.995) this.pose = "seated";
       return;
     }
-    // On his feet.
-    const seat = { ...this.front(), yaw: SEAT.out };
-    if (!goal.mark) walker.to(seat);
-    walker.step(dt, walker.left > 3 ? 1.35 : 1);
+    // On his feet. He jogs when it is far.
+    if (!goal.mark) walker.to(this.front());
+    walker.step(dt, walker.left > 2.6 ? 1.5 : 1.08);
     this.model.position.set(walker.x, 0, walker.z);
     this.model.rotation.y = walker.yaw;
-    if (!goal.mark && walker.arrived) {
-      this.pose = "sitting";
-      this.sit(SEAT.out);
-      this.until = this.time + this.both("sitting-enter", 0.25, true, 1.1) - 0.1;
-      return;
+    if (!goal.mark && walker.arrived) { this.pose = "sitting"; this.both("settle", 0.2); return; }
+    const pace = walker.speed / SIZE, gait: ClipName = pace > 1.35 ? "run" : pace > 0.75 ? "stride" : "walk";
+    const doing = walker.left < 0.4 && this.occupied();
+    if (pace > 0.1) { const rate = clamp(pace / SPEED[gait as keyof typeof SPEED], 0.6, 1.5); this.play("legs", gait, 0.22, rate); this.play("body", doing || gait, 0.3, doing ? 1 : rate); }
+    else if (Math.abs(walker.turning) > 0.5) { this.play("legs", "walk", 0.25, 0.95); this.play("body", doing || "idle", 0.35); }
+    else { this.play("legs", "idle", 0.3); this.play("body", doing || "idle", 0.35); }
+  }
+
+  /** What he does with his hands once he is where he should be. */
+  private occupied(): ClipName | null {
+    const { hands, goal, time } = this;
+    if (this.talking && !goal.show) return "talk";
+    if (hands.name && time < hands.until) return hands.name;
+    if (time < hands.next) { hands.name = null; return null; }
+    if (goal.show && goal.mark) {
+      // The arm on that side of him once he has turned the way he will stand.
+      const side = turnBy(goal.mark.yaw, Math.atan2(goal.show[0] - goal.mark.x, goal.show[2] - goal.mark.z)) > 0;
+      hands.name = goal.act === "present" && side ? "present" : side ? "point_left" : "point_right";
+      hands.until = time + 5.2; hands.next = hands.until + (this.talking ? 1.4 : 4.5);
+      return hands.name;
     }
-    const moving = walker.speed > 0.1, spin = Math.abs(walker.turning) > 0.5;
-    if (moving || spin) this.play("legs", "walk-relaxed", 0.28, false, moving ? Math.max(0.55, walker.speed / STRIDE) : 0.8);
-    else this.play("legs", this.talking ? "idle-talking" : "idle-subtle", 0.35);
-    this.play("body", this.talking && walker.left < 1.2 ? "idle-talking" : moving ? "walk-relaxed" : goal.act === "talk" ? "idle-listening" : "idle-subtle", 0.45, false, moving && !this.talking ? Math.max(0.55, walker.speed / STRIDE) : 1);
+    hands.name = hands.met ? PASTIMES[Math.floor(Math.random() * PASTIMES.length)] : goal.act === "type" ? "wave" : (goal.hello ?? "nod");
+    hands.met = goal.act !== "type"; // he waves every time he looks up from his work
+    hands.until = time + CLIPS[hands.name].seconds; hands.next = hands.until + 7 + Math.random() * 7;
+    return hands.name;
+  }
+
+  private mood(): FaceName {
+    const { name } = this.hands;
+    if (this.pose === "seated" && this.layers.body.name === "desk") return "focused";
+    return name === "wave" || name === "thumbs" ? "joy" : name === "think" ? "thinking" : name ? "happy" : "calm";
   }
 
   /** The chair rolls back a little as he gets up, and comes forward again when he sits down. */
   private push(t: number) {
     if (!this.chair) return;
-    const by = smoothstep(t, 0.1, 0.9) * 0.24;
+    const by = smoothstep(t, 0.15, 0.95) * 0.22;
     this.chair.position.set(SEAT.x - Math.sin(SEAT.out) * by, 0, SEAT.z - Math.cos(SEAT.out) * by);
     this.chair.rotation.y = SEAT.out;
   }
 
   /** His eyes go first, his head follows, and his back helps a little. */
   private attend(dt: number, eye: Vector3) {
-    const { goal } = this, { head, neck_01, spine_03 } = this.bones, [dir, side, at] = this.v;
-    if (!head || !neck_01) return;
-    this.glance.at -= dt;
-    if (this.glance.at < 0) this.glance = { at: 1.6 + Math.random() * 3, x: (Math.random() - 0.5) * 0.12, y: (Math.random() - 0.5) * 0.08 };
-    const working = this.typing > 0.4;
-    if (working) at.set(SCREENS[0] + this.glance.x * 4, SCREENS[1] + this.glance.y * 2, SCREENS[2]);
-    else if (goal.show && this.reach > 0.3 && (this.time % 7) < 2.6) at.set(...goal.show);
-    else if (this.walker.left > 1.6 && this.pose === "standing") at.set(this.model.position.x + Math.sin(this.walker.yaw) * 3, 1.5, this.model.position.z + Math.cos(this.walker.yaw) * 3);
+    const { goal, glance, model, v: [at, from] } = this, head = this.bones.get("Head");
+    if (!head) return;
+    glance.at -= dt;
+    if (glance.at < 0) Object.assign(glance, { at: 1.4 + Math.random() * 2.6, x: (Math.random() - 0.5) * 0.16, y: (Math.random() - 0.5) * 0.08 });
+    const showing = this.hands.name === "present" || this.hands.name?.startsWith("point");
+    if (this.pose === "seated" && this.busy) at.set(SCREENS[0] + glance.x * 3, SCREENS[1] + glance.y * 2, SCREENS[2]);
+    else if (goal.show && showing && this.hands.until - this.time > 2.6) at.set(...goal.show);
+    else if (this.walker.left > 1.2 && this.pose === "standing") at.set(model.position.x + Math.sin(this.walker.yaw) * 3, 1.3, model.position.z + Math.cos(this.walker.yaw) * 3);
     else at.copy(eye);
     this.look.lerp(at, 1 - Math.exp(-dt * 5));
-    head.getWorldPosition(dir);
-    dir.subVectors(this.look, dir);
-    const yaw = clamp(turnBy(this.model.rotation.y, Math.atan2(dir.x, dir.z)), -1.25, 1.25), pitch = clamp(-Math.atan2(dir.y, Math.hypot(dir.x, dir.z)), -0.45, 0.5);
-    side.set(Math.cos(this.model.rotation.y), 0, -Math.sin(this.model.rotation.y));
-    this.turn(spine_03, yaw * 0.18, 0, side);
-    this.turn(neck_01, yaw * 0.32, pitch * 0.35, side);
-    this.turn(head, yaw * 0.42, pitch * 0.5, side);
-    this.face.gaze(yaw * 0.12 + this.glance.x, pitch * 0.15 + this.glance.y);
+    head.getWorldPosition(from).y += 0.2 * SIZE;
+    at.subVectors(this.look, from);
+    const yaw = clamp(turnBy(model.rotation.y, Math.atan2(at.x, at.z)), -1.2, 1.2), pitch = clamp(-Math.atan2(at.y, Math.hypot(at.x, at.z)), -0.42, 0.42);
+    const own = this.layers.body.name === "watch" ? 0 : 1; // his eyes are on his wrist
+    this.turn("Chest", yaw * 0.12 * own, 0);
+    this.turn("Neck", yaw * 0.28 * own, pitch * 0.3 * own);
+    this.turn("Head", yaw * 0.45 * own, pitch * 0.5 * own);
+    this.eyes.yaw = yaw * 0.2 * own + glance.x; this.eyes.pitch = pitch * 0.2 * own + glance.y;
   }
 
   /** Turns a bone about the room's own upright and his side, on top of what the clip does. */
-  private turn(bone: Object3D | undefined, yaw: number, pitch: number, side: Vector3) {
+  private turn(name: string, yaw: number, pitch: number) {
+    const bone = this.bones.get(name);
     if (!bone?.parent) return;
-    const [world, parent, a, b] = this.q;
+    const [world, parent, a, b] = this.q, facing = this.model.rotation.y;
     bone.parent.getWorldQuaternion(parent);
-    world.setFromAxisAngle(UP, yaw).multiply(a.setFromAxisAngle(side, pitch));
+    world.setFromAxisAngle(UP, yaw).multiply(a.setFromAxisAngle(this.v[2].set(Math.cos(facing), 0, -Math.sin(facing)), pitch));
     b.copy(parent).invert().multiply(world).multiply(parent);
     bone.quaternion.premultiply(b);
     bone.updateMatrixWorld(true);
   }
 
-  private hands(dt: number) {
-    const { goal } = this;
-    // Pointing: the arm on the side of the thing.
-    const showing = !!goal.show && this.there && this.walker.speed < 0.2 && this.pose === "standing" && (goal.act === "show" || goal.act === "present");
-    this.reach = damp(this.reach, showing ? 1 : 0, 3.2, dt);
-    if (this.reach > 0.01 && goal.show) {
-      const [, , , target, shoulder] = this.v;
-      this.aim.lerp(target.set(...goal.show), this.reach < 0.05 ? 1 : 1 - Math.exp(-dt * 4));
-      const right = turnBy(this.model.rotation.y, Math.atan2(this.aim.x - this.model.position.x, this.aim.z - this.model.position.z)) < 0, s = right ? "r" : "l";
-      const upper = this.bones[`upperarm_${s}`];
-      if (upper) {
-        upper.getWorldPosition(shoulder);
-        target.subVectors(this.aim, shoulder).normalize();
-        target.y = clamp(target.y, -0.45, 0.3);
-        target.normalize().multiplyScalar(0.5).add(shoulder);
-        this.arm(s, target, this.reach * 0.92);
-      }
-    }
-    if (this.typing > 0.01) this.type(dt);
-  }
-
-  private type(dt: number) {
-    const { keys } = this;
-    keys.at -= dt;
-    if (keys.at < 0) {
-      // Bursts of keys, then a moment to read.
-      keys.hits[Math.floor(Math.random() * 8)] = 1;
-      keys.at = Math.random() < 0.07 ? 0.5 + Math.random() * 1.2 : 0.07 + Math.random() * 0.12;
-    }
-    for (let i = 0; i < 8; i++) keys.hits[i] = Math.max(0, keys.hits[i] - dt * 7);
-    const [, , , target] = this.v;
-    for (const s of ["l", "r"] as const) {
-      const k = s === "l" ? -1 : 1, busy = keys.hits[s === "l" ? 0 : 4] * 0.004;
-      target.set(KEYS[0] + k * 0.105 + Math.sin(this.time * 1.7 + k) * 0.012, KEYS[1] + 0.062 - busy, KEYS[2] + 0.125);
-      this.arm(s, target, this.typing);
-      ["index", "middle", "ring", "pinky"].forEach((f, i) => this.curl(`${f}_01_${s}`, `${f}_02_${s}`, (0.34 + keys.hits[(s === "l" ? 0 : 4) + i] * 0.28) * this.typing));
-    }
-  }
-
-  private curl(a: string, b: string, by: number) {
-    const [turn] = this.q;
-    for (const [name, amount] of [[a, by], [b, by * 0.8]] as const) {
-      const bone = this.bones[name], rest = bone && this.rest.get(bone);
-      if (!bone || !rest) continue;
-      bone.quaternion.copy(rest).multiply(turn.setFromAxisAngle(this.v[5].set(1, 0, 0), by ? amount : 0));
-    }
-  }
-
-  /** Bends shoulder and elbow so that the wrist is at `target`; the elbow hangs down and out. */
-  private arm(s: "l" | "r", target: Vector3, weight: number) {
-    const upper = this.bones[`upperarm_${s}`], lower = this.bones[`lowerarm_${s}`], hand = this.bones[`hand_${s}`];
-    if (!upper?.parent || !lower || !hand) return;
-    const [a, b, c, , , pole, want, bend] = this.v;
-    upper.updateWorldMatrix(true, true);
-    upper.getWorldPosition(a); lower.getWorldPosition(b); hand.getWorldPosition(c);
-    const goal = want.copy(c).lerp(target, weight), l1 = a.distanceTo(b), l2 = b.distanceTo(c);
-    const reach = clamp(a.distanceTo(goal), 0.05, (l1 + l2) * 0.995), along = goal.clone().sub(a).normalize();
-    const yaw = this.model.rotation.y, out = s === "l" ? 1 : -1;
-    pole.set(Math.cos(yaw) * out * 0.45, -1, -Math.sin(yaw) * out * 0.45);
-    bend.copy(pole).addScaledVector(along, -pole.dot(along)).normalize();
-    // The elbow keeps the bend of the clip while the arm is only partly guided.
-    const natural = b.clone().sub(a); natural.addScaledVector(along, -natural.dot(along));
-    if (natural.lengthSq() > 1e-5) bend.lerp(natural.normalize(), 1 - weight).normalize();
-    const cos = clamp((l1 * l1 + reach * reach - l2 * l2) / (2 * l1 * reach), -1, 1), sin = Math.sqrt(1 - cos * cos);
-    const elbow = a.clone().addScaledVector(along, l1 * cos).addScaledVector(bend, l1 * sin), wrist = a.clone().addScaledVector(along, reach);
-    this.swing(upper, b.clone().sub(a), elbow.clone().sub(a));
-    lower.getWorldPosition(b); hand.getWorldPosition(c);
-    this.swing(lower, c.clone().sub(b), wrist.sub(b));
-  }
-
-  private swing(bone: Object3D, from: Vector3, to: Vector3) {
-    const [parent, q] = this.q;
-    bone.parent!.getWorldQuaternion(parent);
-    q.setFromUnitVectors(from.normalize(), to.normalize());
-    bone.quaternion.premultiply(parent.clone().invert().multiply(q).multiply(parent));
-    bone.updateMatrixWorld(true);
+  /** The clip holds out his arm, and here the whole arm is turned until it points at the thing itself. */
+  private point(dt: number) {
+    const { goal, hands } = this, doing = hands.name, on = !!goal.show && (doing === "present" || !!doing?.startsWith("point")) && this.layers.body.name === doing;
+    this.reach = damp(this.reach, on ? 1 : 0, 5, dt);
+    if (!goal.show || this.reach < 0.01 || !doing) return;
+    const s = doing === "point_right" ? "R" : "L", arm = this.bones.get(`Arm${s}`), hand = this.bones.get(`Digit${s}0`), elbow = this.bones.get(`Elbow${s}`);
+    if (!arm?.parent || !hand || !elbow) return;
+    const [shoulder, now, want] = this.v, [parent, q] = this.q;
+    if (doing !== "present") { elbow.quaternion.slerp(q.identity(), this.reach * 0.8); elbow.updateMatrixWorld(true); }
+    this.aim.lerp(want.set(...goal.show), this.reach < 0.1 ? 1 : 1 - Math.exp(-dt * 5));
+    arm.getWorldPosition(shoulder); hand.getWorldPosition(now).sub(shoulder).normalize();
+    want.subVectors(this.aim, shoulder).normalize();
+    want.y = clamp(want.y, -0.4, 0.42); // his head is in the way of anything higher
+    q.setFromUnitVectors(now, want.normalize());
+    arm.parent.getWorldQuaternion(parent);
+    q.premultiply(this.q[2].copy(parent).invert()).multiply(parent);
+    arm.quaternion.premultiply(this.q[3].identity().slerp(q, this.reach * (doing === "present" ? 0.55 : 0.9)));
+    arm.updateMatrixWorld(true);
   }
 
   dispose() {

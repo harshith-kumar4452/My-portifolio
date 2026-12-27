@@ -1,13 +1,13 @@
 import gsap from "gsap";
-import { AgXToneMapping, Color, MathUtils, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer, type Group } from "three";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { AgXToneMapping, Color, MathUtils, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer, type AnimationClip, type Object3D } from "three";
 import type { SectionId } from "@/lib/content/schema";
+import { palette, type Look } from "@/lib/mini/look";
+import { loadModel, modelFile } from "@/lib/mini/model";
 import { shadersReady } from "@/lib/shaders-ready";
 import { getFloor } from "./bus";
 import { fovFor, hourAt, sceneAt, shotAt, whereAt, type Place, type Stretch } from "./journey";
 import type { Mood } from "./light";
-import { Person } from "./person";
+import { Person, SIZE } from "./person";
 import { bay, HOME, SPOTS, STATIONS, type Shot, type Station, type V3 } from "./plan";
 import { furnish, type Room } from "./room";
 import { SCREEN } from "./rail";
@@ -20,7 +20,7 @@ export type SceneId = SectionId | "home";
 export type Quality = "full" | "lite";
 type Listener = (scene: SceneId) => void;
 
-/** Everything three-dimensional behind the page: the room, the person, the camera and the light. */
+/** Everything three-dimensional behind the page: the room, Mini Harshith, the camera and the light. */
 export class Stage {
   person!: Person;
   /** The scene the visitor is in. */
@@ -31,8 +31,10 @@ export class Stage {
   private world = new Scene();
   private camera = new PerspectiveCamera(40, 1, 0.05, 120);
   private room!: Room;
+  private paintHim!: ReturnType<Room["dress"]>;
   private screens: Screens | null = null;
-  private spots: { el: HTMLElement; at: Vector3 }[] = [];
+  /** The buttons in the room, and where they are. Without a place it is the one above his head. */
+  private spots: { el: HTMLElement; at: Vector3 | null }[] = [];
   private page: Stretch[] = [];
   private ids: SceneId[] = [];
   private stations: Station[] = [];
@@ -59,11 +61,12 @@ export class Stage {
   private watch: ResizeObserver;
   private off: (() => void)[] = [];
 
-  static async create(canvas: HTMLCanvasElement, quality: Quality, still: boolean) {
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), stage = new Stage(canvas, quality, still);
-    const [room, body, moves] = await Promise.all([furnish(stage.renderer, stage.world, quality === "lite"), ...["person", "moves"].map((n) => loader.loadAsync(`/workspace/${n}.glb`))] as const);
+  static async create(canvas: HTMLCanvasElement, quality: Quality, still: boolean, look: Look) {
+    const lite = quality === "lite", stage = new Stage(canvas, quality, still);
+    const [room, him] = await Promise.all([furnish(stage.renderer, stage.world, lite), loadModel(modelFile(lite))]);
     stage.room = room;
-    stage.fill(body.scene, moves.animations);
+    stage.fill(him.scene, him.animations);
+    stage.wear(look);
     await shadersReady(stage.renderer, stage.world, stage.camera);
     stage.start();
     return stage;
@@ -78,13 +81,13 @@ export class Stage {
     this.watch = new ResizeObserver(() => this.measure());
   }
 
-  private fill(model: Group, clips: ConstructorParameters<typeof Person>[1]) {
+  private fill(model: Object3D, clips: AnimationClip[]) {
     this.person = new Person(model, clips, this.room.chair);
-    this.room.dress(model);
+    this.paintHim = this.room.dress(model);
     this.world.add(model);
     const show = document.querySelector<HTMLElement>(".show");
     if (show && !this.still) this.screens = new Screens(show, this.world);
-    this.spots = [...document.querySelectorAll<HTMLElement>("[data-spot]")].map((el) => ({ el, at: new Vector3(...SPOTS[el.dataset.spot as keyof typeof SPOTS]) }));
+    this.spots = [...document.querySelectorAll<HTMLElement>("[data-spot]")].map((el) => { const at = SPOTS[el.dataset.spot as keyof typeof SPOTS]; return { el, at: at ? new Vector3(...at) : null }; });
   }
 
   private start() {
@@ -102,6 +105,22 @@ export class Stage {
     this.off.push(() => gsap.ticker.remove(tick), () => this.canvas.removeEventListener("webglcontextlost", lost), () => this.canvas.removeEventListener("webglcontextrestored", back));
   }
 
+  /** What he looks like. The guide and the Studio use the same settings. */
+  wear(look: Look) { this.person.wear(look); this.paintHim(palette(look.colours)); this.stale = true; }
+  /** There is only one of him: while he is out on the page to help somebody, he is not in his room. */
+  set away(yes: boolean) {
+    const { model } = this.person;
+    if (!yes && !model.visible) this.person.put(this.goal()); // back where he belongs
+    model.visible = !yes;
+    this.stale = true;
+  }
+  /** Where he is in the window, for when he comes out of the room: his feet, and the size of one figure unit. */
+  get door() {
+    const { person: { model, position: { x, z } }, camera, size } = this;
+    if (this.covered || this.still || !model.visible || !this.sees(model.position)) return null;
+    const foot = this.v.set(x, 0, z).project(camera), up = this.w.set(x, SIZE, z).project(camera);
+    return { x: (foot.x * 0.5 + 0.5) * size.w, y: (0.5 - foot.y * 0.5) * size.h, scale: (up.y - foot.y) * 0.5 * size.h };
+  }
   /** Tells when the visitor comes into another scene, and at once about the present one. */
   onScene(f: Listener) { this.listeners.add(f); f(this.scene); return () => { this.listeners.delete(f); }; }
   /** The colour of the project being shown. */
@@ -133,7 +152,7 @@ export class Stage {
   private get tall() { return this.size.w / this.size.h < 1; }
   private goal() {
     const s = this.stations[this.index] ?? HOME;
-    return { mark: (this.tall && s.markTall) || s.mark, act: s.act, show: s.show ?? (this.ids[this.index] === "stack" ? this.shown : s.act === "present" ? ([4.2, 1.35, 1.5] as V3) : null) };
+    return { mark: (this.tall && s.markTall) || s.mark, act: s.act, hello: s.hello, show: s.show ?? (this.ids[this.index] === "stack" ? this.shown : s.act === "present" ? ([4.2, 1.35, 1.5] as V3) : null) };
   }
 
   /** One still picture for each scene. Nothing moves in it, and nothing is drawn until the next one. */
@@ -149,7 +168,7 @@ export class Stage {
     this.camera.updateMatrixWorld();
     mood.hour = hourAt(at, this.stations); mood.tint.copy(this.tint); mood.tinted = this.scene === "work" ? 0.35 : 0;
     this.room.update(1, mood);
-    this.person.put(this.goal());
+    this.person.put(this.goal(), true);
     for (let i = 0; i < 30; i++) this.person.update(0.06, this.camera.position);
     this.pin();
     this.draw();
@@ -176,9 +195,11 @@ export class Stage {
     mood.tinted = damp(mood.tinted, this.scene === "work" ? 1 - (this.screens?.past ?? 0) * 0.72 : 0, 2.6, dt);
     this.room.update(dt, mood);
     this.camera.updateMatrixWorld();
-    // Nobody waits for someone to cross a room they cannot see.
-    if (!this.person.there && !this.sees(this.person.position)) this.person.hasten();
-    this.person.update(dt, this.camera.position);
+    if (this.person.model.visible) {
+      // Nobody waits for someone to cross a room they cannot see.
+      if (!this.person.there && !this.sees(this.person.position)) this.person.hasten();
+      this.person.update(dt, this.camera.position);
+    }
     this.screens?.update(clamp((mood.tinted - 0.12) / 0.6, 0, 1), this.camera, this.size, this.close.k);
     this.pin();
     this.draw();
@@ -189,7 +210,7 @@ export class Stage {
     const { light, chair } = this.room, { x, z } = this.person.position;
     light.around(x, z);
     light.feet(0, chair.position.x, chair.position.z, 0.36, 0.5);
-    light.feet(1, x, z, this.person.seated ? 0.3 : 0.34, 0.6);
+    light.feet(1, x, z, 0.3, !this.person.model.visible ? 0 : this.person.seated ? 0.3 : 0.62);
     light.cast(this.world, x, z);
     this.renderer.render(this.world, this.camera);
   }
@@ -231,11 +252,12 @@ export class Stage {
 
   /** Keeps the buttons for things in the room on those things, unless he is in front of them. */
   private pin() {
-    const near = this.scene === "home", { x, z } = this.person.position, eye = this.camera.position;
-    const him = this.w.set(x, this.person.seated ? 1.32 : 1.76, z).project(this.camera), top = him.y, mid = him.x, far = Math.hypot(x - eye.x, z - eye.z);
-    const wide = 0.36 / (far * Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.aspect);
+    const near = this.scene === "home", { person } = this, { x, z } = person.position, eye = this.camera.position, here = person.model.visible;
+    const him = this.w.set(x, person.top, z).project(this.camera), top = him.y, mid = him.x, far = Math.hypot(x - eye.x, z - eye.z);
+    const wide = person.half / (far * Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.aspect);
     for (const { el, at } of this.spots) {
-      const v = this.v.copy(at).project(this.camera), behind = Math.abs(v.x - mid) < wide && v.y < top && Math.hypot(at.x - eye.x, at.z - eye.z) > far;
+      const v = (at ? this.v.copy(at) : this.v.set(x, person.top + 0.13, z)).project(this.camera);
+      const behind = at ? here && Math.abs(v.x - mid) < wide && v.y < top && Math.hypot(at.x - eye.x, at.z - eye.z) > far : !here;
       const on = near && !behind && v.z < 1 && Math.abs(v.x) < 0.96 && Math.abs(v.y) < 0.9;
       if (on) el.style.transform = `translate(${((v.x * 0.5 + 0.5) * this.size.w).toFixed(1)}px, ${((0.5 - v.y * 0.5) * this.size.h).toFixed(1)}px)`;
       if (el.hidden === on) el.hidden = !on;

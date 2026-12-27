@@ -2,7 +2,8 @@ import gsap from "gsap";
 import { front, over } from "@/lib/scroll";
 import { Brain, type Mood, type Pastime } from "./brain";
 import { CLIPS, SEAT, SPEED, type ClipName } from "./clips";
-import { Figure, STAGE, type FaceName } from "./figure";
+import type { FaceName } from "./face";
+import { Figure, STAGE } from "./figure";
 import { ENERGY, PASTIMES } from "./look";
 import { clear, findSpot, readGrounds, readObstacles, readPerches, standing, type Box, type Spot } from "./places";
 
@@ -25,6 +26,8 @@ export type Habits = { size: number; energy: (typeof ENERGY)[number]; pastimes: 
 const GAPS: Record<Habits["energy"], [number, number]> = { calm: [14, 28], normal: [6, 13], lively: [2.5, 6] };
 
 const NAV = 68;
+/** Pixels in one figure unit that still leave all of him on his canvas. */
+const TALLEST = (STAGE.h - STAGE.ground) / 1.95;
 const STOPPED = Symbol("stopped");
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -282,7 +285,9 @@ export class Director {
 
   /** Called when scrolling stops: stay if he is in nobody's way, otherwise go somewhere that is free. */
   private settle() {
-    if (this.brain.helping) return;
+    // What somebody asked him for comes first. A greeting can wait, unless he is being carried.
+    const greeting = this.brain.mood === "greeting" && !!this.anchor;
+    if (this.brain.helping && !greeting) return;
     const box = standing(this.pos.x - scrollX, this.pos.y - scrollY, this.size());
     const inView = this.shown && box.top > NAV - 4 && box.bottom < innerHeight + 6 && box.left > -6 && box.right < innerWidth + 6;
     const tooBig = this.scale > this.idealScale() * 1.15;
@@ -290,7 +295,7 @@ export class Director {
     if (this.brain.paused && inView) return;
     const place = this.find();
     if (!place) return this.vanish();
-    if (!inView) this.brain.release();
+    if (!inView || greeting) this.brain.release();
     void this.run("flying", async (signal) => {
       await this.travel(signal, this.tie(place.spot), place.scale);
       this.react(true);
@@ -581,13 +586,20 @@ export class Director {
     await this.travel(signal, place ? this.tie(place.spot) : back, place?.scale ?? scale);
   }
 
-  /** First arrival. */
-  enter(greeting: string | null) {
+  /** First arrival. He flies out of his room if he is in view there, and comes in from the side if not. */
+  enter(greeting: string | null, door: { x: number; y: number; scale: number } | null = null) {
     const place = this.find();
     if (!place) return Promise.resolve(false); // comes in at the next pause in scrolling
     return this.run("greeting", async (signal) => {
+      if (door) {
+        this.pos = this.was = { x: door.x + scrollX, y: door.y + scrollY };
+        this.scale = Math.min(door.scale, TALLEST);
+        this.appear();
+      }
       await this.travel(signal, this.tie(place.spot), place.scale);
       this.pass("greeting");
+      this.settle(); // the page may have been scrolled while he was on his way
+      if (signal.aborted) return;
       this.figure.face("happy");
       if (greeting) this.say(greeting, 5, true);
       await this.clip(signal, "wave");

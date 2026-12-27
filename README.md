@@ -1,6 +1,7 @@
 # Harshith Kumar: portfolio
 
-A portfolio with a guide who answers questions about the work, and a private Studio to edit everything in it.
+A portfolio told as a walk through a 3D studio, with a guide who answers questions about the work, and a private Studio to
+edit everything in it.
 Next.js, React and TypeScript, deployed on Vercel from the `Frontend/` folder.
 
 ```bash
@@ -19,7 +20,8 @@ Nothing has to be set up to run it. `Frontend/.env.example` lists the optional s
 | `Frontend/src/app/(studio)/`, `Frontend/src/studio/` | The Studio at `/admin` |
 | `Frontend/src/lib/guide/` | The guide: what he understands, what he may do, his voice |
 | `Frontend/supabase/` | The database: its one migration, and the stand-in for trying it without an account |
-| `character/` | The 3D character and the scripts that build him |
+| `Frontend/src/workspace/` | The 3D room on the home page: the walk through it, its light, and what he does there |
+| `character/`, `workspace/` | The 3D character and the room, and the scripts that build them |
 | `DEVELOPMENT_STATUS.md` | What is done, what was checked, and what was not |
 
 On Vercel, the project's **Root Directory** is `Frontend`.

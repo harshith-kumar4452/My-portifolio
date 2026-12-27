@@ -5,7 +5,7 @@ that feet stay where they are planted, hands reach what they touch, and the ball
 """
 import numpy as np
 
-from maths import between, pchip, smooth
+from maths import about, between, pchip, smooth
 from rig import HEAD, HEEL, TOE, Pose, side
 
 TAU = 2 * np.pi
@@ -400,6 +400,95 @@ def read(t):
     return p
 
 
+# ---------------------------------------------------------------- at his desk
+#
+# In the 3D room he works in a real chair. These start from the floor under that chair, so he can get up and walk away.
+
+CHAIR = .5  # height of the seat, in figure units
+SLIDE = .33  # how far in front of the chair he comes to stand
+RISE, SETTLE = (.18, .58), (.26, .62)  # when he moves away from the seat, and when he moves back onto it
+
+
+def _typing(seconds, seed=4):
+    """Bursts of keys with short stops to read: (moment, hand, finger), the moment as a share of the loop."""
+    rng, now, keys, hand = np.random.default_rng(seed), .3, [], 1
+    while now < seconds - .45:
+        keys.append((now / seconds, hand, int(rng.integers(0, 4))))
+        hand = hand if rng.random() < .22 else -hand
+        now += .55 + .5 * rng.random() if rng.random() < .09 else .10 + .10 * rng.random()
+    return keys
+
+
+DESK = 7.
+KEYS = _typing(DESK)
+
+
+def desk(t):
+    p = _seated(t, 2).move("Hips", z=CHAIR).turn("Chest", pitch=3 + .7 * sin(t, 2)).turn("Neck", pitch=2).turn("Head", pitch=1 + sin(t, 2, .1), tip=1.5 * sin(t), turn=3 * sin(t, 1, .3))
+    _dangle(p, t, 5, 84)
+    for k in (1, -1):
+        s, hit = side(k), [0.] * 4
+        for when, hand, finger in KEYS:
+            if hand == k:
+                hit[finger] = max(hit[finger], 1 - abs(t - when) * DESK / .11)
+        drift = .012 * sin(t, 2, .2 * k)
+        p.hand(k, (k * .112 + drift, -.345, .905 - .006 * max(hit)), (-k * .12, -1, -.20), (0, -.2, -1), (k, .15, -.55)).grip(k, .10, .12, .12)
+        for j in range(4):
+            p.R[f"Digit{s}{j}"] = about((0, k, 0), 14 + 17 * hit[j]) @ about((1, 0, 0), (1.5 - j) * -4)
+    return p
+
+
+def chair(t):
+    """Turned away from the desk, with his hands on his knees."""
+    b = sin(t, 2)
+    p = _dangle(_seated(t, 1).move("Hips", z=CHAIR).turn("Chest", pitch=-1 - .9 * b).turn("Neck", pitch=.6 * b).turn("Head", pitch=-2 + .4 * b, tip=2 * sin(t), turn=2 * sin(t, 1, .2)), t, 9, 78)
+    for k in (1, -1):
+        p.turn("Shoulder" + side(k), tip=-k * b)
+        p.hand(k, (k * .165, -.205, CHAIR + .272 + .003 * b), (-k * .35, -.90, -.22), (0, -.1, -1), (k, .5, -.2)).grip(k, .12, .16, .15)
+    return p
+
+
+def _off(p, ahead, up, squash, reach, hold):
+    """Between the chair and the floor. His feet are already over the spot where he will stand."""
+    p.move("Hips", y=.02 * up).turn("Hips", pitch=-2 * up + 15 * squash + 9 * reach).turn("Spine", pitch=6 * up + 9 * squash + 5 * reach).turn("Chest", pitch=2 * up + 4 * squash)
+    p.turn("Head", pitch=-15 * squash - 9 * reach)
+    for k in (1, -1):
+        p.foot(k, x=k * .01, y=-SLIDE * ahead + .03 * up, z=(CHAIR + SEAT + .255) * up, pitch=10 * up, turn=k * 8, knee=6)
+        a = Pose()
+        a.R, a.T = dict(p.R), dict(p.T)
+        G, P = p.where("Hips")
+        a.hand(k, P + G @ np.array([k * .235, -.02, -.030]), (k * .10, -.55, -.85), (0, -.55, -1), (k, .9, .1)).grip(k, .1, .15, .1)
+        p.arm(k, swing=5 - 16 * reach + 10 * squash, out=18 + 26 * squash + 16 * reach, twist=-16, bend=20 + 14 * squash).grip(k, .14, .20, .25)
+        s = side(k)
+        for bone in ["Arm" + s, "Elbow" + s, "Wrist" + s, "Thumb" + s, *(f"Digit{s}{j}" for j in range(4))]:
+            p.R[bone] = between(p.R.get(bone, np.eye(3)), a.R.get(bone, np.eye(3)), hold)
+    return p
+
+
+def rise(t):
+    """Pushes himself off the seat, lands on both feet and straightens up."""
+    ahead, down = float(smooth(*RISE, t)), float(smooth(.20, .52, t))
+    squash, reach = at(t, (0, 0), (.44, .15), (.62, .85), (.80, .25), (1, 0)), at(t, (0, 0), (.24, 1), (.55, .2), (.75, 0), (1, 0))
+    p = Pose().move("Hips", z=at(t, (0, CHAIR + SEAT), (.22, CHAIR + SEAT + .012), (.40, -.050), (.62, -.115), (.82, -.030), (1, -.011)))
+    return _off(p, 1 - ahead, 1 - down, squash, reach, float(smooth(0, .12, t) * smooth(.50, .34, t)))
+
+
+def settle(t):
+    """A small hop backwards onto the seat. His feet leave the floor last and swing a little."""
+    back, up = float(smooth(*SETTLE, t)), at(t, (0, 0), (.30, 0), (.60, 1.12), (.74, .93), (.88, 1.03), (1, 1))
+    squash, reach = at(t, (0, 0), (.24, .9), (.40, 0), (.66, .22), (.82, 0), (1, 0)), at(t, (0, 0), (.36, .2), (.52, .8), (.76, .1), (1, 0))
+    p = Pose().move("Hips", z=at(t, (0, -.011), (.24, -.110), (.46, .030), (.66, CHAIR + SEAT - .014), (.80, CHAIR + SEAT + .008), (1, CHAIR + SEAT)))
+    return _off(p, back, up, squash, reach, float(smooth(.36, .52, t) * smooth(1, .86, t)))
+
+
+def stride(t):
+    """Crossing a room: longer steps than a stroll."""
+    return _gait(t, STRIDE[0], STRIDE[1], .075, 28, 4, .013, 30, 30, .034)
+
+
+STRIDE = (.200, .54, .72)
+
+
 def stool():
     """How far below the seat his soles hang, so that whatever he sits on can be made to reach the ground."""
     poses = [clip(t) for clip in (laptop, read, sleep) for t in np.linspace(0, 1, 9)]
@@ -417,6 +506,9 @@ CLIPS = {
     "dribble": (dribble, JOG[2], True), "kick": (kick, 1.3, False), "juggle": (juggle, 1.3, True),
     "orbs": (orbs, 1.7, True), "music": (music, 2.2, True), "watch": (watch, 3.0, False),
     "sit": (sit, 3.6, True), "sleep": (sleep, 4.6, True), "laptop": (laptop, 2.8, True), "read": (read, 6.0, True),
+    "desk": (desk, DESK, True), "chair": (chair, 5.0, True), "rise": (rise, .95, False), "settle": (settle, 1.1, False), "stride": (stride, STRIDE[2], True),
 }
 # Ground speed, in figure units a second, at which the feet do not slide.
-SPEED = {name: 2 * reach / (plant * seconds) for name, (reach, plant, seconds) in (("walk", WALK), ("run", RUN), ("dribble", JOG))}
+SPEED = {name: 2 * reach / (plant * seconds) for name, (reach, plant, seconds) in (("walk", WALK), ("run", RUN), ("dribble", JOG), ("stride", STRIDE))}
+# What the room has to know to put a real chair under him.
+ROOM = {"chair": CHAIR, "slide": SLIDE, "rise": RISE, "settle": SETTLE}

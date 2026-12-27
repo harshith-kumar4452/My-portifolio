@@ -67,6 +67,20 @@ test.describe("the room", () => {
     await expect(table).toHaveCount(0);
   });
 
+  test("the guide's button never covers the first two buttons on a phone", async ({ browser }) => {
+    const page = await (await browser.newContext(PHONE)).newPage();
+    await visit(page, "/");
+    for (const width of [430, 390, 375, 360, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const dock = (await page.getByRole("button", { name: /^Ask me/ }).boundingBox())!;
+      for (const name of [/See my projects/, "Résumé"]) {
+        const b = (await page.locator(".scene.home").getByRole("link", { name }).boundingBox())!;
+        expect(b.x + b.width, `${name} at ${width} px`).toBeLessThan(dock.x);
+      }
+    }
+    await page.context().close();
+  });
+
   test("the page is complete without 3D", async ({ page }) => {
     await page.addInitScript(() => {
       const real = HTMLCanvasElement.prototype.getContext;

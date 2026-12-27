@@ -28,23 +28,23 @@ describe("reading an answer aloud", () => {
 
 describe("his mouth", () => {
   it("opens for vowels and closes between words", () => {
-    expect(shapeOf("a").aa).toBeGreaterThan(0.7);
-    expect(shapeOf("O").oh).toBeGreaterThan(0.7);
-    expect(shapeOf(" ")).toEqual({ aa: 0, ee: 0, oh: 0 });
-    expect(shapeOf()).toEqual({ aa: 0, ee: 0, oh: 0 });
+    expect(shapeOf("a").AA).toBeGreaterThan(0.7);
+    expect(shapeOf("O").OH).toBeGreaterThan(0.7);
+    expect(shapeOf(" ")).toEqual({ AA: 0, EE: 0, OH: 0 });
+    expect(shapeOf()).toEqual({ AA: 0, EE: 0, OH: 0 });
   });
   it("moves without sound, and shuts as soon as he is interrupted", async () => {
     vi.useFakeTimers();
     vi.stubGlobal("requestAnimationFrame", (fn: () => void) => setTimeout(fn, 16));
     vi.stubGlobal("cancelAnimationFrame", clearTimeout);
-    const mouth = { aa: 0, ee: 0, oh: 0 }, stop = new AbortController();
+    const mouth = { AA: 0, EE: 0, OH: 0 }, stop = new AbortController();
     let done = false;
     const talk = say("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", false, () => mouth, stop.signal).then(() => { done = true; });
     await vi.advanceTimersByTimeAsync(400);
-    expect(mouth.aa).toBeGreaterThan(0.7);
+    expect(mouth.AA).toBeGreaterThan(0.7);
     stop.abort();
     await talk;
     expect(done).toBe(true);
-    expect(mouth).toEqual({ aa: 0, ee: 0, oh: 0 });
+    expect(mouth).toEqual({ AA: 0, EE: 0, OH: 0 });
   });
 });

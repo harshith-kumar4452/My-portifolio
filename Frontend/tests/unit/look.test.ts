@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { BUNDLED } from "@/lib/content/bundled";
 import { Avatar, Content } from "@/lib/content/schema";
 import { CLIPS } from "@/lib/mini/clips";
-import { FACES } from "@/lib/mini/figure";
+import { FACES, SOUNDS } from "@/lib/mini/face";
 import { LOOK, palette, PROPS, TINTS, wardrobe } from "@/lib/mini/look";
 
 /** The names inside a model file, read without a graphics card. */
@@ -33,7 +33,7 @@ describe.each(["mini-harshith.glb.gz", "mini-harshith-lite.glb.gz"])("%s", (file
   it("has every movement and every face", () => {
     expect([...has.clips].sort()).toEqual(Object.keys(CLIPS).sort());
     const shapes = Object.values(FACES).flatMap((f) => Object.keys(f));
-    expect(has.faces).toEqual(expect.arrayContaining([...shapes, "Blink", "LookLeft", "LookRight", "LookUp", "LookDown", "AA", "EE", "OH", "Lift", "Sweep"]));
+    expect(has.faces).toEqual(expect.arrayContaining([...shapes, "Blink", "LookLeft", "LookRight", "LookUp", "LookDown", ...SOUNDS, "Lift", "Sweep"]));
   });
 });
 

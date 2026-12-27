@@ -26,6 +26,14 @@ async function open(page: Page, path = "/") {
   return errors;
 }
 
+/** How often his model has been fetched. The room on the home page needs it once for itself, so tests compare with that. */
+function fetches(page: Page) {
+  let n = 0;
+  page.on("request", (r) => { if (r.url().endsWith(".glb.gz")) n++; });
+  return () => n;
+}
+const furnished = (page: Page) => expect(page.locator(".room[data-ready]")).toHaveCount(1, { timeout: 30_000 });
+
 /** Opens his window and the controls in it. */
 async function controls(page: Page) {
   await expect(async () => {
@@ -86,6 +94,23 @@ for (const screen of SCREENS) {
   });
 }
 
+test("leaves his room for his window, and goes back to it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const errors = await open(page);
+  // The button above his head is only there while he is.
+  const him = page.getByRole("button", { name: "Ask Mini Harshith" });
+  await expect(him).toBeVisible({ timeout: 30_000 });
+  await him.click(); await here(page);
+  await expect(him).toBeHidden();
+  await expect(stage(page)).toHaveAttribute("data-mood", "resting", { timeout: 15_000 });
+  const feet = await page.locator(".mini-touch").evaluate((el) => el.getBoundingClientRect().bottom);
+  const edge = await page.locator(".guide").evaluate((el) => el.getBoundingClientRect().top);
+  expect(Math.abs(feet - edge), "he stands on his window").toBeLessThan(8);
+  await page.getByRole("button", { name: "Close the guide" }).click();
+  await expect(him).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("keeps himself busy", async ({ page }) => {
   test.setTimeout(100_000);
   await open(page); await call(page); await here(page);
@@ -111,32 +136,33 @@ test("stays still when asked", async ({ page }) => {
 });
 
 test("can be hidden for good and brought back", async ({ page }) => {
-  let models = 0;
-  page.on("request", (r) => { if (r.url().endsWith(".glb.gz")) models++; });
+  const fetched = fetches(page);
   await open(page); await call(page); await here(page);
   await controls(page);
   await page.getByRole("button", { name: "Hide him" }).click();
   await expect(stage(page)).toHaveCount(0);
   await page.reload();
+  await furnished(page);
+  const before = fetched();
   await call(page);
   await page.waitForTimeout(2500);
   await expect(stage(page)).toHaveCount(0);
-  expect(models).toBe(1);
+  expect(fetched()).toBe(before);
   await controls(page);
   await page.getByRole("button", { name: "Bring him back" }).click();
   await expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
 });
 
 test("follows the visitor to a case study without loading again", async ({ page }) => {
-  let models = 0;
-  page.on("request", (r) => { if (r.url().endsWith(".glb.gz")) models++; });
-  const errors = await open(page); await call(page); await here(page);
+  const fetched = fetches(page), errors = await open(page);
+  await furnished(page); await call(page); await here(page);
+  const before = fetched();
   await page.locator(".show").evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "start" }));
   await page.getByRole("link", { name: "Read the Maarg case study" }).click();
   await page.waitForURL("**/projects/maarg");
   await page.waitForTimeout(4500);
   expect((await covered(page)).over).toEqual([]);
-  expect(models).toBe(1);
+  expect(fetched()).toBe(before);
   expect(errors).toEqual([]);
 });
 
@@ -162,11 +188,12 @@ test("goes when his window is closed, and stays away when motion is reduced", as
   await expect(stage(page)).toHaveCount(0);
 
   const calm = await (await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } })).newPage();
-  let models = 0;
-  calm.on("request", (r) => { if (r.url().endsWith(".glb.gz")) models++; });
-  await open(calm); await call(calm);
+  const fetched = fetches(calm);
+  await open(calm); await furnished(calm);
+  const before = fetched(); // for the still pictures of the room
+  await call(calm);
   await calm.waitForTimeout(2000);
   await expect(stage(calm)).toHaveAttribute("data-shown", "false");
-  expect(models).toBe(0);
+  expect(fetched()).toBe(before);
   await calm.context().close();
 });

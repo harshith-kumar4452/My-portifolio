@@ -196,12 +196,14 @@ test("answers without motion or 3D", async ({ browser }) => {
   let models = 0;
   page.on("request", (r) => { if (r.url().endsWith(".glb.gz")) models++; });
   const errors = await visit(page);
+  await expect(page.locator(".room[data-ready]")).toHaveCount(1, { timeout: 30_000 });
+  const before = models; // for the still pictures of the room
   await open(page);
   await ask(page, "Tell me about AgriChain");
   await expectLit(page, "AgriChain");
   await ask(page, "dance");
   await expect(answer(page)).toContainText("cannot move on this device");
-  expect(models).toBe(0);
+  expect(models).toBe(before);
   expect(errors).toEqual([]);
 });
 

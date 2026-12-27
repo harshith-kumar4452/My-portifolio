@@ -1,6 +1,7 @@
 # HARSHITH: development status
 
-Branch: `feat/workspace`. The live site is built from `main` and is not touched until the owner approves.
+Branch: `feat/workspace`. The live site is built from `main`. On 27 December 2026 the owner asked for everything finished so
+far to go live: phases 1 to 4 below, with the guide. The site before that is kept on `backup/live-2026-11-27`.
 A stage is marked **Done** only after its checks have been run. Anything unverified says so.
 
 ## The interactive workspace
@@ -11,7 +12,7 @@ The owner's brief of 25 December 2026. The plan is in [WORKSPACE_PLAN.md](WORKSP
 |---|---|---|
 | 1 | Audit and plan | Done |
 | 2 | Whole journey in simple shapes, with the projects gallery | Done |
-| 3 | Room, light and person | In progress |
+| 3 | Room, light and Mini Harshith in it | Done |
 | 4 | Case studies with interactive architecture | Done |
 | 5 | Voice, lip sync, captions | |
 | 6 | Visitors, dashboard, avatar and voice in the Studio | |
@@ -38,10 +39,22 @@ The room is modelled and lit in Blender by the scripts in [`workspace/`](workspa
 and stored in five groups, so the evening can pass while the page is scrolled and the wall can take a project's colour.
 
 - Looked at in all eight scenes at 1440 x 900 and 390 x 844.
-- 3.2 MB for computers and 2.3 MB for phones, without the person. It loads after the words of the page.
+- 3.2 MB for computers and 2.3 MB for phones, without him. It loads after the words of the page.
 - Measured in Chrome on this laptop (Intel Iris Xe), development version, at 1440 x 900: 60 frames a second standing still and 57 while scrolling through the whole page. At phone size on the same laptop 60 and 59. One hitch of about 0.2 s on the way is still there.
 - Not checked: a physical phone.
-- The person is still a stand-in.
+
+**Mini Harshith lives in it.** The brief asked for a realistic person. The owner decided on 27 December 2026 that his own
+cartoon is the only character of the site, and the realistic one was taken out before it was ever published.
+
+- He types with his back to the visitor, looks round and waves, gets up, walks or jogs to the next place, shows the shelf, the frames, the posters and the projects, and sits down again at the end.
+- Five new movements, checked by numbers (his soles stay on the floor while he gets up, his hands reach the keys) and looked at frame by frame.
+- He points at the thing itself: the whole arm is turned to it, with the arm on that side of him.
+- There is one of him. When the guide is opened he leaves his chair, flies out of the room and lands on the guide's window.
+- A soft light follows him, because his black clothes vanished in front of the dark walls.
+- It costs 227 KB on computers and 146 KB on phones, the same file as the guide. The stand-in needed 797 KB of its own.
+- 320 unit tests, 57 browser tests of the site and 26 of the Studio pass on the production build. While scrolling through the whole page at 1440 x 900: 57 frames a second on this laptop, with another test running beside it, and one hitch of 0.3 s.
+- Once, with two test browsers busy at the same time, the room had not appeared after 30 s. It did not happen again in 8 repeats of that test and 36 reloads, where it took 1.1 to 3.3 s. Without the room the page is still complete.
+- Found and fixed on the way: he pointed with the wrong arm when he had not finished turning; he could land behind the guide's window; his empty chair went on turning; he went on waving in front of a headline when the page was scrolled at once; the guide's button covered the edge of "Résumé" on phones; Escape pressed in the very moment a case study appeared was lost.
 
 ### Phase 4: checks run
 

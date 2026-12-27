@@ -9,6 +9,7 @@ import type { Avatar } from "@/lib/content/schema";
 import { countOnce } from "@/lib/count";
 import type { Director, Side } from "@/lib/mini/director";
 import type { Mood } from "@/lib/mini/brain";
+import { getStage, withStage } from "@/workspace/bus";
 
 const PREFS = "hk-mini";
 const fetchGuide = () => import("@/components/guide/Guide");
@@ -74,10 +75,10 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
     if (!kind) return;
     let stopped = false;
     const load = async () => {
-      const [{ Director }, { Figure }] = await Promise.all([import("@/lib/mini/director"), import("@/lib/mini/figure")]);
+      const [{ Director }, { Figure }, { modelFile }] = await Promise.all([import("@/lib/mini/director"), import("@/lib/mini/figure"), import("@/lib/mini/model")]);
       if (stopped) return;
       const ratio = Math.min(devicePixelRatio, kind === "full" ? 1.75 : 1.5);
-      const figure = await Figure.load(canvas.current!, `/character/mini-harshith${kind === "lite" ? "-lite" : ""}.glb.gz`, { ratio, look: avatar });
+      const figure = await Figure.load(canvas.current!, modelFile(kind === "lite"), { ratio, look: avatar });
       if (stopped) return figure.dispose();
       const d = new Director(layer.current!, figure, {
         onMood: setMood,
@@ -87,8 +88,16 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
       d.brain.paused = readPrefs().paused;
       director.current = d;
       setReady(true);
-      // A moment later he knows the window he is to stand on. There he has better things to say than a greeting.
-      requestAnimationFrame(() => { if (!stopped) void d.enter(guide ? null : avatar.greeting); });
+      // He stands on his window, so he waits until it is there. On it he has better things to say than a greeting.
+      let patience = 240;
+      const arrive = () => {
+        if (stopped) return;
+        const panel = guide ? document.getElementById("guide") : null;
+        if (guide && !panel?.offsetHeight && patience--) return void requestAnimationFrame(arrive);
+        if (panel) d.cover(panel);
+        void d.enter(guide ? null : avatar.greeting, getStage()?.door);
+      };
+      arrive();
     };
     void load().catch(() => setReady(false)); // no model, no problem: nothing depends on him
     return () => {
@@ -100,6 +109,9 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
       setBubble(null);
     };
   }, [out, avatar, guide]);
+
+  // There is only one of him: while he is out here, his chair in the room is empty.
+  useEffect(() => { if (shown) return withStage((room) => { room.away = true; return () => { room.away = false; }; }); }, [shown]);
 
   useEffect(() => {
     if (firstPath.current === path) return;

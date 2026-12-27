@@ -1,5 +1,5 @@
 import type { LiveCall, LiveEvents } from "./session";
-import type { Mouth } from "./speech";
+import type { Mouth } from "@/lib/mini/face";
 
 /**
  * A live voice conversation in the browser, over WebRTC with OpenAI's Realtime API. The microphone opens only when this
@@ -91,14 +91,14 @@ function lipSync(stream: MediaStream, mouth: () => Mouth | undefined) {
     ear.getByteFrequencyData(bins);
     const low = level(200, 700), mid = level(700, 1800), high = level(1800, 3600), loud = Math.min(1, Math.max(0, (low + mid) * 1.1 - 0.25));
     const his = mouth();
-    if (his) Object.assign(his, { aa: loud * 0.9, ee: Math.min(1, loud * high * 1.6), oh: Math.max(0, loud * (low - mid) * 1.5) });
+    if (his) Object.assign(his, { AA: loud * 0.9, EE: Math.min(1, loud * high * 1.6), OH: Math.max(0, loud * (low - mid) * 1.5) });
     frame = requestAnimationFrame(tick);
   };
   tick();
   return () => {
     cancelAnimationFrame(frame);
     const his = mouth();
-    if (his) Object.assign(his, { aa: 0, ee: 0, oh: 0 });
+    if (his) Object.assign(his, { AA: 0, EE: 0, OH: 0 });
     void audio.close();
   };
 }

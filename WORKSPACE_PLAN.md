@@ -36,14 +36,18 @@ so the whole room changes with it. Every screen opens its full case study over t
 
 ## The person
 
-- Made with MakeHuman's free tools in Blender, from broad features of the portrait only: skin tone, build, dark wavy hair,
-  short beard, black shirt with rolled sleeves. The photograph is never projected on the face. It is a stylised likeness,
-  said to be 3D, and one file, so that a better one can replace it.
+- **He is Mini Harshith, the owner's own cartoon, and there is no other character on the site.** The brief asked for a
+  realistic person first; the owner decided against that on 27 December 2026. The room around him stays realistic.
+- He is the same file as the guide, so he is fetched once, and one set of settings changes his clothes, hair and colours
+  everywhere.
 - He has goals, not a film: each scene names a place and a task, and he gets there himself, at walking pace, from wherever he
   is. That way scrolling fast, back, or jumping by the menu always looks natural.
-- Sitting, standing up, walking, talking and turning come from the Mesh2Motion library (CC0). Typing, pointing, looking,
-  blinking and breathing are made here. His mouth follows the exact sound times reported by the voice model.
-- Mini Harshith, the owner's own character, stands on the desk and opens the guide. The Rubik's cube lies next to him.
+- His movements for the room are written in [`character/clips.py`](character/clips.py): typing, sitting, getting up,
+  sitting down, a long stride. Where he looks and what he points at is worked out while the page runs. His mouth will follow
+  the exact sound times reported by the voice model.
+- There is only ever one of him. Whoever asks for the guide sees him leave his chair, fly out of the room and land on the
+  guide's window. The chair stays empty until he is back.
+- A figurine of him and the Rubik's cube are on the desk.
 
 ## The voice
 
@@ -69,7 +73,7 @@ fails, the page never notices.
 - Kept: all content and its single source, the Studio, the guide, the case study addresses, the résumé, the contact form and
   its database, search and sharing texts, the working demos, the cube.
 - Changed: the home page, the look, the type (Hubot Sans for headlines, Mona Sans for text), the colours of the brief.
-- Removed from the home page: the bouncing skill balls, and Mini Harshith walking over the page. Two Harshiths would confuse.
+- Removed from the home page: the bouncing skill balls, and Mini Harshith walking over the page. He lives in the room now.
 
 ## How it is built
 

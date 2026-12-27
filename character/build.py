@@ -43,7 +43,7 @@ bpy.ops.export_scene.gltf(
 )
 with open(os.path.join(out, "clips.json"), "w", encoding="utf8", newline="\n") as f:
     json.dump({"clips": {n: {"seconds": s, "loop": l} for n, (_, s, l) in clips.CLIPS.items()},
-               "speed": {n: round(v, 3) for n, v in clips.SPEED.items()}, "seat": round(clips.stool(), 3)}, f, indent=2)
+               "speed": {n: round(v, 3) for n, v in clips.SPEED.items()}, "seat": round(clips.stool(), 3), "room": clips.ROOM}, f, indent=2)
     f.write("\n")
 if quality == "high":
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "mini-harshith.blend"), compress=True)

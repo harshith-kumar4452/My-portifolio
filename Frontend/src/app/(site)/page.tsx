@@ -24,7 +24,7 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />
-      <Workspace guide={c.site.guide} />
+      <Workspace guide={c.site.guide} look={c.avatar} />
       <Hero c={c} />
       {c.sections.map((section) => {
         const Part = PARTS[section.id];

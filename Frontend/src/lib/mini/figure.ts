@@ -3,33 +3,16 @@ import {
   LoopOnce, LoopRepeat, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, Quaternion, Scene,
   SkinnedMesh, SRGBColorSpace, Vector3, WebGLRenderer, type AnimationAction, type Object3D,
 } from "three";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { shadersReady } from "@/lib/shaders-ready";
 import { CLIPS, SEAT, type ClipName } from "./clips";
+import { Face, shape, type FaceName, type Mouth } from "./face";
 import { LOOK, palette, PROPS, wardrobe, type Look } from "./look";
+import { loadModel } from "./model";
 
 /** Drawing area in CSS pixels. Wide enough for a football, and moved around the page as one small layer. */
 export const STAGE = { w: 620, h: 420, ground: 76 };
 const FOV = 18;
-
-/** Blends of the face shapes that come with the model. "calm" is how he looks when nothing is going on. */
-export const FACES = {
-  calm: { Neutral: 0.6, Smiling: 0.7 },
-  happy: { Smiling: 0.85 },
-  joy: { Excited: 0.7, Smiling: 0.3 },
-  curious: { Neutral: 0.6, Smiling: 0.45, BrowL: 1.1 },
-  thinking: { Thinking: 0.75, BrowL: 0.6 },
-  focused: { Neutral: 0.85, Smiling: 0.2, BrowL: -0.45, BrowR: -0.45 },
-  surprised: { Surprised: 1 },
-  sorry: { Concerned: 1 },
-  effort: { EE: 0.55, Neutral: 0.2, BrowL: -0.55, BrowR: -0.55 },
-  asleep: { Sleeping: 1 },
-} as const satisfies Record<string, Record<string, number>>;
-export type FaceName = keyof typeof FACES;
-const RESTING: Record<Look["expression"], Record<string, number>> = { smile: FACES.calm, grin: FACES.happy, serious: { Neutral: 1 } };
-const SHAPES = [...new Set(Object.values(FACES).flatMap((f) => Object.keys(f))), "AA", "OH"];
-export type Mouth = { aa: number; ee: number; oh: number };
 
 const { damp, clamp } = MathUtils;
 const X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0);
@@ -59,13 +42,6 @@ class Joint {
   }
 }
 
-/** The models are stored packed, because most hosts, Vercel included, send this kind of file as it is. */
-async function unpack(url: string) {
-  const file = await fetch(url);
-  if (!file.ok || !file.body) throw new Error(`${url}: ${file.status}`);
-  return new Response(file.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-}
-
 type Options = { ratio: number; look?: Look; stage?: typeof STAGE };
 
 export class Figure {
@@ -75,7 +51,6 @@ export class Figure {
   /** Extra lean while flying. */
   roll = 0;
   gaze = { yaw: 0, pitch: 0 };
-  mouth: Mouth = { aa: 0, ee: 0, oh: 0 };
   /** How fast he is being carried over the page, in figure units a second. His hair feels it. */
   drift = { x: 0, y: 0 };
   readonly renderer: WebGLRenderer;
@@ -89,11 +64,8 @@ export class Figure {
   private current: AnimationAction | null = null;
   private playing: ClipName = "idle";
   private materials = new Map<string, MeshStandardMaterial>();
-  private faces: SkinnedMesh[] = [];
+  private expression: Face;
   private hair: SkinnedMesh[] = [];
-  private weights: Record<string, number> = {};
-  private resting: Record<string, number> = FACES.calm;
-  private want: Record<string, number> = FACES.calm;
   private stool = cubeStool();
   private shadow: Mesh<CircleGeometry, MeshBasicMaterial>;
   private root: Object3D;
@@ -102,13 +74,11 @@ export class Figure {
   private look = { yaw: 0, pitch: 0 };
   private style = { lift: 0, sweep: 0, head: 1 };
   private quiff = { lift: 0, sweep: 0, vl: 0, vs: 0, y: 0 };
-  private blink = { at: 2, t: 1 };
   private time = 0;
   private scale = 0;
 
   static async load(canvas: HTMLCanvasElement, url: string, options: Options) {
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    const figure = new Figure(canvas, await loader.parseAsync(await unpack(url), ""), options);
+    const figure = new Figure(canvas, await loadModel(url), options);
     await shadersReady(figure.renderer, figure.scene, figure.camera); // prepared off the main thread, so his arrival does not stall scrolling
     return figure;
   }
@@ -121,6 +91,7 @@ export class Figure {
 
     const model = (this.model = gltf.scene);
     model.updateMatrixWorld(true);
+    this.expression = new Face(model);
     const bone = (name: string) => {
       const b = model.getObjectByName(name);
       if (!b) throw new Error(`Mini Harshith is missing the bone ${name}`);
@@ -134,7 +105,7 @@ export class Figure {
     model.traverse((o) => {
       if (!(o instanceof SkinnedMesh)) return;
       o.frustumCulled = false; // bounds are those of the rest pose
-      if (o.morphTargetDictionary) (o.morphTargetDictionary.Lift === undefined ? this.faces : this.hair).push(o);
+      if (o.morphTargetDictionary?.Lift !== undefined) this.hair.push(o);
       const m = o.material as MeshStandardMaterial;
       if (this.materials.has(m.name)) return;
       this.materials.set(m.name, m);
@@ -178,8 +149,7 @@ export class Figure {
       if (piece) piece.visible = on;
     }
     this.style = { lift: look.lift, sweep: look.sweep, head: look.head };
-    if (this.want === this.resting) this.want = RESTING[look.expression];
-    this.resting = RESTING[look.expression];
+    this.expression.rest(look.expression);
   }
 
   /** Pixels for one figure unit. He is about 1.75 units tall. */
@@ -230,8 +200,12 @@ export class Figure {
     this.stool.visible = true;
   }
 
+  get mouth(): Mouth {
+    return this.expression.mouth;
+  }
+
   face(name: FaceName) {
-    this.want = name === "calm" ? this.resting : FACES[name];
+    this.expression.show(name);
   }
 
   update(dt: number) {
@@ -253,28 +227,7 @@ export class Figure {
     this.neck.turn(this.look.pitch * 0.2, this.look.yaw * 0.25);
     this.head.turn(this.look.pitch * 0.4, this.look.yaw * 0.4);
 
-    // Blinks: a quick close and a slower open, sometimes twice.
-    if (this.time > this.blink.at) {
-      this.blink.t = 0;
-      this.blink.at = this.time + (Math.random() < 0.18 ? 0.28 : 2.2 + Math.random() * 3.4);
-    }
-    this.blink.t = Math.min(1, this.blink.t + dt / 0.2);
-    const shut = this.blink.t < 0.35 ? this.blink.t / 0.35 : 1 - (this.blink.t - 0.35) / 0.65;
-
-    const w = this.weights, talking = Math.min(1, this.mouth.aa + this.mouth.ee + this.mouth.oh);
-    const said: Record<string, number> = { AA: this.mouth.aa, EE: this.mouth.ee, OH: this.mouth.oh };
-    for (const n of SHAPES) {
-      let target = (this.want[n] ?? 0) * (n.startsWith("Brow") ? 1 : 1 - talking * (n === "Neutral" ? 1 : 0.65));
-      if (n in said) target = Math.max(target, said[n]);
-      w[n] = damp(w[n] ?? 0, target, n in said ? 26 : 9, dt);
-    }
-    w.LookRight = Math.max(0, this.look.yaw * 1.35);
-    w.LookLeft = Math.max(0, -this.look.yaw * 1.35);
-    w.LookDown = Math.max(0, this.look.pitch * 2.8);
-    w.LookUp = Math.max(0, -this.look.pitch * 2.8);
-    // Smiles already narrow the eyes a little, and a sleeper's are closed.
-    w.Blink = shut * Math.max(0, 1 - 0.1 * w.Smiling - w.Sleeping);
-    shape(this.faces, w);
+    this.expression.update(dt, this.look);
     this.breeze(dt);
   }
 
@@ -313,7 +266,7 @@ export class Figure {
     this.play(o.clip, 0);
     this.face(o.face);
     this.yaw = this.heading = o.turn;
-    this.blink = { at: Infinity, t: 1 };
+    this.expression.awake();
     this.gaze = { yaw: -o.turn * 0.5, pitch: 0 };
     for (let i = 0; i < 60; i++) this.update(o.at / 60); // long enough for his face to settle
     this.render(o.shadow ? 0 : 9);
@@ -331,13 +284,6 @@ export class Figure {
       }
     });
     this.renderer.dispose();
-  }
-}
-
-function shape(meshes: SkinnedMesh[], weights: Record<string, number>) {
-  for (const mesh of meshes) for (const name in weights) {
-    const i = mesh.morphTargetDictionary![name];
-    if (i !== undefined) mesh.morphTargetInfluences![i] = weights[name];
   }
 }
 

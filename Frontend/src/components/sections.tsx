@@ -47,7 +47,7 @@ function About({ c: { profile: p } }: Props) {
       {p.about.map((text) => <p key={text}>{text}</p>)}
       <figure className="portrait">
         <Image src={p.photo.src} alt={p.photo.alt} width={640} height={853} sizes="96px" />
-        <figcaption>This is really me. The one in the room is a 3D model.</figcaption>
+        <figcaption>This is really me. The one in the room is Mini Harshith.</figcaption>
       </figure>
     </Scene>
   );

@@ -165,7 +165,7 @@ const MOVING = /* glsl */ `
 varying vec3 vWorld, vNormal; varying vec2 vUv, vLight; varying vec4 vTint;
 uniform vec3 uTint; uniform vec2 uRough;
 ${COMMON}
-uniform vec3 uAir[27], uLevels, uSunWay, uLamp, uLampAim;
+uniform vec3 uAir[27], uLevels, uSunWay, uLamp, uLampAim, uKey; uniform float uEdge;
 vec3 air(vec3 n, float y) {
   float f = clamp(y < uLevels.y ? (y - uLevels.x) / (uLevels.y - uLevels.x) : 1.0 + (y - uLevels.y) / (uLevels.z - uLevels.y), 0.0, 2.0);
   int i = f < 1.0 ? 0 : 9; float t = f < 1.0 ? f : f - 1.0;
@@ -208,7 +208,18 @@ void main() {
   float d = max(0.0, dot(n, l)) * smoothstep(0.42, 0.78, dot(-l, uLampAim));
   vec3 s = uGroup[2] * vec3(1.0, 0.474, 0.133) * 0.66 * d / max(0.02, far);
   light += s; extra += s * spark(n, v, l, max(0.2, rough)) * 3.14159;
+  #ifdef FOLLOWED
+  // A soft light goes with him, a little above and to the side of the visitor, the way it does with an actor.
+  vec3 k = normalize(v + vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]) * 0.65 + vec3(0.0, 0.6, 0.0));
+  float kd = dot(n, k), wrap = clamp((kd + 0.4) / 1.4, 0.0, 1.0);
+  vec3 key = uKey * mix(0.35, 1.0, clamp(vWorld.y / 0.8, 0.0, 1.0)); // on his face more than on his shoes
+  light += key * wrap * wrap; extra += key * max(0.0, kd) * spark(n, v, k, max(0.3, rough)) * 3.14159;
+  #endif
   vec3 c = colour * light * (1.0 - metal * 0.75) + extra * f0 * 25.0 * mix(0.04, 1.0, metal);
+  #ifdef FOLLOWED
+  // Black cloth in front of a dark wall is only seen by its edge.
+  c += key * uEdge * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.2) * (1.0 - min(1.0, dot(colour, vec3(0.45))));
+  #endif
   vec2 g = gloss(rough, clamp(dot(n, v), 0.02, 1.0));
   c += mirrored(vWorld, reflect(-v, n), rough) * (f0 * g.x + g.y) * clamp(dot(light, vec3(0.8)) * 6.0, 0.2, 1.0);
   show(c, 1.0);
@@ -233,7 +244,7 @@ export class Light {
     tMirror: { value: null as Texture | null }, uSharp: { value: 0 },
     uBoxLow: { value: new Vector3(ROOM.left, 0, ROOM.back) }, uBoxHigh: { value: new Vector3(ROOM.right, ROOM.height, ROOM.front) }, uEye: { value: new Vector3(-0.3, 1.25, 0.1) },
     uAir: { value: Array.from({ length: 27 }, () => new Vector3()) }, uLevels: { value: new Vector3() },
-    uSunWay: { value: SUN }, uLamp: { value: LAMP.place }, uLampAim: { value: LAMP.aim },
+    uSunWay: { value: SUN }, uLamp: { value: LAMP.place }, uLampAim: { value: LAMP.aim }, uKey: { value: new Color() },
     tShade: { value: null as Texture | null }, uShade: { value: new Matrix4() }, uShadeOn: { value: 0 },
     uBays: { value: [1, 1, 1, 1, 1, 1] }, uFeet: { value: Array.from({ length: 4 }, () => new Vector4(0, 0, 1, 0)) },
   };
@@ -283,9 +294,10 @@ export class Light {
       STORED: "", ...(kind.tinted && { TINTED: "" }), ...(kind.colour && { PICTURE: "" }), ...(kind.relief && { RELIEF: "" }), ...(kind.both && { BOTH: "" }), ...(kind.ground && { GROUND: "" }),
     }, { tColour: { value: kind.colour ?? null }, tRelief: { value: kind.relief ?? null }, uTint: { value: kind.tint ?? new Color("#fff") }, uTile: { value: kind.tile ?? 1 }, uRough: { value: kind.rough ?? [0, 0.6] }, uBump: { value: kind.bump ?? 1 } }, kind.both ? DoubleSide : FrontSide);
   }
-  /** Paint for something that moves. */
-  moving(kind: Partial<{ tint: Color; rough: number; tinted: boolean; both: boolean }>) {
-    return this.make(MOVING, { ...(kind.tinted && { TINTED: "" }), ...(kind.both && { BOTH: "" }) }, { uTint: { value: kind.tint ?? new Color("#fff") }, uTile: { value: 1 }, uRough: { value: [0, kind.rough ?? 0.6] } }, kind.both ? DoubleSide : FrontSide);
+  /** Paint for something that moves. With an `edge` it is somebody the light follows, and that is how much his outline catches. */
+  moving(kind: Partial<{ tint: Color; rough: number; tinted: boolean; both: boolean; edge: number }>) {
+    return this.make(MOVING, { ...(kind.tinted && { TINTED: "" }), ...(kind.both && { BOTH: "" }), ...(kind.edge !== undefined && { FOLLOWED: "" }) },
+      { uTint: { value: kind.tint ?? new Color("#fff") }, uTile: { value: 1 }, uRough: { value: [0, kind.rough ?? 0.6] }, uEdge: { value: kind.edge ?? 0 } }, kind.both ? DoubleSide : FrontSide);
   }
   private make(fragmentShader: string, defines: Record<string, string>, own: Uniforms, side: Side) {
     const m = new ShaderMaterial({ vertexShader: VERTEX, fragmentShader, defines, uniforms: { ...this.u, ...own }, side });
@@ -301,6 +313,7 @@ export class Light {
     g[2].setScalar(0.55 + 0.45 * late(hour, 0, 0.5));
     g[3].setScalar(1.45 * late(hour, 0.02, 0.4));
     g[4].set(tint.r * tinted, tint.g * tinted, tint.b * tinted);
+    this.u.uKey.value.set("#ffe3c4").multiplyScalar(0.16 + 0.1 * late(hour, 0, 0.5));
     const b = this.u.uBays.value, k = 1 - Math.exp(-dt * 5);
     for (let i = 0; i < 6; i++) b[i] += ((bay < 0 ? 1 : i === bay ? 1.75 : 0.5) - b[i]) * k;
     this.blend();

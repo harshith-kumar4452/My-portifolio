@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import type { Look } from "@/lib/mini/look";
 import { getStage, setStage } from "./bus";
 import type { Quality, Stage } from "./stage";
 
@@ -17,7 +18,7 @@ function budget(): Quality | null {
 }
 
 /** The room behind the page. It is fetched once the words are on screen, and the page is complete without it. */
-export function Workspace({ guide }: { guide: boolean }) {
+export function Workspace({ guide, look }: { guide: boolean; look: Look }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const [cube, setCube] = useState(false);
@@ -29,7 +30,7 @@ export function Workspace({ guide }: { guide: boolean }) {
     const load = async () => {
       const { Stage } = await import("./stage");
       if (!live || !canvas.current) return;
-      stage = await Stage.create(canvas.current, quality, matchMedia("(prefers-reduced-motion: reduce)").matches);
+      stage = await Stage.create(canvas.current, quality, matchMedia("(prefers-reduced-motion: reduce)").matches, look);
       if (!live) return stage.dispose();
       setStage(stage);
       setReady(true);
@@ -43,7 +44,7 @@ export function Workspace({ guide }: { guide: boolean }) {
       setStage(null);
       stage?.dispose();
     };
-  }, []);
+  }, [look]);
 
   return (
     <>

@@ -1,5 +1,6 @@
+import type { Mouth } from "@/lib/mini/face";
+
 /** Talking and listening with what the browser already has. It costs nothing and needs no key. */
-export type Mouth = { aa: number; ee: number; oh: number };
 
 /** Mouth shapes for each letter: open, wide, round. Rough, but at speaking speed it reads as talking. */
 const SHAPES: Record<string, [number, number, number]> = {
@@ -8,8 +9,8 @@ const SHAPES: Record<string, [number, number, number]> = {
   t: [0.12, 0.3, 0], d: [0.15, 0.28, 0], s: [0.05, 0.4, 0], z: [0.05, 0.4, 0], x: [0.05, 0.4, 0], j: [0.12, 0.1, 0.35], f: [0.05, 0.2, 0], v: [0.05, 0.2, 0],
 };
 export function shapeOf(letter = ""): Mouth {
-  const [aa, ee, oh] = SHAPES[letter.toLowerCase()] ?? (/\d/.test(letter) ? [0.4, 0.3, 0.1] : [0, 0, 0]);
-  return { aa, ee, oh };
+  const [AA, EE, OH] = SHAPES[letter.toLowerCase()] ?? (/\d/.test(letter) ? [0.4, 0.3, 0.1] : [0, 0, 0]);
+  return { AA, EE, OH };
 }
 
 /** Moves the mouth along a line of text. at() puts it back in step when the browser says where it has got to. */

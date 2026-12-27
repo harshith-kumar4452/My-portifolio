@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { getStage } from "@/workspace/bus";
 import { scrollToElement, scrollToPlace, timesAsked } from "@/lib/scroll";
 
@@ -85,7 +85,8 @@ export function Over({ id, name, children }: { id: string; name: string; childre
     return () => { clearTimeout(timer); if (!calm()) fade(el); uncover(); };
   }, [from, id]);
 
-  useEffect(() => {
+  // Together with the page itself, so that no key is lost between seeing it and being able to leave it.
+  useLayoutEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector("dialog[open], .guide:not([hidden])")) router.back(); };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
