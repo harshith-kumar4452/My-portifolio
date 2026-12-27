@@ -64,7 +64,7 @@ function Stack({ c, section }: Props) {
       <Shelf
         skills={c.skills}
         icons={Object.fromEntries(c.skills.map((s) => [s.id, <TechIcon key={s.id} name={s.name} own={s.icon} />]))}
-        projects={Object.fromEntries(c.projects.map((p) => [p.id, { name: p.name, href: p.featured ? `/projects/${p.id}` : (p.live ?? p.code ?? "/projects") }]))}
+        projects={Object.fromEntries(c.projects.map((p) => [p.id, { name: p.name, href: p.featured || p.standalone ? `/projects/${p.id}` : (p.live ?? p.code ?? "/projects") }]))}
       />
     </Scene>
   );
@@ -138,7 +138,7 @@ function Work({ c, section }: Props) {
         <ul>
           {more.map((p) => (
             <li key={p.id} id={`project-${p.id}`}>
-              <a href={p.live ?? p.code ?? "/projects"}><strong>{p.name}</strong><span>{p.summary}</span><ArrowUpRight aria-hidden /></a>
+              <a href={p.standalone ? `/projects/${p.id}` : p.live ?? p.code ?? "/projects"}><strong>{p.name}</strong><span>{p.summary}</span><ArrowUpRight aria-hidden /></a>
             </li>
           ))}
         </ul>

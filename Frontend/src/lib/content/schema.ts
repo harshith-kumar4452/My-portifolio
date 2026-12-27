@@ -101,6 +101,7 @@ export const Project = z.object({
   stack: z.array(line(40)).min(1, "Add at least one").max(16, some(16)),
   /** Featured projects get a place on the home page and a case study. The rest are listed with a link. */
   featured: z.boolean(),
+  standalone: z.boolean().optional(),
   archived: z.boolean().default(false),
   /** The light on the wall while it is shown. */
   colour: Hex.optional(),
@@ -134,7 +135,7 @@ export const Project = z.object({
   demo: z.enum(DEMOS).optional(),
 }).superRefine((p, ctx) => {
   const missing = (field: string, message: string) => ctx.addIssue({ code: "custom", path: [field], message });
-  if (!p.featured) return;
+  if (!p.featured && !p.standalone) return;
   if (!p.problem) missing("problem", "A featured project needs this");
   if (!p.solution) missing("solution", "A featured project needs this");
   if (p.steps.length < 2) missing("steps", "A featured project needs at least two steps");

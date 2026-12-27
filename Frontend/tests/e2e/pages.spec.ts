@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const CASE_STUDIES = ["maarg", "wanderly", "agrichain", "gensathi", "learning-hub"];
+const CASE_STUDIES = ["maarg", "wanderly", "agrichain", "gensathi", "learning-hub", "knowledge-assistant", "campus-pocket", "campus-vehicle"];
 
 test("every picture exists, whatever the image cache says", async ({ request }) => {
   const files = new Set<string>();
@@ -27,3 +27,15 @@ test("old addresses still lead somewhere", async ({ request }) => {
     expect(res.headers().location, from).toContain(to);
   }
 });
+
+for (const slug of CASE_STUDIES.slice(5)) {
+  test(slug + " opens from the index with an interactive drawing", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/projects");
+    await page.locator("#project-" + slug + " h2 a").click();
+    await expect(page).toHaveURL(new RegExp("/projects/" + slug + "$"));
+    await expect(page.locator("[data-node]:visible")).toHaveCount(4);
+    await page.locator("[data-node]:visible").last().click();
+    await expect(page.locator(".plan-note:visible")).toBeVisible();
+  });
+}

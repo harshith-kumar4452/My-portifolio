@@ -27,7 +27,7 @@ export function notes(c: Content) {
     `Email ${p.email}. GitHub ${p.github}. LinkedIn ${p.linkedin}. LeetCode ${p.leetcode}. There is a contact form and a résumé on the site.${c.sections.some((s) => s.id === "questions") ? " In the section questions, visitors write a question on a piece of paper and drop it in a jar. Harshith reads every one." : ""}`,
     ...part("Sections of the home page (id | name)", c.sections.map((s) => row(s.id, s.label))),
     ...part("Projects (id | name | kind)", c.projects.flatMap((x) => [
-      row(x.id, x.name, x.tags.join(", "), x.featured ? "has a case study" : "listed only"),
+      row(x.id, x.name, x.tags.join(", "), x.featured || x.standalone ? "has a case study" : "listed only"),
       `  ${x.summary}`,
       ...some("What, who for, why", [x.overview?.what, x.overview?.who, x.overview?.why].filter((v) => v !== undefined)), ...some("Problem", x.problem ? [x.problem, ...x.background.map((s) => s.text)] : []), ...some("Approach", x.solution ? [x.solution] : []),
       ...some("Does", x.features), ...some("How it works", x.steps.map((s) => `${s.title}: ${s.text}`)),

@@ -275,7 +275,7 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
 
   function facet(p: Project, f: Facet, question = ""): Reply {
     const n = p.name;
-    const at = (place?: string) => (p.featured ? [go("explain_project", p.id), ...(place ? [go("highlight_element", place)] : [])] : [go("show_project", p.id)]);
+    const at = (place?: string) => (p.featured || p.standalone ? [go("explain_project", p.id), ...(place ? [go("highlight_element", place)] : [])] : [go("show_project", p.id)]);
     const say = (text: string, links: Link[] = [], calls = at(PLACE[f])) => reply(text, { calls, links, next: onwards(p, f), topic: { project: p.id, facet: f } });
     const missing = (what: string) => say(`This site does not say ${what}. Harshith can tell you.`, [], [go("show_project", p.id)]);
     switch (f) {
@@ -295,7 +295,7 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
       case "live":
         if (p.live) return say(`${n} is live. The button opens it.`, liveLink(p), [go("show_project", p.id)]);
         // With nowhere else to go, "open Maarg" means its case study.
-        if (/^(open|launch)\b/.test(question)) return say(`${intro(p)}${p.featured ? " Here is its case study." : ""}`, codeLink(p), at());
+        if (/^(open|launch)\b/.test(question)) return say(`${intro(p)}${p.featured || p.standalone ? " Here is its case study." : ""}`, codeLink(p), at());
         return say(`${n} has no public link.${p.demo ? " Its case study has a small working demo of the idea." : ""}`, codeLink(p), at(p.demo ? "demo" : undefined));
     }
   }
@@ -321,7 +321,7 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
     }
     const f = best[0].facet!;
     return reply(upTo(best.map((d) => d.say)), {
-      calls: p.featured ? [go("explain_project", p.id), ...(PLACE[f] ? [go("highlight_element", PLACE[f])] : [])] : [go("show_project", p.id)],
+      calls: p.featured || p.standalone ? [go("explain_project", p.id), ...(PLACE[f] ? [go("highlight_element", PLACE[f])] : [])] : [go("show_project", p.id)],
       next: onwards(p, f), topic: { project: p.id, facet: f },
     });
   }
@@ -592,8 +592,8 @@ export function createGuide(c: Content, service: { text: boolean } = { text: fal
       }
       if (is(/\b(latest|newest|most recent|recent|last|current|now)\b/)) return reply(`The projects here are not dated, so I cannot say which is newest. ${featured[0]?.name} comes first in his own order. ${featured[0] ? intro(featured[0]) : ""}`, { calls: [go("show_project", featured[0]?.id)], next: featured[0] ? onwards(featured[0]) : openers(), topic: { project: featured[0]?.id } });
       if (is(/\bhow many\b|\b(all|every|list|other|more|else|rest)\b/)) {
-        const rest = c.projects.filter((p) => !p.featured);
-        return reply(`${capital(howMany(c.projects.length, "project"))} are here. ${names(featured)} have full case studies.${rest.length ? ` ${names(rest)} are listed with a link.` : ""}`, { calls: [go("find_projects", "all")], next: [...featured.slice(1, 3), ...rest.slice(0, 1)].map((p) => `Tell me about ${p.name}`), topic: { listed: c.projects.map((p) => p.id) } });
+        const rest = c.projects.filter((p) => !p.featured && !p.standalone);
+        return reply(`${capital(howMany(c.projects.length, "project"))} are here. ${names(c.projects.filter(p => p.featured || p.standalone))} have full case studies.${rest.length ? ` ${names(rest)} are listed with a link.` : ""}`, { calls: [go("find_projects", "all")], next: [...featured.slice(1, 3), ...rest.slice(0, 1)].map((p) => `Tell me about ${p.name}`), topic: { listed: c.projects.map((p) => p.id) } });
       }
       if (is(/\b(best|favou?rite|top|main|strongest|biggest|flagship|first|important|impressive|proud\w*|interesting|advanced|complex|start|begin|look at|see|recommend|surprise|something|projects|portfolio)\b/) && featured[0]) {
         const [p, ...others] = featured;

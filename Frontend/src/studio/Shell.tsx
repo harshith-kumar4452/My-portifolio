@@ -233,7 +233,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <State />
           <div className="buttons">
             <button type="button" className="button" disabled={!s.unsaved || !!s.busy} onClick={() => void s.save()}>Save draft</button>
-            <button type="button" className="button" aria-pressed={!!s.preview} disabled={!!s.busy} onClick={() => void s.see(s.preview ? null : project && !project.archived && project.featured ? `/projects/${project.id}` : "/")}>Preview</button>
+            <button type="button" className="button" aria-pressed={!!s.preview} disabled={!!s.busy} onClick={() => void s.see(s.preview ? null : project && !project.archived && (project.featured || project.standalone) ? `/projects/${project.id}` : "/")}>Preview</button>
             <button type="button" className="button main" disabled={(!s.pending.length && !s.unsaved) || !!s.busy} onClick={() => setPublishing(true)}>Publish</button>
           </div>
         </header>

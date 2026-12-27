@@ -9,6 +9,94 @@ import type { Project } from "./schema";
 type Study = Pick<z.input<typeof Project>, "overview" | "problem" | "background" | "solution" | "features" | "steps" | "plan" | "built" | "decisions" | "challenges" | "own" | "results" | "next">;
 
 export const STUDIES = {
+  "knowledge-assistant": {
+    overview: {
+      what: "Ask a question about a collection of documents and read the answer beside the passages the search turned up. You can check the answer against the text.",
+      who: "A reader looking for an answer in a document collection."
+    },
+    problem: "A question can use different words from the passage that answers it. A reader also needs a way to check which passages informed the answer.",
+    solution: "The pipeline splits documents into chunks and embeds them. It searches Qdrant with an embedded question, then passes the retrieved text and the question to the generator.",
+    steps: [
+      {
+        title: "Vector search",
+        text: "The retriever embeds the question and searches the collection for nearby chunks."
+      },
+      {
+        title: "Prompt",
+        text: "The pipeline passes the retrieved chunks and the original question to the prompt builder."
+      },
+      {
+        title: "Answer",
+        text: "The generator produces an answer. The pipeline returns it along with the retrieved chunks, latency and token counts."
+      }
+    ],
+    challenges: [
+      {
+        title: "Checking the evidence",
+        text: "A search result can be related to a question without answering it. Returning the retrieved chunks alongside the answer lets a reader compare the two. The pipeline also records latency and token counts."
+      }
+    ],
+    plan: PLANS["knowledge-assistant"],
+  },
+  "campus-pocket": {
+    overview: {
+      what: "A parent opens the attendance screen and sees how many lessons a child attended, missed or arrived late for. Behind the chart, the app reconciles daily records with the class timetable.",
+      who: "Parents checking a child’s attendance from a phone."
+    },
+    problem: "A student can have a daily attendance mark and a different mark for one lesson. A parent looking at the timetable needs to know which one applies.",
+    solution: "The attendance hook groups records by date, finds the periods for that weekday and gives a matching subject record priority over the daily mark.",
+    steps: [
+      {
+        title: "Attendance hook",
+        text: "The hook requests attendance by student ID and reads the student’s class level to find timetable periods."
+      },
+      {
+        title: "School records",
+        text: "The app queries attendance, profiles and timetable_periods. Attendance records come back with the newest date first."
+      },
+      {
+        title: "Period matching",
+        text: "For each period on a recorded date, the hook looks for a mark for that subject before using the whole-day mark."
+      }
+    ],
+    challenges: [
+      {
+        title: "One mark, several lessons",
+        text: "A single daily mark can apply to several periods. Each mapped entry combines the record and period identifiers, so two lessons that share a mark can still appear as separate entries."
+      }
+    ],
+    plan: PLANS["campus-pocket"],
+  },
+  "campus-vehicle": {
+    overview: {
+      what: "A student or faculty member submits a plate number and supporting documents. A staff member can then find that vehicle in a queue and decide whether to approve it.",
+      who: "Students and faculty registering vehicles, and staff reviewing applications."
+    },
+    problem: "A submission tells staff who wants to register a vehicle. It still needs a review decision, and the same plate can be typed in several ways.",
+    solution: "The form checks the uppercase plate, creates a student or faculty record and submits the vehicle as pending. Staff can filter registrations and approve or reject an entry.",
+    steps: [
+      {
+        title: "Owner record",
+        text: "The selected role determines whether the insert goes to students or faculty. The form requests the new ID."
+      },
+      {
+        title: "Vehicle record",
+        text: "The next insert records the uppercase plate and sets the vehicle status to pending."
+      },
+      {
+        title: "Staff review",
+        text: "The dashboard lists vehicles and filters them by status. Approving or rejecting updates the selected vehicle by ID."
+      }
+    ],
+    challenges: [
+      {
+        title: "Duplicate plates",
+        text: "Two submissions can reach the duplicate check before either one is saved. The lookup gives useful feedback, but it alone cannot guarantee uniqueness. Owner and vehicle inserts are also separate operations."
+      }
+    ],
+    plan: PLANS["campus-vehicle"],
+  },
+
   maarg: {
     overview: {
       what: "Maarg brings lost shipments back. Give it a parcel that went to the wrong place, and it looks for vehicles that are already heading the right way, works out what every hour of waiting costs, and proposes a way home together with its reasons.",

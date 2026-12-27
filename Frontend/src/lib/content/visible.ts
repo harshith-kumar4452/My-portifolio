@@ -8,4 +8,4 @@ export const visible = (c: Content) => ({
 });
 
 /** The projects that have a case study, in their order. */
-export const studies = (c: Content) => visible(c).projects.filter((p) => p.featured);
+export const studies = (c: Content) => visible(c).projects.filter((p) => p.featured || p.standalone);

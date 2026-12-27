@@ -7,6 +7,280 @@ import type { Plan } from "./schema";
  * the code does.
  */
 export const PLANS = {
+  "knowledge-assistant": {
+    parts: [
+      {
+        id: "start",
+        name: "Question",
+        kind: "logic",
+        tech: "Python",
+        at: [
+          0,
+          0
+        ],
+        text: "The query method starts a trace and hands the question and the requested result count to the retriever.",
+        file: "app.py"
+      },
+      {
+        id: "lookup",
+        name: "Vector search",
+        kind: "data",
+        tech: "Qdrant",
+        at: [
+          1,
+          0
+        ],
+        text: "The retriever embeds the question and searches the collection for nearby chunks.",
+        file: "retrieval/retriever.py"
+      },
+      {
+        id: "records",
+        name: "Prompt",
+        kind: "logic",
+        tech: "Python",
+        at: [
+          2,
+          0
+        ],
+        text: "The pipeline passes the retrieved chunks and the original question to the prompt builder.",
+        file: "app.py"
+      },
+      {
+        id: "finish",
+        name: "Answer",
+        kind: "ai",
+        tech: "Language model",
+        at: [
+          3,
+          0
+        ],
+        text: "The generator produces an answer. The pipeline returns it along with the retrieved chunks, latency and token counts.",
+        file: "app.py"
+      }
+    ],
+    links: [
+      {
+        from: "start",
+        to: "lookup",
+        text: "Question and result limit"
+      },
+      {
+        from: "lookup",
+        to: "records",
+        text: "Matching passages"
+      },
+      {
+        from: "records",
+        to: "finish",
+        text: "Prompt with context"
+      }
+    ],
+    flows: [
+      {
+        name: "Follow a question",
+        steps: [
+          {
+            from: "start",
+            to: "lookup",
+            text: "The retriever embeds the question and searches the collection for nearby chunks."
+          },
+          {
+            from: "lookup",
+            to: "records",
+            text: "The pipeline passes the retrieved chunks and the original question to the prompt builder."
+          },
+          {
+            from: "records",
+            to: "finish",
+            text: "The generator produces an answer. The pipeline returns it along with the retrieved chunks, latency and token counts."
+          }
+        ]
+      }
+    ]
+  },
+  "campus-pocket": {
+    parts: [
+      {
+        id: "start",
+        name: "Parent view",
+        kind: "screen",
+        tech: "React Native",
+        at: [
+          0,
+          0
+        ],
+        text: "The attendance view uses a hook to load the student’s records. Its chart separates present, absent and late marks.",
+        file: "app/(parent)/attendance.tsx"
+      },
+      {
+        id: "lookup",
+        name: "Attendance hook",
+        kind: "logic",
+        tech: "TypeScript",
+        at: [
+          1,
+          0
+        ],
+        text: "The hook requests attendance by student ID and reads the student’s class level to find timetable periods.",
+        file: "src/hooks/useAttendance.ts"
+      },
+      {
+        id: "records",
+        name: "School records",
+        kind: "data",
+        tech: "Supabase",
+        at: [
+          2,
+          0
+        ],
+        text: "The app queries attendance, profiles and timetable_periods. Attendance records come back with the newest date first.",
+        file: "src/hooks/useAttendance.ts"
+      },
+      {
+        id: "finish",
+        name: "Period matching",
+        kind: "logic",
+        tech: "TypeScript",
+        at: [
+          3,
+          0
+        ],
+        text: "For each period on a recorded date, the hook looks for a mark for that subject before using the whole-day mark.",
+        file: "src/hooks/useAttendance.ts"
+      }
+    ],
+    links: [
+      {
+        from: "start",
+        to: "lookup",
+        text: "Student identifier"
+      },
+      {
+        from: "lookup",
+        to: "records",
+        text: "Attendance and class queries"
+      },
+      {
+        from: "records",
+        to: "finish",
+        text: "Marks and timetable periods"
+      }
+    ],
+    flows: [
+      {
+        name: "Trace a school day",
+        steps: [
+          {
+            from: "start",
+            to: "lookup",
+            text: "The hook requests attendance by student ID and reads the student’s class level to find timetable periods."
+          },
+          {
+            from: "lookup",
+            to: "records",
+            text: "The app queries attendance, profiles and timetable_periods. Attendance records come back with the newest date first."
+          },
+          {
+            from: "records",
+            to: "finish",
+            text: "For each period on a recorded date, the hook looks for a mark for that subject before using the whole-day mark."
+          }
+        ]
+      }
+    ]
+  },
+  "campus-vehicle": {
+    parts: [
+      {
+        id: "start",
+        name: "Registration",
+        kind: "screen",
+        tech: "React",
+        at: [
+          0,
+          0
+        ],
+        text: "The form uppercases the plate number and checks the vehicles table for an existing match before creating an owner.",
+        file: "src/components/RegistrationForm.tsx"
+      },
+      {
+        id: "lookup",
+        name: "Owner record",
+        kind: "logic",
+        tech: "TypeScript",
+        at: [
+          1,
+          0
+        ],
+        text: "The selected role determines whether the insert goes to students or faculty. The form requests the new ID.",
+        file: "src/components/RegistrationForm.tsx"
+      },
+      {
+        id: "records",
+        name: "Vehicle record",
+        kind: "data",
+        tech: "Supabase",
+        at: [
+          2,
+          0
+        ],
+        text: "The next insert records the uppercase plate and sets the vehicle status to pending.",
+        file: "src/components/RegistrationForm.tsx"
+      },
+      {
+        id: "finish",
+        name: "Staff review",
+        kind: "screen",
+        tech: "React",
+        at: [
+          3,
+          0
+        ],
+        text: "The dashboard lists vehicles and filters them by status. Approving or rejecting updates the selected vehicle by ID.",
+        file: "src/components/AdminDashboard.tsx"
+      }
+    ],
+    links: [
+      {
+        from: "start",
+        to: "lookup",
+        text: "Applicant details"
+      },
+      {
+        from: "lookup",
+        to: "records",
+        text: "Registration after owner creation"
+      },
+      {
+        from: "records",
+        to: "finish",
+        text: "Pending registrations"
+      }
+    ],
+    flows: [
+      {
+        name: "Follow a registration",
+        steps: [
+          {
+            from: "start",
+            to: "lookup",
+            text: "The selected role determines whether the insert goes to students or faculty. The form requests the new ID."
+          },
+          {
+            from: "lookup",
+            to: "records",
+            text: "The next insert records the uppercase plate and sets the vehicle status to pending."
+          },
+          {
+            from: "records",
+            to: "finish",
+            text: "The dashboard lists vehicles and filters them by status. Approving or rejecting updates the selected vehicle by ID."
+          }
+        ]
+      }
+    ]
+  },
+
   maarg: {
     parts: [
       { id: "signin", name: "Sign-in", kind: "service", tech: "Firebase Authentication", at: [0, 0], text: "Signs people in and gives the browser a token. The server checks that token on every request. Without Firebase, the server refuses to run in production mode.", file: "backend/app/core/security.py" },

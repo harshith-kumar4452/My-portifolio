@@ -115,8 +115,16 @@ const placeOf = async (desk: Page) => (await desk.getByLabel("Summary", { exact:
 const row = (desk: Page, name: string | RegExp) => desk.locator(".group.whole summary").filter({ has: desk.locator("strong", { hasText: name }) }).first();
 
 test("an architecture is drawn from nothing, and visitors can explore it", async ({ desk, visitor, request }) => {
-  await desk.goto("/admin/projects/knowledge-assistant");
-  const at = await placeOf(desk), plan = `${at}.plan`, drawing = desk.getByRole("figure", { name: "Architecture of Knowledge Assistant" });
+  await desk.goto("/admin/projects");
+  await desk.getByRole("button", { name: "Add a project" }).click();
+  const create = desk.getByRole("dialog", { name: "Add a project" });
+  await create.getByLabel("Name").fill("Sample Assistant");
+  await create.getByRole("button", { name: "Add project" }).click();
+  await desk.getByLabel("Summary", { exact: true }).fill("Finds passages.");
+  const index = await placeOf(desk);
+  await field(desk, index + ".tags").fill("AI");
+  await field(desk, index + ".stack").fill("Python");
+  const at = await placeOf(desk), plan = `${at}.plan`, drawing = desk.getByRole("figure", { name: "Architecture of Sample Assistant" });
   await desk.getByRole("switch", { name: "Featured" }).check({ force: true });
   await desk.getByRole("button", { name: "Start a drawing" }).click();
   await expect(drawing.locator("[data-node]")).toHaveCount(3);
@@ -174,8 +182,8 @@ test("an architecture is drawn from nothing, and visitors can explore it", async
   }
   await publish(desk, "A drawing");
 
-  await visitor.goto("/projects/knowledge-assistant");
-  const seen = visitor.getByRole("figure", { name: "Architecture of Knowledge Assistant" }), note = seen.locator(".plan-note"), part = seen.locator("[data-node]", { hasText: "Search" });
+  await visitor.goto("/projects/sample-assistant");
+  const seen = visitor.getByRole("figure", { name: "Architecture of Sample Assistant" }), note = seen.locator(".plan-note"), part = seen.locator("[data-node]", { hasText: "Search" });
   await seen.scrollIntoViewIfNeeded();
   await expect(async () => { await part.click(); await expect(note).toContainText("Finds the passages that fit the question.", { timeout: 700 }); }).toPass();
   await expect(note).toContainText("Which passages fit?");
@@ -183,7 +191,7 @@ test("an architecture is drawn from nothing, and visitors can explore it", async
   await expect(note).toContainText("The question leaves the page.");
   await note.getByRole("button", { name: "Next step" }).click();
   await expect(note).toContainText("The passages are compared.");
-  expect((await known(request)).projects.find((p: { id: string }) => p.id === "knowledge-assistant").plan.parts).toHaveLength(4); // the guide knows it as well
+  expect((await known(request)).projects.find((p: { id: string }) => p.id === "sample-assistant").plan.parts).toHaveLength(4); // the guide knows it as well
 });
 
 test("a drawing and the words around it change, and a slip can be taken back", async ({ desk, visitor, request }) => {

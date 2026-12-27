@@ -78,7 +78,7 @@ const BLANK = { title: "", text: "" };
 export function Project({ id }: { id: string }) {
   const s = useStudio(), take = useDrop(), i = s.draft.projects.findIndex((p) => p.id === id), p = s.draft.projects[i], at = `projects.${i}`;
   if (!p) return <p className="empty">There is no project at this address. <Go to="projects">Back to the projects</Go></p>;
-  const whole = s.problems.get(at), known = s.live.projects.some((x) => x.id === id), page = `/projects/${id}`, study = p.featured && !p.archived;
+  const whole = s.problems.get(at), known = s.live.projects.some((x) => x.id === id), page = `/projects/${id}`, study = (p.featured || p.standalone) && !p.archived;
   const rename = (next: string) => {
     s.edit((d) => ({
       ...d, projects: d.projects.map((x) => (x.id === id ? { ...x, id: next } : x)), skills: d.skills.map((k) => ({ ...k, used: k.used.map((u) => (u.project === id ? { ...u, project: next } : u)) })),
@@ -91,6 +91,7 @@ export function Project({ id }: { id: string }) {
       {whole && <p className="aside bad">{whole}.</p>}
       <Group title="On the site" text={known ? <>Its address ends in <strong>{page}</strong>. That stays, because shared links would break.</> : <>Not published yet. Its address will end in <strong>{page}</strong>.</>} where={study ? page : p.archived ? undefined : `/#project-${id}`}>
         <Switch at={`${at}.featured`} />
+        {!p.featured && <Switch at={`${at}.standalone`} />}
         <Switch at={`${at}.archived`} />
         {study && <Hue at={`${at}.colour`} none="Let the site choose" />}
         {!known && <Address key={id} now={id} onChange={rename} />}
@@ -111,7 +112,7 @@ export function Project({ id }: { id: string }) {
         <Attached at={`${at}.video`} kind="video"><Text at={`${at}.video.about`} /></Attached>
         <Choice at={`${at}.demo`} none="None" options={DEMOS.map((value) => ({ value, label: DEMO[value] }))} />
       </Group>
-      <Group title="What it is" text={p.featured ? undefined : "Only a featured project has a case study that shows this and what follows. The guide can use it either way."} where={study ? `${page}#overview` : undefined}>
+      <Group title="What it is" text={study ? undefined : "Only a featured or standalone project has a case study that shows this and what follows. The guide can use it either way."} where={study ? `${page}#overview` : undefined}>
         <Area at={`${at}.overview.what`} rows={3} optional />
         <Area at={`${at}.overview.who`} rows={2} optional />
         <Area at={`${at}.overview.why`} rows={2} optional />

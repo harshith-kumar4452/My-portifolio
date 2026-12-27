@@ -16,7 +16,7 @@ export default async function Projects() {
     <div className="index">
       <h1>Projects</h1>
       <ProjectIndex
-        projects={projects.map(({ id, name, summary, tags, stack, featured, live, code, shots }) => ({ id, name, summary, tags, stack, featured, live, code, shot: shots[0] }))}
+        projects={projects.map(({ id, name, summary, tags, stack, featured, standalone, live, code, shots }) => ({ id, name, summary, tags, stack, featured: featured || !!standalone, live, code, shot: shots[0] }))}
       />
     </div>
   );

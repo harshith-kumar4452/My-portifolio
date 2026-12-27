@@ -85,7 +85,7 @@ Seen so far, still to be corrected:
 
 Maarg, Wanderly, AgriChain, GenSathi and the Learning Hub have a full page each: problem, solution, technology, challenges and an interactive architecture drawing. Knowledge Assistant, Campus Pocket and Campus Vehicle do not.
 
-- [ ] Read their code, and write a page for each one whose code shows enough. Nothing may be claimed that the code does not show.
+- [x] Read their code, and write a page for each one whose code shows enough. Nothing may be claimed that the code does not show.
 
 ### 6. Speed, safety and credits
 

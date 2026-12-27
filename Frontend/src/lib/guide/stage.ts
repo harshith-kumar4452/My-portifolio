@@ -51,7 +51,7 @@ function aim({ tool, value = "" }: Call, c: Content): Target | null {
     case "show_achievements": case "show_certifications": case "show_contact": return { ...home(`#${SECTION[tool]}`), plain: true };
     case "show_project": return project(value);
     case "explain_project": {
-      const featured = c.projects.find((p) => p.id === value)?.featured;
+      const item = c.projects.find((p) => p.id === value), featured = item?.featured || item?.standalone;
       return featured ? { path: `/projects/${value}`, find: () => front().querySelector("h1") } : project(value);
     }
     case "find_projects": {

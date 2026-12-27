@@ -49,6 +49,7 @@ const WORDS: Record<string, [label: string, help?: string]> = {
   "projects.*.aliases": ["Other names people may use", "One per line, including how it may be misheard. The guide listens for them, the pages do not show them."],
   "projects.*.tags": ["Types", "One per line, such as “AI”. Visitors can filter by them."],
   "projects.*.stack": ["Technologies", "One per line. Visitors can filter by them."],
+  "projects.*.standalone": ["Standalone case study", "Give this project its own page without adding it to the wall."],
   "projects.*.featured": ["Featured", "Hangs on the wall of the home page and has a case study."],
   "projects.*.colour": ["Colour of the light", "The room takes on this colour while the project is shown on the home page."],
   "projects.*.archived": ["Archived", "Taken off the site and kept here."],

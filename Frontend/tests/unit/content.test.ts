@@ -80,7 +80,7 @@ describe("what may be published", () => {
   it("wants a full story from a featured project", () => {
     expect(problems((c) => { delete c.projects[0].problem; })).toEqual(["A featured project needs this"]);
     expect(problems((c) => { c.projects[0].steps = c.projects[0].steps?.slice(0, 1); })).toEqual(["A featured project needs at least two steps"]);
-    expect(problems((c) => { delete c.projects.find((p) => !p.featured)!.problem; })).toEqual([]);
+    expect(problems((c) => { const p = c.projects.find((p) => !p.featured)!; p.standalone = false; delete p.problem; })).toEqual([]);
   });
 });
 
