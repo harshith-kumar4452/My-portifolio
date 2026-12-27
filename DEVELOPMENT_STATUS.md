@@ -18,7 +18,7 @@ The owner's brief of 25 December 2026. The plan is in [WORKSPACE_PLAN.md](WORKSP
 | 5 | Voice, lip sync, captions | Done |
 | 5b | A box for questions: what a visitor writes becomes a paper and drops into a jar | Done |
 | 6 | Visitors: counting, the owner's numbers, the public number, a privacy page | Done |
-| 6b | Messages, avatar and voice in the Studio | Written, not finished. The unit tests pass; the browser tests for these pages are not written yet |
+| 6b | Messages, avatar and voice in the Studio | Written and looked at, not finished: what these pages do has no browser tests yet |
 | 7 | Phones and speed, and the owner's 20 points as a repeatable check | Not begun |
 | 8 | Tests, three review rounds, report | Not begun |
 
@@ -120,6 +120,17 @@ The Studio shows how many people came to the site, for today, 7, 30 or 90 days, 
 - Tests: the counting rules, the endpoint, the database functions and the whole way through a browser, from a visit to the number in the Studio. All 431 unit tests pass, and all 114 browser tests on a production build. One of those, a guide test, failed once in the full run because it measured a project's words while the camera was still on its way. It passes alone, and now waits for the camera.
 - Found and fixed on the way: a page fetched in advance counted before anybody saw it; the footer's number could never appear, because an empty hidden element is never "in sight"; people whose last visit was before the counting began were missing from the sum.
 - Not checked: a real Supabase project, the country (only the hosting service knows it, so it is tested with made-up requests).
+
+### Phase 6b: messages, avatar and voice (not finished)
+
+Three more pages in the Studio. What is still open is in [REMAINING_TASKS.md](REMAINING_TASKS.md), task 1.
+
+- **Messages** lists what visitors wrote, with a reply by email, an answer on the site, and delete. The menu shows how many are new.
+- **Mini Harshith** is an editor for his looks with a live view of him. Saving makes a new picture for his round button.
+- **Voice** has the three AI voices to listen to, every line he says, and the place for the owner's own recordings.
+- Looked at at 1440 and 390 px. All pages of the Studio were measured at 320, 360, 390 and 768 px, and none is wider than the window.
+- All 440 unit tests pass, and all 116 browser tests on a production build. The browser tests cover that these three pages fit a phone and that nobody gets in without signing in. **They do not yet cover what the pages do**: sending, saving and uploading there was only tested in parts, by unit tests.
+- Found and fixed on the way: the Voice page brought code into the browser that belongs on the server, and did not open; it was up to 113 px too wide on phones; the admin did not work with the development server; publishing could mark words as live that were typed while it was saving.
 
 ## Portfolio 2.0, the design before it
 
