@@ -146,3 +146,4 @@ For a developer, from the folder `Frontend`:
 - No invented awards, experience, numbers or test results. Planned things are shown as planned.
 - No keys, passwords or secrets in the code.
 - The live site changes only after the owner has said yes.
+Initial scan covered 35 URLs at seven widths. Follow-up evidence and manual checks are in FINAL_REPORT.md.

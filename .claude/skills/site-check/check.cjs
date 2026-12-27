@@ -60,9 +60,9 @@ async function check(url, out = "site-report", ...extra) {
           const all = s => [...document.querySelectorAll(s)], one = s => document.querySelector(s);
           const visible = e => e.getClientRects().length && getComputedStyle(e).visibility!=="hidden";
           const copy = document.body.innerText, nav = all("nav"), forms = all("form");
-          const bad = e => !e.getAttribute("href") || /^(#|javascript:)/i.test(e.getAttribute("href"));
+          const bad = e => !e.getAttribute("href") || /^(#$|javascript:)/i.test(e.getAttribute("href"));
           const links = all("a[href]").map(a=>({href:a.href,footer:!!a.closest("footer"),bad:bad(a),
-            anchor:a.pathname===location.pathname && a.hash && !document.getElementById(decodeURIComponent(a.hash.slice(1)))}));
+            anchor:a.pathname===location.pathname && a.search===location.search && a.hash && !document.getElementById(a.hash.slice(1))}));
           const contact = (re,scheme) => {
             const matches = copy.match(re)||[];
             return !matches.length?"N/A":matches.every(m=>all("a[href^='"+scheme+":']").some(a=>a.innerText.includes(m)));
@@ -103,7 +103,7 @@ async function check(url, out = "site-report", ...extra) {
         const downgrade = (n,v) => {if(row.points[names[n-1]]!=="fail")put(n,v)};
         for(const l of d.links) {
           let result = true;
-          if(l.bad) result=false;
+          if(l.bad || (l.anchor && width===1440)) result=false;
           else if(/^https?:/.test(l.href)){
             const u=new URL(l.href); u.hash="";
             if(u.origin!==root.origin||skip.test(u.pathname+u.search)){skipped.add(l.href);result="manual";}

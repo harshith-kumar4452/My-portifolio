@@ -1,13 +1,13 @@
 import { ArrowUp } from "lucide-react";
 import Link from "next/link";
 import type { Content } from "@/lib/content/schema";
-import { Visitors } from "./Visitors";
+import { Visitors, Year } from "./Visitors";
 
 export function Footer({ profile: p, visitors }: { profile: Content["profile"]; /** Show how many there have been. */ visitors: boolean }) {
   return (
     <footer className="footer">
       <div>
-        <p>© {new Date().getFullYear()} {p.name}, {p.location}</p>
+        <p>© <Year initial={new Date().getFullYear()} /> {p.name}, {p.location}</p>
         {visitors && <Visitors />}
       </div>
       <nav aria-label="Social">

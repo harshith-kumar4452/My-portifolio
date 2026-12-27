@@ -264,3 +264,5 @@ The list is in [REMAINING_TASKS.md](REMAINING_TASKS.md), under "What only you ca
 - Task 1. Frame seated poses, pair inbox actions and verify three Studio workflows in Chrome
 
 - Task 2. Add reusable Chrome site-check and verify 20 seeded faults and blocked submission
+
+- Task 3. Refresh the copyright year, supply favicon.ico and distinguish fragment links after 245 Chrome captures

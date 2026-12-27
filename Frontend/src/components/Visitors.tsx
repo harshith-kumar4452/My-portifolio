@@ -17,3 +17,18 @@ export function Visitors() {
   }, []);
   return <p className="so-far" ref={el}>{n > 0 && `${n.toLocaleString("en-IN")} ${n === 1 ? "visitor" : "visitors"} so far`}</p>;
 }
+
+export function Year({ initial }: { initial: number }) {
+  const [year, setYear] = useState(initial);
+  useEffect(() => {
+    const refresh = () => setYear(new Date().getFullYear());
+    refresh();
+    const timer = setInterval(refresh, 60_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  return <>{year}</>;
+}
