@@ -156,10 +156,10 @@ export class Figure {
   }
 
   /** Pixels for one figure unit. He is about 1.75 units tall. */
-  setScale(scale: number) {
+  setScale(scale: number, ground = this.stage.ground) {
     if (Math.abs(scale - this.scale) < 0.05) return;
     this.scale = scale;
-    this.frame((this.stage.h / 2 - this.stage.ground) / scale, this.stage.h / scale);
+    this.frame((this.stage.h / 2 - ground) / scale, this.stage.h / scale);
   }
 
   /** Points the camera at a height, with so many figure units from top to bottom. */
@@ -251,7 +251,7 @@ export class Figure {
   }
 
   /** height is how far off the ground he is, which softens the shadow. floor is where that ground is drawn. */
-  render(height = 0, floor = 0) {
+  render(height = 0, floor = this.stool.visible ? -SEAT : 0) {
     this.shadow.position.y = 0.004 + floor;
     const near = Math.max(0, 1 - height / 1.2);
     this.shadow.visible = near > 0;

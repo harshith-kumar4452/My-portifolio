@@ -45,3 +45,7 @@ Then run `python voice/make.py harshith` and choose the voice in the Studio. The
 For speech that is made while the visitor listens, write another `Output` (`Frontend/src/lib/voice/player.ts`). The narrator and the character work with any of them.
 
 The folders `voice/models` and `voice/recordings` are not part of the repository, because it is public.
+
+## Change the narration in Studio
+
+Open /admin/voice. Listen to the samples, select a voice and publish. To use your own voice, choose **Download the words**, record each line as written and use the filenames in the download. Choose **Upload recordings** for a batch or **Your recording** beside one line. Preview each line, then publish. Uploaded lines take priority. **Take it out** restores the selected narrator where a matching recording exists. Edited wording needs a new recording. Until then visitors get captions. Mouth movement follows playback automatically. Keep the AI disclosure for generated speech, including a trained voice.

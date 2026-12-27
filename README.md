@@ -72,3 +72,7 @@ npx playwright test      # the site and the Studio in Chrome, against that build
 ```
 
 Never commit real keys. `.env` files are ignored by git, except `.env.example`.
+
+## Change the narration in Studio
+
+Open /admin/voice. Listen to the samples, select a voice and publish. To use your own voice, choose **Download the words**, record each line as written and use the filenames in the download. Choose **Upload recordings** for a batch or **Your recording** beside one line. Preview each line, then publish. Uploaded lines take priority. **Take it out** restores the selected narrator where a matching recording exists. Edited wording needs a new recording. Until then visitors get captions. Mouth movement follows playback automatically. Keep the AI disclosure for generated speech, including a trained voice.

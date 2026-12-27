@@ -26,11 +26,11 @@ The pages are written. What each one is meant to do:
 Left to do:
 
 - [x] Look at all three on a computer and on a phone. The Voice page was wider than a phone. It fits now, and a test watches all pages of the admin for this.
-- [ ] Mini Harshith: when he sits, for example with his laptop, the lower edge of the picture cuts off his feet.
-- [ ] Messages: on phones, "Delete" slips onto a line of its own.
-- [ ] Try each page in a real browser from start to end: answer and delete a message, change his jacket and see it on the site, upload a recording and hear it on the site.
-- [ ] Write those tries down as automatic tests, next to the others in `Frontend/tests/studio`.
-- [ ] Explain in `README.md` and `voice/README.md` how to change the voice in the admin.
+- [x] Mini Harshith: when he sits, for example with his laptop, the lower edge of the picture cuts off his feet.
+- [x] Messages: on phones, "Delete" slips onto a line of its own.
+- [x] Try each page in a real browser from start to end: answer and delete a message, change his jacket and see it on the site, upload a recording and hear it on the site.
+- [x] Write those tries down as automatic tests, next to the others in `Frontend/tests/studio`.
+- [x] Explain in `README.md` and `voice/README.md` how to change the voice in the admin.
 
 ### 2. Build the 20-point check as a skill
 

@@ -51,7 +51,10 @@ export function Him({ look, clip = "idle", face = "calm", mouth }: { look: Look;
 
   useEffect(() => { him?.dress(look); }, [him, look]);
   useEffect(() => { him?.face(face); }, [him, face]);
-  useEffect(() => { him?.play(clip); if (SITS.includes(clip)) him?.sitOnCube(); }, [him, clip]);
+  useEffect(() => { const seated = SITS.includes(clip);
+    him?.setScale(seated ? 200 : SCALE, seated ? 158 : STAGE.ground);
+    him?.play(clip);
+    if (seated) him?.sitOnCube(); }, [him, clip]);
 
   const turn = (by: number) => { heading.current += by; };
   const drag = (e: PointerEvent) => { if (grip.current === null) return; turn((e.clientX - grip.current) * 0.012); grip.current = e.clientX; };
