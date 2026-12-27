@@ -6,7 +6,8 @@ A stage is marked **Done** only after its checks have been run. Anything unverif
 
 ## The interactive workspace
 
-The owner's brief of 25 December 2026. The plan is in [WORKSPACE_PLAN.md](WORKSPACE_PLAN.md).
+The owner's brief of 25 December 2026. The plan is in [WORKSPACE_PLAN.md](WORKSPACE_PLAN.md). Every task that is still open is in
+[REMAINING_TASKS.md](REMAINING_TASKS.md).
 
 | Phase | Scope | State |
 |---|---|---|
@@ -17,9 +18,9 @@ The owner's brief of 25 December 2026. The plan is in [WORKSPACE_PLAN.md](WORKSP
 | 5 | Voice, lip sync, captions | Done |
 | 5b | A box for questions: what a visitor writes becomes a paper and drops into a jar | Done |
 | 6 | Visitors: counting, the owner's numbers, the public number, a privacy page | Done |
-| 6b | Messages, avatar and voice in the Studio | |
-| 7 | Phones and speed, and the owner's 20 points as a repeatable check | |
-| 8 | Tests, three review rounds, report | |
+| 6b | Messages, avatar and voice in the Studio | Written, not finished. The unit tests pass; the browser tests for these pages are not written yet |
+| 7 | Phones and speed, and the owner's 20 points as a repeatable check | Not begun |
+| 8 | Tests, three review rounds, report | Not begun |
 
 ### Phase 2: checks run
 
@@ -246,9 +247,4 @@ colour. Draft, preview, check, publish, history and restore. Visitors and the gu
 
 ## Needs the owner
 
-Collected here as work proceeds, and handled at the end.
-
-1. An up-to-date résumé.
-2. Supabase project, for Stage 8.
-3. OpenAI key with a spending limit, for Stage 7 voice.
-4. Approval before later phases go live.
+The list is in [REMAINING_TASKS.md](REMAINING_TASKS.md), under "What only you can do".
