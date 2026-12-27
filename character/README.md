@@ -75,4 +75,3 @@ No graphics card is needed. A model takes under a minute on a laptop with integr
 | --- | --- | --- | --- |
 | `mini-harshith.glb.gz` (computers) | 41,794 | 1,136 KB | 227 KB |
 | `mini-harshith-lite.glb.gz` (phones, modest computers) | 12,694 | 982 KB | 146 KB |
-| `mini-harshith.webp` (motion turned off, or no 3D) | – | 30 KB | |

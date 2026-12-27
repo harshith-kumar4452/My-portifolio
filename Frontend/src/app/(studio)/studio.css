@@ -130,7 +130,7 @@ select { appearance: none; padding-right: 2.4rem; background: var(--field) url("
 input[type="range"] { width: 100%; height: 2rem; accent-color: var(--ink); cursor: pointer; }
 .ends { display: flex; justify-content: space-between; margin-top: -0.4rem; color: var(--muted); font-size: 0.95rem; }
 .beside { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.beside input { flex: 1 1 14rem; width: auto; }
+.beside > input { flex: 1 1 14rem; width: auto; }
 .beside .bad { flex-basis: 100%; }
 
 /* Lists whose rows open */

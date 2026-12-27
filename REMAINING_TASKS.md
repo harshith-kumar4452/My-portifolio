@@ -25,7 +25,9 @@ The pages are written. What each one is meant to do:
 
 Left to do:
 
-- [ ] Look at all three on a computer and on a phone, and correct what does not look right.
+- [x] Look at all three on a computer and on a phone. The Voice page was wider than a phone. It fits now, and a test watches all pages of the admin for this.
+- [ ] Mini Harshith: when he sits, for example with his laptop, the lower edge of the picture cuts off his feet.
+- [ ] Messages: on phones, "Delete" slips onto a line of its own.
 - [ ] Try each page in a real browser from start to end: answer and delete a message, change his jacket and see it on the site, upload a recording and hear it on the site.
 - [ ] Write those tries down as automatic tests, next to the others in `Frontend/tests/studio`.
 - [ ] Explain in `README.md` and `voice/README.md` how to change the voice in the admin.
@@ -46,7 +48,7 @@ None of the 20 points counts as checked until task 2 has tested it. This is what
 
 | Point | Today |
 |---|---|
-| 1. No sideways scrolling | None at 1440 and 390 pixels. Other widths are open |
+| 1. No sideways scrolling | None at 360, 390 and 1440 pixels, and none in the admin at 320, 390 and 768. Other widths are open |
 | 2. Broken links | Not checked as a whole |
 | 3. Mobile menu | Built |
 | 4. Favicon | Built, but the file `favicon.ico` that some browsers ask for is missing |
@@ -61,7 +63,7 @@ None of the 20 points counts as checked until task 2 has tested it. This is what
 | 13. Error messages | Built for the contact form and the jar |
 | 14. No placeholder text | None found in the code |
 | 15. No unused navigation | Not checked |
-| 16. Nothing sticks out on phones | None at 390 pixels. Smaller and larger phones are open |
+| 16. Nothing sticks out on phones | Nothing at 360 and 390 pixels. Smaller and larger phones are open |
 | 17. Clickable logo | Built |
 | 18. Clickable phone number | Does not apply, because the site shows no phone number |
 | 19. Clickable email | Built |

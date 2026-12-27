@@ -1,6 +1,6 @@
 import { expect, noted, people, signIn, sql, state, test } from "./studio";
 
-const PAGES = ["/admin", "/admin/profile", "/admin/projects", "/admin/projects/maarg", "/admin/media", "/admin/history", "/admin/visits", "/admin/nothing-here"];
+const PAGES = ["/admin", "/admin/profile", "/admin/projects", "/admin/projects/maarg", "/admin/media", "/admin/history", "/admin/visits", "/admin/messages", "/admin/avatar", "/admin/voice", "/admin/nothing-here"];
 
 test("someone who is not signed in gets the sign-in page and nothing else", async ({ page, request }) => {
   for (const path of PAGES) {

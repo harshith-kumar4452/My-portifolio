@@ -108,13 +108,17 @@ test("the guide can be taught an answer and tried before anyone hears it", async
 });
 
 test.describe("on a phone", () => {
-  const PAGES = ["", "profile", "projects", "projects/maarg", "skills", "achievements", "resume", "media", "guide", "website", "visits", "history"];
+  const PAGES = ["", "messages", "visits", "profile", "projects", "projects/maarg", "skills", "achievements", "resume", "media", "avatar", "voice", "guide", "website", "history"];
   test("every page fits, and everything can be reached", async ({ desk }) => {
     await desk.setViewportSize({ width: 390, height: 844 });
     for (const page of PAGES) {
       await desk.goto(`/admin/${page}`);
       await expect(desk.getByRole("heading", { level: 1 })).toBeVisible();
-      expect(await desk.evaluate(() => document.documentElement.scrollWidth), page).toBeLessThanOrEqual(390);
+      await expect(desk.locator("[data-coming]")).toHaveCount(0); // the larger pages arrive in two parts
+      for (const width of [320, 390]) {
+        await desk.setViewportSize({ width, height: 844 });
+        expect(await desk.evaluate(() => document.documentElement.scrollWidth), `/admin/${page} at ${width}`).toBeLessThanOrEqual(width);
+      }
       const bar = (await desk.getByRole("button", { name: "Save draft" }).boundingBox())!;
       expect(bar.y, page).toBeGreaterThan(700); // under the thumb
     }
