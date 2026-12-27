@@ -1,0 +1,38 @@
+/* His captions and the controls. They sit on the side of the window where he stands, and never on the page's words. */
+.voice { position: fixed; left: var(--gutter); bottom: 1rem; z-index: 16; display: grid; gap: 0.6rem; justify-items: start; width: min(36rem, 41vw); color: var(--paper); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.35s 0.7s, visibility 0s 1.05s; }
+.voice[data-open] { opacity: 1; visibility: visible; transition-delay: 0s; }
+.voice[data-hushed] { transition-delay: 0s, 0.35s; }
+.voice[data-side="right"] { left: 50vw; width: min(36rem, 50vw - 11rem); }
+.voice[data-place="work"] { bottom: 4.9rem; width: min(27rem, 31vw); }
+.voice-words { padding: 0.75rem 1.1rem 0.8rem; border-radius: 1.1rem; background: #101112eb; font-size: 1.2rem; font-weight: 600; line-height: 1.38; opacity: 0; visibility: hidden; transition: opacity 0.4s 0.7s, visibility 0s 1.1s; }
+.voice-words[data-live] { opacity: 1; visibility: visible; transition-delay: 0s; }
+.voice-words span { color: #adb1b5; transition: color 0.14s; }
+.voice-words [data-said] { color: var(--paper); }
+.voice-bar { display: flex; align-items: center; gap: 0.1rem; min-height: 3.5rem; padding: 0.3rem; border: 1px solid var(--line); border-radius: 99px; background: var(--ink-2); pointer-events: auto; }
+.voice-bar button { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; cursor: pointer; transition: background 0.2s; }
+.voice-bar button:hover { background: #f4f2ed1a; }
+.voice-bar svg { width: 1.25rem; height: 1.25rem; }
+.voice-bar .main { background: var(--lime); color: var(--ink); }
+.voice-bar .main:hover { background: var(--paper); }
+.voice-bar [aria-label="Captions"][aria-pressed="false"], .voice-bar [aria-label="Mute"][aria-pressed="true"] { color: var(--muted); }
+.voice-bar .offer { width: auto; padding: 0 1rem; border-radius: 99px; font-weight: 600; white-space: nowrap; }
+.voice-bar img { width: 2.75rem; height: 2.75rem; margin-right: 0.3rem; border-radius: 50%; object-fit: cover; background: var(--lime); }
+.voice-bar small { padding: 0 0.95rem 0 0.45rem; font-size: 0.95rem; color: var(--muted); white-space: nowrap; }
+.voice[data-phase="loading"] .main svg { animation: voice-wait 0.9s linear infinite; }
+@keyframes voice-wait { to { transform: rotate(1turn); } }
+
+/* On narrow screens the words fill the lower half, so he says it right above his head. On the wall and in a case study the free space is below. */
+@media (max-width: 900px) {
+  .voice, .voice[data-side="right"] { left: 1rem; right: 1rem; top: calc(3.9rem + env(safe-area-inset-top)); bottom: auto; gap: 0.4rem; width: auto; }
+  .voice:is([data-place="work"], [data-place^="project-"]) { top: auto; bottom: calc(1rem + env(safe-area-inset-bottom)); width: auto; }
+  .voice[data-place="work"] { bottom: 4.6rem; }
+  .voice-words { max-width: 34rem; padding: 0.5rem 0.85rem 0.55rem; background: #191b1df5; font-size: 1.05rem; line-height: 1.34; }
+  .voice:not([data-place="work"], [data-place^="project-"]) .voice-bar { order: -1; }
+  .voice-bar { min-height: 0; padding: 0.15rem; }
+}
+@media (max-width: 480px) {
+  .voice-bar img { display: none; }
+  .voice-bar small { padding-right: 0.8rem; font-size: 0.9rem; }
+  .voice-bar .offer { max-width: 11.5rem; overflow: hidden; text-overflow: ellipsis; }
+  .voice-bar .offer ~ small { display: none; }
+}

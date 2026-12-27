@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Project } from "@/lib/content/schema";
 import { placeAt, scrollToPlace } from "@/lib/scroll";
-import { getFloor, getStage, withStage } from "./bus";
+import { getFloor, getStage, setShown, withStage } from "./bus";
 import { centre, progressOf, SCREEN, slot, through } from "./rail";
 
 export type Exhibit = Pick<Project, "id" | "name" | "summary" | "live" | "code"> & { tint: string; shot?: Project["shots"][number] };
@@ -41,6 +41,7 @@ export function Gallery({ title, exhibits }: { title: string; exhibits: Exhibit[
       if (now !== last) {
         last = now;
         setActive(now);
+        setShown(exhibits[now].id);
         getStage()?.paint(exhibits[now].tint);
         el.style.setProperty("--now", exhibits[now].tint);
       }

@@ -3,52 +3,50 @@
 import { X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { useAttempts } from "@/lib/attempts";
+import { budget } from "@/lib/budget";
 import type { Look } from "@/lib/mini/look";
+import { hush } from "@/lib/voice/store";
 import { getStage, setStage } from "./bus";
-import type { Quality, Stage } from "./stage";
+import type { Stage } from "./stage";
 
 const Cube = dynamic(() => import("@/components/Cube").then((m) => m.Cube), { ssr: false });
-
-/** What this device should be given: the full room, a lighter one, or none. */
-function budget(): Quality | null {
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (nav.connection?.saveData || !document.createElement("canvas").getContext("webgl2")) return null;
-  const modest = matchMedia("(pointer: coarse)").matches || innerWidth < 900 || (nav.deviceMemory ?? 8) <= 4 || nav.hardwareConcurrency <= 4;
-  return modest ? "lite" : "full";
-}
 
 /** The room behind the page. It is fetched once the words are on screen, and the page is complete without it. */
 export function Workspace({ guide, look }: { guide: boolean; look: Look }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
+  const [attempt, again] = useAttempts();
   const [cube, setCube] = useState(false);
 
   useEffect(() => {
     const quality = budget();
-    if (!quality || !canvas.current) return;
+    if (!quality || !canvas.current) return again();
     let live = true, stage: Stage | undefined;
     const load = async () => {
       const { Stage } = await import("./stage");
       if (!live || !canvas.current) return;
       stage = await Stage.create(canvas.current, quality, matchMedia("(prefers-reduced-motion: reduce)").matches, look);
       if (!live) return stage.dispose();
+      stage.onlost = () => { setStage(null); setReady(false); again(); };
       setStage(stage);
       setReady(true);
     };
-    const run = () => void load().catch((e) => console.warn("The room could not be drawn, so the page goes on without it.", e));
+    const run = () => void load().catch((e) => { console.warn("The room could not be drawn. The page is complete without it.", e); if (live) again(); });
     const idle = window.requestIdleCallback?.(run, { timeout: 1500 }), timer = idle === undefined ? setTimeout(run, 400) : undefined;
     return () => {
       live = false;
       if (idle !== undefined) cancelIdleCallback(idle);
       clearTimeout(timer);
       setStage(null);
+      setReady(false);
       stage?.dispose();
     };
-  }, [look]);
+  }, [look, attempt, again]);
 
   return (
     <>
-      <div className="room" data-ready={ready || undefined} aria-hidden><canvas ref={canvas} /></div>
+      <div className="room" data-ready={ready || undefined} aria-hidden><canvas ref={canvas} key={attempt} /></div>
       <div className="spots">
         <button type="button" className="spot" data-spot="cube" hidden onClick={() => setCube(true)}><i aria-hidden />Play with the cube</button>
         {guide && <button type="button" className="spot" data-spot="mini" data-ask="" hidden><i aria-hidden />Ask Mini Harshith</button>}
@@ -65,7 +63,8 @@ function CubeTable({ onClose }: { onClose(): void }) {
     const stage = getStage();
     box.current?.showModal();
     if (stage) stage.covered = true; // one 3D scene at a time
-    return () => { if (stage) stage.covered = false; };
+    hush("cube", true);
+    return () => { if (stage) stage.covered = false; hush("cube", false); };
   }, []);
   return (
     <dialog className="cube-table" ref={box} aria-label="Rubik’s cube" onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} data-lenis-prevent>

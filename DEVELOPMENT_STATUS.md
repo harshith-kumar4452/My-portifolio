@@ -14,9 +14,10 @@ The owner's brief of 25 December 2026. The plan is in [WORKSPACE_PLAN.md](WORKSP
 | 2 | Whole journey in simple shapes, with the projects gallery | Done |
 | 3 | Room, light and Mini Harshith in it | Done |
 | 4 | Case studies with interactive architecture | Done |
-| 5 | Voice, lip sync, captions | |
-| 6 | Visitors, dashboard, avatar and voice in the Studio | |
-| 7 | Phones and speed | |
+| 5 | Voice, lip sync, captions | Done |
+| 5b | A box for questions: what a visitor writes becomes a paper and drops into a jar | |
+| 6 | Visitors, dashboard, avatar, voice and questions in the Studio | |
+| 7 | Phones and speed, and the owner's 20 points as a repeatable check | |
 | 8 | Tests, three review rounds, report | |
 
 ### Phase 2: checks run
@@ -53,7 +54,8 @@ cartoon is the only character of the site, and the realistic one was taken out b
 - A soft light follows him, because his black clothes vanished in front of the dark walls.
 - It costs 227 KB on computers and 146 KB on phones, the same file as the guide. The stand-in needed 797 KB of its own.
 - 320 unit tests, 57 browser tests of the site and 26 of the Studio pass on the production build. While scrolling through the whole page at 1440 x 900: 57 frames a second on this laptop, with another test running beside it, and one hitch of 0.3 s.
-- Once, with two test browsers busy at the same time, the room had not appeared after 30 s. It did not happen again in 8 repeats of that test and 36 reloads, where it took 1.1 to 3.3 s. Without the room the page is still complete.
+- Twice, with two test browsers busy at the same time, the room had not appeared after 30 s. Graphics cards take a page's drawing surface away now and then, and the room then waited for an answer that could never come. It is now built again, up to three times. A test takes the surface away while the room is being built and once more afterwards.
+- Once, he had not come onto the guide's window after 20 s. It could not be brought about again in 76 tries. Three weak points that fit were removed: the room and the guide fetched his model at the same time (it is now fetched once and shared), a failed start was final (it is now tried up to three times), and when no place was free he looked again only after scrolling. Which of them it was is not proven.
 - Found and fixed on the way: he pointed with the wrong arm when he had not finished turning; he could land behind the guide's window; his empty chair went on turning; he went on waving in front of a headline when the page was scrolled at once; the guide's button covered the edge of "Résumé" on phones; Escape pressed in the very moment a case study appeared was lost.
 
 ### Phase 4: checks run
@@ -69,6 +71,22 @@ architecture drawing to explore, what it is built with, a working demo, what was
 - 320 unit tests, 55 browser tests of the site and 26 of the Studio pass on the production build. No sideways scrolling and no page errors at 1440 x 900 and 390 x 844.
 - Found and fixed on the way: after "Next project" and closing, the room came back at the wrong project; whoever arrived directly at a section after sunset got no room at all, because a picture for the sun's shadow was missing; AgriChain's text said more than its code does.
 - Not checked: a physical phone, the hosted preview.
+
+### Phase 5: his voice
+
+He introduces every scene and every featured project in his own words, once somebody asks him to. The voice is made by a
+computer (Kokoro, Apache 2.0), says so on the page, and will be replaced by the owner's own. How to do that is in
+[`voice/README.md`](voice/README.md).
+
+- **Nothing starts by itself.** An invitation in the first scene, a button in the menu and "Listen" in the case studies start him. Before that, no sound, script or file of his voice is fetched.
+- **One voice at a time.** A new line starts only after the last one has faded, by the clock of the sound itself. When the visitor scrolls on he stops, and speaks again once the page has been still for half a second. Each scene is introduced once. He is quiet while the guide, the cube, a video or another tab has the visitor's attention, and when somebody begins to write.
+- **Pause, go on, skip, say it again, mute, captions, stop**, by mouse, finger or keyboard. The choice of sound and captions is remembered on the device. He never talks again by himself on the next visit.
+- **His mouth follows the sounds.** Each recording comes with the moment of every word and every sound of the mouth. Measured against the recordings, the mouth is between 10 ms early and 20 ms late. In a film of 57 pictures a second his lips close on every m, b and p.
+- **13 lines in three voices** (Fenrir, George, Omega), 39 files. A speech recogniser wrote down what it heard: 4.0 % of Fenrir's words and 4.8 % of George's were not recognised, nearly all of them names.
+- **Without sound**, without the 3D room, with reduced motion or when a file is missing, the captions carry the line.
+- 357 unit tests. 16 browser tests of the voice, among them a check at five window sizes that no word of the page lies under his captions on computers.
+- Found and fixed on the way: a sleeping sound device needs up to 3.5 s on this laptop before anything can be heard, and he claimed to be speaking meanwhile; after a pause of more than four seconds he could not go on; after a while without a word he came back with captions only; "Listen" stopped at once in a case study that was opened by its address; whoever pressed the invitation with the keyboard lost their place.
+- Not checked: how natural the voices sound to a person (they were only measured), a physical phone, wireless headphones.
 
 ## Portfolio 2.0, the design before it
 

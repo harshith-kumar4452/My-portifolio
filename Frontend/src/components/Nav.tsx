@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { VoiceSwitch } from "@/components/voice/buttons";
 
-export function Nav({ items }: { items: { id: string; label: string }[] }) {
+export function Nav({ items, voice }: { items: { id: string; label: string }[]; voice: boolean }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
 
@@ -40,6 +41,7 @@ export function Nav({ items }: { items: { id: string; label: string }[] }) {
           </Link>
         ))}
       </nav>
+      {voice && <VoiceSwitch />}
     </header>
   );
 }

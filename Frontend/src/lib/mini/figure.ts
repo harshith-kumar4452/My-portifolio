@@ -76,6 +76,8 @@ export class Figure {
   private quiff = { lift: 0, sweep: 0, vl: 0, vs: 0, y: 0 };
   private time = 0;
   private scale = 0;
+  /** The graphics card has taken the drawing surface away. This figure cannot be drawn any more. */
+  onlost: (() => void) | null = null;
 
   static async load(canvas: HTMLCanvasElement, url: string, options: Options) {
     const figure = new Figure(canvas, await loadModel(url), options);
@@ -88,6 +90,7 @@ export class Figure {
     this.camera = new PerspectiveCamera(FOV, stage.w / stage.h, 0.5, 60);
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
     this.setRatio(ratio);
+    canvas.addEventListener("webglcontextlost", () => this.onlost?.());
 
     const model = (this.model = gltf.scene);
     model.updateMatrixWorld(true);

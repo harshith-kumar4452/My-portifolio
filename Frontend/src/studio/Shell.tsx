@@ -10,7 +10,7 @@ import { pageOf, placeOf, type Change } from "./words";
 
 export const PAGES: Record<string, string> = {
   "": "Overview", profile: "Profile", projects: "Projects", skills: "Skills", achievements: "Achievements", resume: "Résumé", media: "Media",
-  avatar: "Mini Harshith", guide: "Guide", website: "Website", visits: "Visits", history: "History",
+  avatar: "Mini Harshith", voice: "Voice", guide: "Guide", website: "Website", visits: "Visits", history: "History",
 };
 const MENU = [["", "profile", "projects", "skills", "achievements", "resume", "media"], ["guide"], ["website", "visits", "history"]];
 

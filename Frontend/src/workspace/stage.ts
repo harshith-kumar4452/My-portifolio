@@ -1,9 +1,11 @@
 import gsap from "gsap";
 import { AgXToneMapping, Color, MathUtils, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer, type AnimationClip, type Object3D } from "three";
 import type { SectionId } from "@/lib/content/schema";
+import type { Quality } from "@/lib/budget";
 import { palette, type Look } from "@/lib/mini/look";
 import { loadModel, modelFile } from "@/lib/mini/model";
 import { shadersReady } from "@/lib/shaders-ready";
+import type { Speech } from "@/lib/voice/take";
 import { getFloor } from "./bus";
 import { fovFor, hourAt, sceneAt, shotAt, whereAt, type Place, type Stretch } from "./journey";
 import type { Mood } from "./light";
@@ -17,7 +19,6 @@ const { damp, clamp } = MathUtils;
 /** Turned to the long wall, where the projects hang. */
 const TO_WALL = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -Math.PI / 2);
 export type SceneId = SectionId | "home";
-export type Quality = "full" | "lite";
 type Listener = (scene: SceneId) => void;
 
 /** Everything three-dimensional behind the page: the room, Mini Harshith, the camera and the light. */
@@ -27,6 +28,10 @@ export class Stage {
   scene: SceneId = "home";
   /** Something lies over the whole page, so there is nothing to draw. */
   covered = false;
+  /** What he is saying right now. Whoever makes him speak sets this. */
+  speech: (() => Speech | null) | null = null;
+  /** The graphics card has taken the drawing surface away. Nothing on this stage can be drawn any more. */
+  onlost: (() => void) | null = null;
   private renderer: WebGLRenderer;
   private world = new Scene();
   private camera = new PerspectiveCamera(40, 1, 0.05, 120);
@@ -63,13 +68,18 @@ export class Stage {
 
   static async create(canvas: HTMLCanvasElement, quality: Quality, still: boolean, look: Look) {
     const lite = quality === "lite", stage = new Stage(canvas, quality, still);
-    const [room, him] = await Promise.all([furnish(stage.renderer, stage.world, lite), loadModel(modelFile(lite))]);
-    stage.room = room;
-    stage.fill(him.scene, him.animations);
-    stage.wear(look);
-    await shadersReady(stage.renderer, stage.world, stage.camera);
-    stage.start();
-    return stage;
+    try {
+      const [room, him] = await Promise.all([furnish(stage.renderer, stage.world, lite), loadModel(modelFile(lite))]);
+      stage.room = room;
+      stage.fill(him.scene, him.animations);
+      stage.wear(look);
+      await shadersReady(stage.renderer, stage.world, stage.camera);
+      stage.start();
+      return stage;
+    } catch (e) {
+      stage.dispose();
+      throw e;
+    }
   }
 
   private constructor(private canvas: HTMLCanvasElement, quality: Quality, private still: boolean) {
@@ -98,11 +108,11 @@ export class Stage {
     if (!this.still) { this.index = sceneAt(this.place, -1); this.scene = this.ids[this.index]; this.person.put(this.goal()); }
     const move = (e: PointerEvent) => { this.pointer.x = (e.clientX / innerWidth) * 2 - 1; this.pointer.y = (e.clientY / innerHeight) * 2 - 1; };
     if (!this.still && matchMedia("(hover: hover)").matches) { addEventListener("pointermove", move, { passive: true }); this.off.push(() => removeEventListener("pointermove", move)); }
-    const lost = (e: Event) => { e.preventDefault(); this.covered = true; }, back = () => { this.covered = false; };
-    this.canvas.addEventListener("webglcontextlost", lost); this.canvas.addEventListener("webglcontextrestored", back);
+    const lost = () => { this.covered = true; this.onlost?.(); };
+    this.canvas.addEventListener("webglcontextlost", lost);
     const tick = (_: number, ms: number) => { if (!this.covered && !document.hidden && this.page.length) { if (this.still) this.photograph(); else this.frame(Math.min(ms, 100) / 1000); } };
     gsap.ticker.add(tick);
-    this.off.push(() => gsap.ticker.remove(tick), () => this.canvas.removeEventListener("webglcontextlost", lost), () => this.canvas.removeEventListener("webglcontextrestored", back));
+    this.off.push(() => gsap.ticker.remove(tick), () => this.canvas.removeEventListener("webglcontextlost", lost));
   }
 
   /** What he looks like. The guide and the Studio use the same settings. */
@@ -121,6 +131,8 @@ export class Stage {
     const foot = this.v.set(x, 0, z).project(camera), up = this.w.set(x, SIZE, z).project(camera);
     return { x: (foot.x * 0.5 + 0.5) * size.w, y: (0.5 - foot.y * 0.5) * size.h, scale: (up.y - foot.y) * 0.5 * size.h };
   }
+  /** Whether the visitor can see him move. */
+  get alive() { return !this.still && !this.covered && this.person.model.visible; }
   /** Tells when the visitor comes into another scene, and at once about the present one. */
   onScene(f: Listener) { this.listeners.add(f); f(this.scene); return () => { this.listeners.delete(f); }; }
   /** The colour of the project being shown. */
@@ -198,6 +210,7 @@ export class Stage {
     if (this.person.model.visible) {
       // Nobody waits for someone to cross a room they cannot see.
       if (!this.person.there && !this.sees(this.person.position)) this.person.hasten();
+      this.person.speak(this.speech?.() ?? null);
       this.person.update(dt, this.camera.position);
     }
     this.screens?.update(clamp((mood.tinted - 0.12) / 0.6, 0, 1), this.camera, this.size, this.close.k);

@@ -5,6 +5,7 @@ import {
 import { CHAIR, CLIPS, SPEED, type ClipName } from "@/lib/mini/clips";
 import { Face, shape, type FaceName } from "@/lib/mini/face";
 import { PROPS, wardrobe, type Look } from "@/lib/mini/look";
+import type { Speech } from "@/lib/voice/take";
 import { SCREENS, SEAT, type Act, type Mark, type V3 } from "./plan";
 import { turnBy, Walker } from "./walker";
 
@@ -32,8 +33,9 @@ type Layer = { now: AnimationAction | null; name: ClipName | null };
 export class Person {
   readonly walker = new Walker({ x: 0, z: 0, yaw: 0 });
   readonly face: Face;
-  /** True while a voice line plays. */
-  talking = false;
+  /** True while he says something. */
+  private talking = false;
+  private stress = 0;
   private mixer: AnimationMixer;
   private clips = new Map<string, AnimationClip>();
   private layers: Record<Part, Layer> = { legs: { now: null, name: null }, body: { now: null, name: null } };
@@ -106,6 +108,22 @@ export class Person {
     if (goal.mark && this.pose === "standing") this.walker.to(goal.mark);
   }
 
+  /**
+   * What he is saying at this moment, or null. His mouth and brows follow it, his head nods along, and he turns to the
+   * visitor for it. Where the voice comes from makes no difference to him.
+   */
+  speak(now: Speech | null) {
+    const { face, hands, goal } = this;
+    // The first words of a greeting go with a wave.
+    if (now && !this.talking && (goal.act === "type" || goal.hello === "wave") && hands.name !== "wave") { hands.name = "wave"; hands.until = this.time + CLIPS.wave.seconds; hands.met = true; }
+    // After the last one he does not turn away at once.
+    if (!now && this.talking) { hands.next = Math.max(hands.next, this.time + 2); this.visitor.until = Math.max(this.visitor.until, this.time + 1.6); }
+    this.talking = !!now;
+    this.stress = now?.beat ?? 0;
+    face.mouth = now?.mouth ?? {};
+    face.stress = this.stress;
+  }
+
   /** At once, for when nobody can see it. For a still picture he looks at the visitor, even from his desk. */
   put(goal: Goal, still = false) {
     this.goal = goal;
@@ -127,7 +145,7 @@ export class Person {
   }
 
   /** At his keys, and not looking round at somebody. */
-  private get busy() { return !this.goal.mark && this.goal.act === "type" && this.time >= this.visitor.until; }
+  private get busy() { return !this.goal.mark && this.goal.act === "type" && !this.talking && this.time >= this.visitor.until; }
   private facing() { return this.goal.mark ? SEAT.out : this.busy ? SEAT.desk : this.goal.act === "type" ? SEAT.hello : SEAT.talk; }
   private front(): Mark { const far = FORE + CHAIR.slide * SIZE; return { x: SEAT.x + Math.sin(SEAT.out) * far, z: SEAT.z + Math.cos(SEAT.out) * far, yaw: SEAT.out }; }
   /** Turns him about the axis of the chair, not about his own feet. `ahead` is how far he has moved off the seat. */
@@ -214,10 +232,9 @@ export class Person {
 
   /** What he does with his hands once he is where he should be. */
   private occupied(): ClipName | null {
-    const { hands, goal, time } = this;
-    if (this.talking && !goal.show) return "talk";
-    if (hands.name && time < hands.until) return hands.name;
-    if (time < hands.next) { hands.name = null; return null; }
+    const { hands, goal, time } = this, rest = this.talking ? "talk" : null;
+    if (hands.name && time < hands.until && (!rest || goal.show || hands.name === "wave")) return hands.name;
+    if (time < hands.next || (rest && !goal.show)) { hands.name = null; return rest; }
     if (goal.show && goal.mark) {
       // The arm on that side of him once he has turned the way he will stand.
       const side = turnBy(goal.mark.yaw, Math.atan2(goal.show[0] - goal.mark.x, goal.show[2] - goal.mark.z)) > 0;
@@ -234,7 +251,7 @@ export class Person {
   private mood(): FaceName {
     const { name } = this.hands;
     if (this.pose === "seated" && this.layers.body.name === "desk") return "focused";
-    return name === "wave" || name === "thumbs" ? "joy" : name === "think" ? "thinking" : name ? "happy" : "calm";
+    return name === "wave" || name === "thumbs" ? "joy" : name === "think" ? "thinking" : name || this.talking ? "happy" : "calm";
   }
 
   /** The chair rolls back a little as he gets up, and comes forward again when he sits down. */
@@ -262,8 +279,8 @@ export class Person {
     const yaw = clamp(turnBy(model.rotation.y, Math.atan2(at.x, at.z)), -1.2, 1.2), pitch = clamp(-Math.atan2(at.y, Math.hypot(at.x, at.z)), -0.42, 0.42);
     const own = this.layers.body.name === "watch" ? 0 : 1; // his eyes are on his wrist
     this.turn("Chest", yaw * 0.12 * own, 0);
-    this.turn("Neck", yaw * 0.28 * own, pitch * 0.3 * own);
-    this.turn("Head", yaw * 0.45 * own, pitch * 0.5 * own);
+    this.turn("Neck", yaw * 0.28 * own, pitch * 0.3 * own + this.stress * 0.025);
+    this.turn("Head", yaw * 0.45 * own, pitch * 0.5 * own + this.stress * 0.06);
     this.eyes.yaw = yaw * 0.2 * own + glance.x; this.eyes.pitch = pitch * 0.2 * own + glance.y;
   }
 

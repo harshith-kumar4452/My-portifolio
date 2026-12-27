@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type ElementHandle, type Page } from "@playwright/test";
 
 const SCREENS = [
   { name: "desktop", viewport: { width: 1440, height: 900 } },
@@ -158,12 +158,29 @@ test("follows the visitor to a case study without loading again", async ({ page 
   await furnished(page); await call(page); await here(page);
   const before = fetched();
   await page.locator(".show").evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "start" }));
-  await page.getByRole("link", { name: "Read the Maarg case study" }).click();
-  await page.waitForURL("**/projects/maarg");
+  await expect(page.locator(".show-rail > [data-now] h3")).toHaveText("Maarg");
+  // With the mouse, as people do: Playwright's own click would first scroll the wall out of its place.
+  await expect(async () => {
+    const link = (await page.getByRole("link", { name: "Read the Maarg case study" }).boundingBox({ timeout: 1000 }))!;
+    await page.mouse.click(link.x + link.width / 2, link.y + link.height / 2);
+    await page.waitForURL("**/projects/maarg", { timeout: 2500 });
+  }).toPass({ timeout: 20_000 });
   await page.waitForTimeout(4500);
   expect((await covered(page)).over).toEqual([]);
   expect(fetched()).toBe(before);
   expect(errors).toEqual([]);
+});
+
+test("comes back when the graphics card drops him", async ({ page }) => {
+  await open(page); await furnished(page);
+  const fetched = fetches(page);
+  await call(page); await here(page);
+  const first = (await page.locator(".mini-stage canvas").elementHandle()) as ElementHandle<HTMLCanvasElement>;
+  await first.evaluate((c) => c.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
+  await expect(stage(page)).toHaveAttribute("data-shown", "false");
+  await here(page);
+  expect(await first.evaluate((c) => c.isConnected), "he has a new surface").toBe(false);
+  expect(fetched(), "and is not fetched again").toBe(0);
 });
 
 test("can be picked up and put down", async ({ page }) => {

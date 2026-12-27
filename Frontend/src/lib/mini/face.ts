@@ -35,6 +35,8 @@ export function shape(meshes: SkinnedMesh[], weights: Record<string, number>) {
 /** His expression, his blinking, where his eyes go and what his mouth does. The same for the guide and for the one in the room. */
 export class Face {
   mouth: Mouth = {};
+  /** How much he stresses what he is saying, from 0 to 1. His brows go up with it. */
+  stress = 0;
   private parts: SkinnedMesh[] = [];
   private weights: Record<string, number> = {};
   private resting: Record<string, number> = FACES.calm;
@@ -66,12 +68,15 @@ export class Face {
     this.blink.t = Math.min(1, this.blink.t + dt / 0.2);
     const shut = this.blink.t < 0.35 ? this.blink.t / 0.35 : 1 - (this.blink.t - 0.35) / 0.65;
 
-    const w = this.weights, said: Record<string, number | undefined> = this.mouth, talking = Math.min(1, SOUNDS.reduce((sum, n) => sum + (said[n] ?? 0), 0));
+    const w = this.weights, said: Record<string, number | undefined> = this.mouth, talking = Math.min(1, 1.6 * SOUNDS.reduce((sum, n) => sum + (said[n] ?? 0), 0));
     for (const n of SHAPES) {
-      let target = (this.want[n] ?? 0) * (n.startsWith("Brow") ? 1 : 1 - talking * (n === "Neutral" ? 1 : 0.65));
-      const sound = (SOUNDS as readonly string[]).includes(n);
+      const sound = (SOUNDS as readonly string[]).includes(n), brow = n.startsWith("Brow");
+      let target = this.want[n] ?? 0;
       if (sound) target = Math.max(target, said[n] ?? 0);
-      w[n] = damp(w[n] ?? 0, target, sound ? 26 : 9, dt);
+      else if (brow) target += this.stress * 0.55;
+      // His lips belong to the words now. A little of the smile stays, but not on an m, for which they have to meet.
+      else target *= 1 - talking * (n === "Neutral" ? 1 : Math.min(1, 0.72 + 0.4 * (said.MBP ?? 0)));
+      w[n] = damp(w[n] ?? 0, target, sound ? 32 : brow || !talking ? 9 : 22, dt);
     }
     w.LookRight = Math.max(0, look.yaw * 1.35);
     w.LookLeft = Math.max(0, -look.yaw * 1.35);

@@ -1,30 +1,23 @@
 import type { Mouth } from "@/lib/mini/face";
+import { MOUTHS, shapesOf } from "@/lib/voice/sounds";
 
 /** Talking and listening with what the browser already has. It costs nothing and needs no key. */
 
-/** Mouth shapes for each letter: open, wide, round. Rough, but at speaking speed it reads as talking. */
-const SHAPES: Record<string, [number, number, number]> = {
-  a: [0.85, 0.1, 0], e: [0.3, 0.6, 0], i: [0.15, 0.75, 0], y: [0.1, 0.65, 0], o: [0.25, 0, 0.85], u: [0.1, 0, 0.75], w: [0, 0, 0.7], q: [0, 0, 0.6],
-  h: [0.35, 0.1, 0], k: [0.3, 0.15, 0], g: [0.3, 0.15, 0], c: [0.2, 0.25, 0], r: [0.15, 0.05, 0.35], l: [0.25, 0.25, 0], n: [0.15, 0.25, 0],
-  t: [0.12, 0.3, 0], d: [0.15, 0.28, 0], s: [0.05, 0.4, 0], z: [0.05, 0.4, 0], x: [0.05, 0.4, 0], j: [0.12, 0.1, 0.35], f: [0.05, 0.2, 0], v: [0.05, 0.2, 0],
-};
-export function shapeOf(letter = ""): Mouth {
-  const [AA, EE, OH] = SHAPES[letter.toLowerCase()] ?? (/\d/.test(letter) ? [0.4, 0.3, 0.1] : [0, 0, 0]);
-  return { AA, EE, OH };
-}
+const CLOSED: Required<Mouth> = { AA: 0, EE: 0, OH: 0, OU: 0, MBP: 0, Jaw: 0 };
 
 /** Moves the mouth along a line of text. at() puts it back in step when the browser says where it has got to. */
 function lips(text: string, mouth: () => Mouth | undefined, speed: number) {
+  const shapes = shapesOf(text);
   let from = 0, since = performance.now(), frame = 0;
-  const show = (m: Mouth) => { const his = mouth(); if (his) Object.assign(his, m); };
+  const show = (m?: Mouth) => { const his = mouth(); if (his) Object.assign(his, CLOSED, m); };
   const tick = () => {
-    show(shapeOf(text[Math.floor(from + ((performance.now() - since) / 1000) * speed)]));
+    show(MOUTHS[shapes[Math.floor(from + ((performance.now() - since) / 1000) * speed)]]);
     frame = requestAnimationFrame(tick);
   };
   tick();
   return {
     at(index: number) { from = index; since = performance.now(); },
-    stop() { cancelAnimationFrame(frame); show(shapeOf()); },
+    stop() { cancelAnimationFrame(frame); show(); },
   };
 }
 

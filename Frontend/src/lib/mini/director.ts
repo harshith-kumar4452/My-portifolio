@@ -294,7 +294,10 @@ export class Director {
     if (inView && !tooBig && (this.seat > 0 || clear(box, this.blocked()))) return this.react();
     if (this.brain.paused && inView) return;
     const place = this.find();
-    if (!place) return this.vanish();
+    if (!place) {
+      this.settleAt = this.now + 1; // there may be room for him in a moment, also if nobody scrolls
+      return this.vanish();
+    }
     if (!inView || greeting) this.brain.release();
     void this.run("flying", async (signal) => {
       await this.travel(signal, this.tie(place.spot), place.scale);
@@ -589,7 +592,7 @@ export class Director {
   /** First arrival. He flies out of his room if he is in view there, and comes in from the side if not. */
   enter(greeting: string | null, door: { x: number; y: number; scale: number } | null = null) {
     const place = this.find();
-    if (!place) return Promise.resolve(false); // comes in at the next pause in scrolling
+    if (!place) { this.settleAt = this.now + 0.5; return Promise.resolve(false); } // comes in as soon as there is room
     return this.run("greeting", async (signal) => {
       if (door) {
         this.pos = this.was = { x: door.x + scrollX, y: door.y + scrollY };

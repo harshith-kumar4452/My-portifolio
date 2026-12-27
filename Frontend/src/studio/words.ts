@@ -45,6 +45,7 @@ const WORDS: Record<string, [label: string, help?: string]> = {
   "projects.*.name": ["Name"],
   "projects.*.summary": ["Summary", "One sentence. Under its name everywhere, and in search results."],
   "projects.*.say": ["How Mini Harshith introduces it", "One full sentence he can say aloud. Without it he reads the summary."],
+  "projects.*.talk": ["What he says about it", "Two or three spoken sentences, for the wall and the case study. New words need a new recording: until there is one, he says them without a sound."],
   "projects.*.aliases": ["Other names people may use", "One per line, including how it may be misheard. The guide listens for them, the pages do not show them."],
   "projects.*.tags": ["Types", "One per line, such as “AI”. Visitors can filter by them."],
   "projects.*.stack": ["Technologies", "One per line. Visitors can filter by them."],
@@ -127,6 +128,16 @@ const WORDS: Record<string, [label: string, help?: string]> = {
   "guide.quickTour.*.section": ["Section"], "guide.quickTour.*.project": ["Project"], "guide.quickTour.*.say": ["What he says there"],
   "guide.fullTour.*.section": ["Section"], "guide.fullTour.*.project": ["Project"], "guide.fullTour.*.say": ["What he says there"],
 
+  "voice": ["Voice"],
+  "voice.on": ["Let him talk", "Visitors can press a button to hear him. He never starts by himself."],
+  "voice.speaker": ["Voice"],
+  "voice.note": ["Note beside the controls", "So that nobody takes an AI voice for yours."],
+  "voice.lines": ["What he says", "One or two spoken sentences for each place. New words need a new recording: until there is one, he says them without a sound."],
+  "voice.lines.home": ["At the start"], "voice.lines.about": ["In About"], "voice.lines.stack": ["At the skills"], "voice.lines.education": ["At the education"],
+  "voice.lines.experience": ["At the work experience"], "voice.lines.leadership": ["At the leadership roles"], "voice.lines.achievements": ["At the hackathons"],
+  "voice.lines.certifications": ["At the certifications"], "voice.lines.work": ["At the projects"], "voice.lines.contact": ["At the end"],
+  "voice.own": ["Your own recordings"], "voice.own.*.key": ["Wording"], "voice.own.*.src": ["Recording"],
+
   "avatar": ["Mini Harshith"],
   "avatar.colours": ["Colours"], "avatar.hair": ["Hair"], "avatar.lift": ["Height of the quiff"], "avatar.sweep": ["Sweep to the side"],
   "avatar.beard": ["Beard"], "avatar.top": ["Top"], "avatar.extras": ["Extras"], "avatar.head": ["Size of his head"],
@@ -169,7 +180,7 @@ export function pageOf(root: Content, at: string) {
   const [part, i] = at.split(".");
   if (part === "projects") return i && root.projects[Number(i)] ? `projects/${root.projects[Number(i)].id}` : "projects";
   if (at.startsWith("profile.resume")) return "resume";
-  return { profile: "profile", education: "profile", experience: "profile", skills: "skills", achievements: "achievements", certifications: "achievements", leadership: "achievements", guide: "guide", avatar: "avatar" }[part] ?? "website";
+  return { profile: "profile", education: "profile", experience: "profile", skills: "skills", achievements: "achievements", certifications: "achievements", leadership: "achievements", guide: "guide", avatar: "avatar", voice: "voice" }[part] ?? "website";
 }
 
 export type Change = { page: string; what: string; how: "changed" | "added" | "removed" | "moved" };
@@ -189,7 +200,7 @@ export function changes(live: Content, draft: Content): Change[] {
       if (!same((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key])) add(page, before + wordsFor(`${at}.${key}`).label);
     }
   };
-  for (const key of ["profile", "avatar", "site", "guide"] as const) {
+  for (const key of ["profile", "avatar", "voice", "site", "guide"] as const) {
     fields(flat(live[key]), flat(draft[key]), key, key === "site" ? "website" : key);
   }
   for (const key of ["projects", "skills", "sections"] as const) {

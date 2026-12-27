@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { choose, forSpeech, say, sentences, shapeOf } from "@/lib/guide/speech";
+import { choose, forSpeech, say, sentences } from "@/lib/guide/speech";
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
@@ -27,17 +27,11 @@ describe("reading an answer aloud", () => {
 });
 
 describe("his mouth", () => {
-  it("opens for vowels and closes between words", () => {
-    expect(shapeOf("a").AA).toBeGreaterThan(0.7);
-    expect(shapeOf("O").OH).toBeGreaterThan(0.7);
-    expect(shapeOf(" ")).toEqual({ AA: 0, EE: 0, OH: 0 });
-    expect(shapeOf()).toEqual({ AA: 0, EE: 0, OH: 0 });
-  });
   it("moves without sound, and shuts as soon as he is interrupted", async () => {
     vi.useFakeTimers();
     vi.stubGlobal("requestAnimationFrame", (fn: () => void) => setTimeout(fn, 16));
     vi.stubGlobal("cancelAnimationFrame", clearTimeout);
-    const mouth = { AA: 0, EE: 0, OH: 0 }, stop = new AbortController();
+    const shut = { AA: 0, EE: 0, OH: 0, OU: 0, MBP: 0, Jaw: 0 }, mouth = { ...shut }, stop = new AbortController();
     let done = false;
     const talk = say("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", false, () => mouth, stop.signal).then(() => { done = true; });
     await vi.advanceTimersByTimeAsync(400);
@@ -45,6 +39,6 @@ describe("his mouth", () => {
     stop.abort();
     await talk;
     expect(done).toBe(true);
-    expect(mouth).toEqual({ AA: 0, EE: 0, OH: 0 });
+    expect(mouth).toEqual(shut);
   });
 });

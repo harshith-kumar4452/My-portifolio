@@ -1,0 +1,19 @@
+{
+  "scenes": {
+    "home": "Hey, I’m Harshith Kumar. I’m a Computer Science student specialising in Data Science. I build intelligent applications, explore AI, and make software that solves real-world problems. Come in, I’ll show you around.",
+    "about": "I learn by shipping things. My projects start with a problem I can point at: lost parcels, twenty browser tabs for one trip, a pothole nobody follows up on. Then I work out which parts need a model, and which parts need plain, dependable code.",
+    "stack": "This is my toolbox. Every shelf is one group of things I work with. Pick any tool to see which project used it. If none has yet, it says so.",
+    "education": "Two degrees, one timetable. A B.Tech in Computer Science here in Hyderabad, and an online B.S. in Data Science with IIT Madras.",
+    "leadership": "Away from the code, I’m Vice Chair of CSI SBC at my college. I design for VJ DataQuesters, and I helped organise the orientation for our juniors.",
+    "achievements": "These three came within five months: first place at CONVERGENCE 2K25, and second at two hackathons.",
+    "work": "This is the part I’d look at first. Each project on this wall has a case study that shows how it is really built. Pick one, and step inside.",
+    "contact": "That’s the tour. Have an idea? Let’s build it. Write to me right here, or find me on GitHub and LinkedIn."
+  },
+  "projects": {
+    "maarg": "Maarg finds parcels that went the wrong way, and sends them home on vehicles already heading there. It puts a price on every hour of delay, so different plans can be compared fairly. And every plan comes with its reasons.",
+    "wanderly": "Wanderly is a travel planner for India. You explore the country on a 3D map, and get a plan for every day. The AI only understands and words things. The places come from a curated guide, so it can’t invent one.",
+    "agrichain": "AgriChain follows one batch of produce from the farmer to the shelf. Every hand-off is scanned from a QR code, and anyone with that code can read the whole journey.",
+    "gensathi": "With GenSathi, people report a local problem with a photo and a pin. If the same problem is already open within 150 metres, it says so. And no report is closed without before and after photos.",
+    "learning-hub": "Learning Hub is what I study with: more than 40 roadmaps, a coding problem a day, and a mock interviewer that scores every answer on six skills."
+  }
+}

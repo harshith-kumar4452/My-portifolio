@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Demo } from "@/components/demos/Demo";
 import { TechIcon } from "@/components/TechIcon";
+import { VoiceListen } from "@/components/voice/buttons";
 import { studies, tintOf } from "@/lib/content/case";
 import { LAYERS, type Content, type Project } from "@/lib/content/schema";
 import { draw } from "@/lib/diagram";
@@ -50,6 +51,7 @@ export function CaseStudy({ c, id, over = false }: { c: Content; id: string; ove
           <div className="links">
             {p.live && <a className="btn solid" href={p.live}>Open live site <ArrowUpRight size={17} aria-hidden /></a>}
             {p.code && <a className={p.live ? "btn" : "btn solid"} href={p.code}>View code <ArrowUpRight size={17} aria-hidden /></a>}
+            {c.voice.on && p.talk && <VoiceListen project={p.id} />}
             {c.site.guide && <a className="btn" href="#overview" data-ask="">Ask his AI guide</a>}
           </div>
           <p className="category">{p.tags.map((t) => <Link key={t} href={`/projects?type=${encodeURIComponent(t)}`}>{t}</Link>)}</p>

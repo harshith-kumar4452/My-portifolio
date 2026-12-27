@@ -29,3 +29,9 @@ export function setFloor(px: number) {
   root.style.setProperty("--floor", `${px}px`);
   root.toggleAttribute("data-floor", px > 0);
 }
+
+/** The project in the middle of the wall. */
+let shown = "";
+const watching = new Set<(id: string) => void>();
+export function setShown(id: string) { shown = id; watching.forEach((f) => f(id)); }
+export function onShown(f: (id: string) => void) { watching.add(f); f(shown); return () => { watching.delete(f); }; }

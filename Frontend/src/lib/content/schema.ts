@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { TOOL_NAMES } from "@/lib/guide/tools";
 import { BEARDS, ENERGY, EXPRESSIONS, EXTRAS, HAIR, LOOK, PASTIMES, TINT_NAMES, TOPS } from "@/lib/mini/look";
+import spoken from "./lines.json";
 
 /**
  * The shape of everything the portfolio says. The pages, the guide and the Studio all use these definitions,
@@ -94,6 +95,8 @@ export const Project = z.object({
   summary: line(200),
   /** How the guide introduces it out loud, in one full sentence. Without it he reads the summary. */
   say: line(240).optional(),
+  /** What Harshith himself says about it, in the room and in its case study. Two or three spoken sentences. */
+  talk: line(400).optional(),
   tags: z.array(line(30)).min(1, "Add at least one").max(5, some(5)),
   stack: z.array(line(40)).min(1, "Add at least one").max(16, some(16)),
   /** Featured projects get a place on the home page and a case study. The rest are listed with a link. */
@@ -238,6 +241,21 @@ const AVATAR: Avatar = {
   still: "/character/mini-harshith.webp", face: "/character/mini-harshith-face.webp",
 };
 
+export const PLACES = ["home", ...SECTIONS] as const;
+/** What he says in his room, and with whose voice. The recordings themselves are made with /voice, or uploaded. */
+export const Voice = z.object({
+  /** Whether visitors can let him talk. He never starts by himself. */
+  on: z.boolean(),
+  /** A name from lib/voice/recorded.json. */
+  speaker: Id,
+  /** Next to the controls, so that nobody takes the voice for a person's. */
+  note: line(40).optional(),
+  lines: z.partialRecord(z.enum(PLACES), line(400)),
+  /** Uploaded recordings, each for one exact wording (see keyOf in lib/voice/take.ts). */
+  own: z.array(z.object({ key: z.string().regex(/^[0-9a-f]{8}$/), src: file("mp3|m4a|ogg|wav", "Choose a recording") })).max(60, some(60)).default([]),
+});
+const VOICE: z.infer<typeof Voice> = { on: true, speaker: "fenrir", note: "AI voice", lines: spoken.scenes, own: [] };
+
 export const Content = z.object({
   profile: Profile,
   sections: z.array(Section).min(1).max(SECTIONS.length).refine((s) => new Set(s.map((x) => x.id)).size === s.length, { error: "Each section can appear once" }),
@@ -250,6 +268,7 @@ export const Content = z.object({
   experience: z.array(Experience).max(20, some(20)),
   guide: Guide,
   avatar: Avatar.default(AVATAR),
+  voice: Voice.default(VOICE),
   site: Site.default(SITE),
 }).superRefine((c, ctx) => {
   const projects = new Set(c.projects.map((p) => p.id)), skills = new Set(c.skills.map((s) => s.id));

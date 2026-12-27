@@ -3,3 +3,7 @@
 /Frontend/test-results*/
 /Frontend/playwright-report/
 __pycache__/
+
+# the speech model (300 MB), and recordings of a person's voice
+/voice/models/
+/voice/recordings/

@@ -5,8 +5,11 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAttempts } from "@/lib/attempts";
+import { budget } from "@/lib/budget";
 import type { Avatar } from "@/lib/content/schema";
 import { countOnce } from "@/lib/count";
+import { hush } from "@/lib/voice/store";
 import type { Director, Side } from "@/lib/mini/director";
 import type { Mood } from "@/lib/mini/brain";
 import { getStage, withStage } from "@/workspace/bus";
@@ -25,14 +28,6 @@ function readPrefs(): Prefs {
   }
 }
 
-/** What this device should be given: the full model, the light one, or none. */
-function budget(): "full" | "lite" | null {
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || nav.connection?.saveData || !document.createElement("canvas").getContext("webgl2")) return null;
-  const modest = matchMedia("(pointer: coarse)").matches || innerWidth < 900 || (nav.deviceMemory ?? 8) <= 4 || nav.hardwareConcurrency <= 4;
-  return modest ? "lite" : "full";
-}
-
 type Props = {
   avatar: Avatar;
   /** Whether he comes out when his window is opened, and whether he can be asked things. */
@@ -46,6 +41,7 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
   const director = useRef<Director | null>(null);
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [ready, setReady] = useState(false);
+  const [attempt, again] = useAttempts();
   const [shown, setShown] = useState(false);
   const [mood, setMood] = useState<Mood>("resting");
   const [bubble, setBubble] = useState<{ text: string; side: Side } | null>(null);
@@ -70,9 +66,9 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
   // His model is fetched when his window is opened, and he leaves with it.
   const out = open && !hidden;
   useEffect(() => {
-    if (!out || !canvas.current || !layer.current) return;
+    if (!out || !canvas.current || !layer.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const kind = budget();
-    if (!kind) return;
+    if (!kind) return again();
     let stopped = false;
     const load = async () => {
       const [{ Director }, { Figure }, { modelFile }] = await Promise.all([import("@/lib/mini/director"), import("@/lib/mini/figure"), import("@/lib/mini/model")]);
@@ -80,6 +76,7 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
       const ratio = Math.min(devicePixelRatio, kind === "full" ? 1.75 : 1.5);
       const figure = await Figure.load(canvas.current!, modelFile(kind === "lite"), { ratio, look: avatar });
       if (stopped) return figure.dispose();
+      figure.onlost = () => { setReady(false); setShown(false); again(); };
       const d = new Director(layer.current!, figure, {
         onMood: setMood,
         onBubble: (text, side) => setBubble(text ? { text, side } : null),
@@ -99,7 +96,7 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
       };
       arrive();
     };
-    void load().catch(() => setReady(false)); // no model, no problem: nothing depends on him
+    void load().catch(() => { if (!stopped) again(); }); // nothing depends on him, so nobody has to be told
     return () => {
       stopped = true;
       director.current?.dispose();
@@ -108,7 +105,10 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
       setShown(false);
       setBubble(null);
     };
-  }, [out, avatar, guide]);
+  }, [out, avatar, guide, attempt, again]);
+
+  // He does not tell his story and answer questions at the same time.
+  useEffect(() => { if (!open) return; hush("guide", true); return () => hush("guide", false); }, [open]);
 
   // There is only one of him: while he is out here, his chair in the room is empty.
   useEffect(() => { if (shown) return withStage((room) => { room.away = true; return () => { room.away = false; }; }); }, [shown]);
@@ -201,8 +201,8 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
     <>
       {out && (
         <div className="mini" aria-hidden>
-          <div className="mini-stage" ref={layer} data-shown={shown} data-mood={mood}>
-            <canvas ref={canvas} />
+          <div className="mini-stage" ref={layer} data-ready={ready || undefined} data-shown={shown} data-mood={mood}>
+            <canvas ref={canvas} key={attempt} />
             {shown && <div className="mini-touch" onPointerDown={hold} />}
             {bubble && <p className="mini-bubble" data-side={bubble.side}>{bubble.text}</p>}
           </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ComponentType, ReactNode } from "react";
 import { ContactForm } from "@/components/ContactForm";
 import { TechIcon } from "@/components/TechIcon";
+import { VoiceInvite } from "@/components/voice/buttons";
 import { tintOf } from "@/lib/content/case";
 import type { Content, Section, SectionId } from "@/lib/content/schema";
 import { Gallery } from "@/workspace/Gallery";
@@ -17,10 +18,10 @@ const Title = ({ section: { title, accent } }: { section: Section }) => <h2>{tit
  * One stop on the walk through the room. The words keep to one side and the picture leaves that side free (see
  * workspace/plan.ts). While a scene is held, the words stay and only the camera moves.
  */
-function Scene({ id, side, hold = true, children }: { id: SectionId | "home"; side: "left" | "right"; hold?: boolean; children: ReactNode }) {
+function Scene({ id, side, hold = true, beside, children }: { id: SectionId | "home"; side: "left" | "right"; hold?: boolean; /** What goes on the other side. */ beside?: ReactNode; children: ReactNode }) {
   return (
     <section className={`scene ${id}`} id={id} data-scene={id} data-side={side} data-hold={hold || undefined}>
-      <div className="stop"><div className="words">{children}</div></div>
+      <div className="stop"><div className="words">{children}</div>{beside}</div>
     </section>
   );
 }
@@ -28,7 +29,7 @@ function Scene({ id, side, hold = true, children }: { id: SectionId | "home"; si
 export function Hero({ c }: { c: Content }) {
   const { profile: p } = c, shown = (id: SectionId) => c.sections.some((s) => s.id === id);
   return (
-    <Scene id="home" side="left">
+    <Scene id="home" side="left" beside={c.voice.on && c.voice.lines.home && <VoiceInvite note={c.voice.note} />}>
       <h1>{p.headline}</h1>
       <p className="lead">{p.intro}</p>
       <div className="links">

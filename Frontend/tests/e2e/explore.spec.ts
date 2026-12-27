@@ -52,6 +52,33 @@ test.describe("the room", () => {
     expect(refused).toEqual([]);
   });
 
+  test("is built again when the graphics card drops it, before it is ready or later", async ({ page }) => {
+    // The first drawing surface is taken away in the middle of the preparations.
+    await page.addInitScript(() => {
+      const get = HTMLCanvasElement.prototype.getContext;
+      let first = true;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+        const gl = (get as (...a: unknown[]) => WebGL2RenderingContext).call(this, kind, ...rest);
+        if (gl && /webgl/.test(kind) && this.isConnected && first) {
+          first = false;
+          const link = gl.linkProgram;
+          gl.linkProgram = (p) => { link.call(gl, p); gl.getExtension("WEBGL_lose_context")?.loseContext(); };
+        }
+        return gl;
+      } as typeof get;
+    });
+    const errors = await visit(page, "/");
+    await expect(room(page)).toBeVisible(drawn);
+    await page.locator(".room canvas").evaluate((el: HTMLCanvasElement) => { el.dataset.dropped = ""; el.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext(); });
+    await expect(room(page)).toHaveCount(0);
+    await expect(room(page)).toBeVisible(drawn);
+    await expect(page.locator(".room canvas[data-dropped]")).toHaveCount(0);
+    await page.waitForTimeout(1600);
+    expect(await contrast(page, { x: 760, y: 250, width: 500, height: 420 })).toBeGreaterThan(120);
+    await expect(page.getByRole("button", { name: "Play with the cube" })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
   test("the cube on the desk can be picked up and put back", async ({ page }) => {
     await visit(page, "/");
     await expect(room(page)).toBeVisible(drawn);
@@ -169,6 +196,7 @@ test.describe("the wall of projects", () => {
     const page = await (await browser.newContext(PHONE)).newPage();
     const errors = await visit(page, "/");
     await jump(page, ".show", "start");
+    await expect(page.locator(".show")).toHaveAttribute("style", /--p:/); // it arrives already drawn, a moment before it can be moved
     await expect(now(page)).toHaveText("Maarg");
     const touch = await page.context().newCDPSession(page), at = (x: number) => [{ x, y: 300 }];
     await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(330) });

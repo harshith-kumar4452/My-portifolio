@@ -22,7 +22,8 @@ late sun to lamplight. Nothing cuts, nothing teleports.
 | 4 | Education | The cabinet corner | Stands beside it | Two plaques |
 | 5 | Experience, leadership, achievements | The same corner, closer | Points at the passes on the rail | Only what is confirmed |
 | 6 | Projects | The projects wall | Stands at the side and introduces each one | The gallery, see below |
-| 7 | Contact | Back at the desk, night | Sits down again, faces the visitor | Links and the form |
+| 7 | Questions | The round table by the window, city lights behind it | Stands beside a glass jar and points at it | A sheet to write on: what is written folds itself up and drops into the jar |
+| 8 | Contact | Back at the desk, night | Sits down again, faces the visitor | Links and the form |
 
 Sections can still be reordered or hidden in the Studio: each has its own place in the room, and the walk simply visits
 those that are shown.
@@ -34,6 +35,19 @@ scrolls, curved around the one in the middle. Outlined numbers stand behind them
 and a line at the bottom counts along. The colour change is done with light: lamps along the wall take the project's colour,
 so the whole room changes with it. Every screen opens its full case study over the room and closes back to the same spot.
 
+## The jar of questions
+
+Asked for by the owner on 27 December 2026, after the "drop an idea" box on nitishfounderlabs.com: whoever writes something
+sees it become a paper, and the paper falls into a jar.
+
+- The sheet on the page and the sheet in the room are the same sheet: it leaves the page where it lies, folds twice, flies
+  over the jar and falls in only when the server has said that the question is safe. If something goes wrong it comes back,
+  unfolds, and the words are still there.
+- There are as many papers in the jar as there are questions in the database, never one more. Without a database there is no
+  number and nothing in the jar but the visitor's own.
+- Papers are folded shut. Nobody but the owner can read them, in the Studio, and answer.
+- Without the room, with reduced motion or without JavaScript it is an ordinary form with the same answer.
+
 ## The person
 
 - **He is Mini Harshith, the owner's own cartoon, and there is no other character on the site.** The brief asked for a
@@ -43,8 +57,8 @@ so the whole room changes with it. Every screen opens its full case study over t
 - He has goals, not a film: each scene names a place and a task, and he gets there himself, at walking pace, from wherever he
   is. That way scrolling fast, back, or jumping by the menu always looks natural.
 - His movements for the room are written in [`character/clips.py`](character/clips.py): typing, sitting, getting up,
-  sitting down, a long stride. Where he looks and what he points at is worked out while the page runs. His mouth will follow
-  the exact sound times reported by the voice model.
+  sitting down, a long stride. Where he looks and what he points at is worked out while the page runs. His mouth follows the
+  exact sound times reported by the voice model.
 - There is only ever one of him. Whoever asks for the guide sees him leave his chair, fly out of the room and land on the
   guide's window. The chair stays empty until he is back.
 - A figurine of him and the Rubik's cube are on the desk.
@@ -89,4 +103,5 @@ fails, the page never notices.
 ## Order of work
 
 1. This plan. 2. The whole journey in simple shapes, with the gallery. 3. Room and light, then the person. 4. Case studies and diagrams.
-5. Voice. 6. Visitors and the Studio. 7. Phones and speed. 8. Tests, three review rounds, report. Every step is pushed when its checks pass.
+5. Voice, then the jar of questions. 6. Visitors and the Studio. 7. Phones and speed, with the owner's 20 points as a check that can be
+repeated on any site. 8. Tests, three review rounds, report. Every step is pushed when its checks pass.

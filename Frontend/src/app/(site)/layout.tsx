@@ -8,12 +8,14 @@ import { Experience } from "@/components/Experience";
 import { MiniHarshith } from "@/components/mini/MiniHarshith";
 import { Nav } from "@/components/Nav";
 import { PreviewBar } from "@/components/PreviewBar";
+import { Voice } from "@/components/voice/Voice";
 import { hubot, mona } from "@/fonts";
 import { getContent, visible } from "@/lib/content";
 import { ACCENTS } from "@/lib/content/schema";
 import { SITE_URL } from "@/lib/site";
 import { connected } from "@/lib/studio/database";
 import { draftForPreview, owner } from "@/lib/studio/owner";
+import { linesOf } from "@/lib/voice/lines";
 
 /** Runs before the first paint, so that the page starts with the layout it will keep: held scenes if motion is welcome, a plain page if not. */
 const MOTION = `matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.add("motion")`;
@@ -43,15 +45,16 @@ export default async function RootLayout({ children, over }: { children: React.R
       <body>
         <script dangerouslySetInnerHTML={{ __html: MOTION }} />
         <noscript>
-          <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
+          <style>{`.reveal{opacity:1!important;transform:none!important}.voice-switch{display:none!important}`}</style>
         </noscript>
         <a className="skip" href="#main">Skip to content</a>
         <Experience />
-        <Nav items={[{ id: "home", label: "Home" }, ...c.sections.filter((x) => x.menu).map(({ id, label }) => ({ id, label }))]} />
+        <Nav items={[{ id: "home", label: "Home" }, ...c.sections.filter((x) => x.menu).map(({ id, label }) => ({ id, label }))]} voice={c.voice.on} />
         <main id="main">{children}</main>
         <Footer profile={c.profile} />
         {/* A case study that was opened from another page of the site lies over that page. */}
         {over}
+        {c.voice.on && <Voice lines={linesOf(c)} note={c.voice.note} face={c.avatar.face} />}
         {(site.character || site.guide) && <MiniHarshith avatar={c.avatar} character={site.character} guide={site.guide} />}
         {previewing ? <PreviewBar draft={!!(await draftForPreview())} /> : site.counting && connected() && <Counter resume={c.profile.resume} />}
       </body>

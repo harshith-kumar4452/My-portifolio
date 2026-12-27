@@ -1,0 +1,14 @@
+{
+  "about": "Who can speak on the site. Each one gets a folder with recordings in Frontend/public/voice. The site picks one of them (content, `voice.speaker`), and never needs to know how they were made.",
+  "speakers": {
+    "fenrir": { "name": "Fenrir", "about": "American, lively", "provider": "kokoro", "voice": "am_fenrir", "speed": 0.95 },
+    "george": { "name": "George", "about": "British, calm", "provider": "kokoro", "voice": "bm_george", "speed": 0.98 },
+    "omega": { "name": "Omega", "about": "Indian", "provider": "kokoro", "voice": "hm_omega", "speed": 0.95 }
+  },
+  "providers": {
+    "kokoro": { "about": "Kokoro 82M, an open speech model (Apache 2.0) that runs on this computer. It also says when every sound begins.", "sentence_pause": 0.3, "clause_pause": 0.08 },
+    "files": { "about": "Recordings from anywhere else: a trained voice of any service, or a microphone. Put them in voice/recordings/<speaker>/<line>.wav (or mp3, m4a). The site works out the mouth movements from the sound and the text." }
+  },
+  "loudness": -17,
+  "bitrate": "56k"
+}

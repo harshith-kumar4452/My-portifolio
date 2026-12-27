@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import spoken from "./lines.json";
 import { Content } from "./schema";
 import { STUDIES } from "./studies";
 
@@ -50,6 +51,7 @@ export const BUNDLED: z.input<typeof Content> = {
       name: "Maarg",
       aliases: ["marg", "mark", "marga", "maargh", "logistics project"],
       say: "Maarg finds misplaced shipments and sends them home on vehicles already heading that way.",
+      talk: spoken.projects.maarg,
       featured: true,
       tags: ["AI", "Logistics", "Full stack"],
       summary: "Finds misplaced shipments and sends them home on vehicles already heading that way.",
@@ -71,6 +73,7 @@ export const BUNDLED: z.input<typeof Content> = {
       name: "Wanderly",
       aliases: ["wander lee", "wonderly", "travel project", "trip planner"],
       say: "Wanderly lets you explore every state of India on a 3D map, then turns one into a day-by-day plan.",
+      talk: spoken.projects.wanderly,
       featured: true,
       tags: ["AI", "Travel", "Full stack"],
       summary: "Explore India's 28 states and 8 Union Territories, then turn one into a day-by-day plan.",
@@ -91,6 +94,7 @@ export const BUNDLED: z.input<typeof Content> = {
       name: "AgriChain",
       aliases: ["agree chain", "agri chain", "farming project", "blockchain project"],
       say: "AgriChain follows a batch of produce from the farmer to the shelf, and its QR code opens the whole journey for anyone.",
+      talk: spoken.projects.agrichain,
       featured: true,
       tags: ["Blockchain", "Supply chain", "Full stack"],
       summary: "Follows a batch of produce from farmer to shelf. Its QR code opens the whole journey.",
@@ -106,6 +110,7 @@ export const BUNDLED: z.input<typeof Content> = {
       name: "GenSathi",
       aliases: ["spirit", "jan sathi", "gen saathi", "civic project"],
       say: "GenSathi lets citizens report local problems with a photo and a pin, and administrators close them with proof.",
+      talk: spoken.projects.gensathi,
       featured: true,
       tags: ["Civic tech", "Full stack"],
       summary: "Citizens report local problems with a photo and a pin. Administrators close them with proof.",
@@ -123,6 +128,7 @@ export const BUNDLED: z.input<typeof Content> = {
       name: "Learning Hub",
       aliases: ["roadmap tracker", "roadmaps tracker", "mock interviewer"],
       say: "Learning Hub puts learning roadmaps, daily coding picks and an AI mock interviewer in one place.",
+      talk: spoken.projects["learning-hub"],
       featured: true,
       tags: ["AI", "Education", "Full stack"],
       summary: "Learning roadmaps, daily coding picks and an AI mock interviewer in one place.",
