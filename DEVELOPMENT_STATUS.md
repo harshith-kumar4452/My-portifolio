@@ -101,6 +101,8 @@ itself twice and drop into it.
 - **The guide** offers "Write it down for the jar" when he cannot answer a question about Harshith. It is then on the paper, and goes no further until the visitor drops it.
 - Two new spoken lines in all three voices: the invitation, and a thank you after a paper has landed.
 - Found and fixed on the way: pressed in the same moment as another scroll, the page stopped in the section before; his captions covered his face on phones, so the camera now steps back while he talks.
+- Also found: on a server that had been running for a quarter of an hour, a change published in the Studio did not always show on the site. Next compares the wall clock with the running clock of its process, and the two drift apart on a computer that keeps correcting its time. The local Studio now keeps them together (`supabase/local/clock.mjs`). Proven with a clock two seconds behind: the same three tests fail without it and pass with it. Vercel has a store of its own and does not use this comparison.
+- **Tests:** 387 unit tests. In Chrome, on a production build: 8 for the jar, 29 exploring, 11 guide, 11 character, 16 narration, 6 voice call, 2 pages, 29 in the Studio. Seven of these failed in the full run and passed when repeated: six because of the clock above, and one voice call that took longer than 20 seconds to connect while a second test browser was running.
 - Not checked: a real database (only the stand-in), a physical phone. On a phone held sideways the words cover most of the jar.
 
 ## Portfolio 2.0, the design before it
