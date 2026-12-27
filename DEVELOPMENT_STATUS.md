@@ -1,7 +1,8 @@
 # HARSHITH: development status
 
 Branch: `feat/workspace`. The live site is built from `main`. On 27 December 2026 the owner asked for everything finished so
-far to go live: phases 1 to 4 below, with the guide. The site before that is kept on `backup/live-2026-11-27`.
+far to go live: phases 1 to 4 below, with the guide. The site before that is kept on `backup/live-2026-11-27`. Later the same
+day phases 5 to 6b went live too. The version between the two is kept on `backup/live-2026-12-27`.
 A stage is marked **Done** only after its checks have been run. Anything unverified says so.
 
 ## The interactive workspace
@@ -98,7 +99,7 @@ itself twice and drop into it.
 - **Seven papers are in it from the start**, one for each question that already has an answer in the guide's texts. "Pull one out" opens one on the page, "Put it back" returns it.
 - **Nothing is lost.** The paper falls only once the server has said that the question is kept. Otherwise it comes back, unfolds, and the words are still there, with the way by e-mail next to them.
 - **Kept privately.** Questions and contact messages go into one inbox that only the owner can read. Visitors get a number and nothing else. Limits: 6 questions and 5 messages an hour for one visitor, 400 a day for everybody, and a hidden field that catches simple robots.
-- **Without a database**, as on the live site now, the visitor's mail app opens with the question in it, and the page says so before. The contact form does the same instead of failing.
+- **Without a database**, as on the live site until the owner connects one, the visitor's mail app opens with the question in it, and the page says so before. The contact form does the same instead of failing.
 - **Without 3D, movement or JavaScript** the same form works. So does the keyboard alone.
 - **The guide** offers "Write it down for the jar" when he cannot answer a question about Harshith. It is then on the paper, and goes no further until the visitor drops it.
 - Two new spoken lines in all three voices: the invitation, and a thank you after a paper has landed.

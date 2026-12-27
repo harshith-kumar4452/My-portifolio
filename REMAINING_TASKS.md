@@ -8,8 +8,8 @@ been built and tested so far is in [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md
 | Part | Where it is |
 |---|---|
 | The 3D room, Mini Harshith in it, the wall of projects, five case studies with drawings to explore, the guide | **Live** on [my-portifolio-six-tau.vercel.app](https://my-portifolio-six-tau.vercel.app/) (branch `main`) |
-| His AI voice with moving lips, the question jar, the visitor count with its page in the admin, the privacy page | **Finished and on GitHub, not live yet** (branch `feat/workspace`) |
-| Three new admin pages: Messages, Mini Harshith (his looks) and Voice | **Written and on GitHub, not finished** (task 1) |
+| His AI voice with moving lips, the question jar, the visitor count with its page in the admin, the privacy page | **Live** since 27 December 2026. Counting, the inbox and the admin begin to work once there is a database (task 8) |
+| Three new admin pages: Messages, Mini Harshith (his looks) and Voice | **Written, not finished** (task 1). They are part of the admin, which needs the database |
 
 Everything is on GitHub. Nothing important is only on the computer.
 
@@ -100,12 +100,12 @@ Maarg, Wanderly, AgriChain, GenSathi and the Learning Hub have a full page each:
 
 One round each for the looks, the experience, and the technology. In every round: take pictures of all pages, name the five weakest things, fix them, and take the pictures again.
 
-### 8. Connect the real services and go live
+### 8. Connect the real services
 
 Everything so far was tested against stand-ins on the computer. The steps are in [README.md](README.md) under "Portfolio Studio".
 
 - [ ] Create the database, the owner's account and the settings in Vercel. Until then the live site has no admin, no visitor count and no inbox, and the forms open the visitor's own mail app.
-- [ ] Put `feat/workspace` live.
+- [x] Put the finished parts live. Done on 27 December 2026. Later work goes live only after another yes.
 - [ ] Try everything once on the real site: a visit is counted, a question arrives, a change is published.
 
 ### 9. Final report
@@ -114,13 +114,12 @@ What was built and kept, how to use the admin, how to change the voice and the p
 
 ## What only you can do
 
-1. **Say yes to going live** with the finished parts.
-2. **Create a Supabase project** (the free plan is enough). It holds the visitor count, the messages and the admin.
-3. **Choose his voice by ear**: Fenrir, George or Omega. I can measure them but not hear them. Later, send your trained voice.
-4. **OpenAI key with a spending limit**, if the guide should answer harder questions and take live voice calls. Without it he answers from his own rules.
-5. **An up-to-date résumé**, and any certificates, event photos or work experience you want to show.
-6. **Read the texts**: About, the case studies, what he says, the question jar and the privacy page.
-7. **Try it on a real phone** and with a real microphone. Both were only simulated.
+1. **Create a Supabase project** (the free plan is enough). It holds the visitor count, the messages and the admin.
+2. **Choose his voice by ear**: Fenrir, George or Omega. I can measure them but not hear them. Later, send your trained voice.
+3. **OpenAI key with a spending limit**, if the guide should answer harder questions and take live voice calls. Without it he answers from his own rules.
+4. **An up-to-date résumé**, and any certificates, event photos or work experience you want to show.
+5. **Read the texts**: About, the case studies, what he says, the question jar and the privacy page.
+6. **Try it on a real phone** and with a real microphone. Both were only simulated.
 
 ## How to go on
 
