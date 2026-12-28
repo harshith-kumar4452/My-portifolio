@@ -219,6 +219,12 @@ test.describe("the wall of projects", () => {
     await page.getByRole("link", { name: "Read the GenSathi case study" }).focus();
     await expect(now(page)).toHaveText("GenSathi");
     await expect(page.getByRole("link", { name: "Read the GenSathi case study" })).toBeInViewport();
+    await expect(room(page)).toBeVisible(drawn);
+    const first = page.getByRole("link", { name: "Read the Maarg case study" });
+    await first.focus();
+    await expect(now(page)).toHaveText("Maarg");
+    await expect(first).toBeFocused();
+    await expect(first).toBeInViewport();
   });
 
   test("opens at the project a link names", async ({ page }) => {

@@ -61,9 +61,22 @@ export function Gallery({ title, exhibits }: { title: string; exhibits: Exhibit[
     gsap.ticker.add(tick);
     const places = cards.map((li, i) => placeAt(li, () => place(i)));
     const undo = withStage((s) => s.paint(exhibits[Math.max(0, last)].tint));
-    // A link that is reached with the keyboard comes to the middle.
-    const focus = (e: FocusEvent) => { const i = cards.findIndex((li) => li.contains(e.target as Node)); if (i >= 0 && Math.round(centre(through(el).p, n)) !== i) go(i); };
+    // Focus can arrive on the server-rendered links before hydration. Handle it
+    // here too, and let the browser finish its own focus scroll before centring.
+    let focusFrame = 0;
+    const focus = () => {
+      cancelAnimationFrame(focusFrame);
+      focusFrame = requestAnimationFrame(() => {
+        const target = document.activeElement;
+        if (!target?.matches(":focus-visible")) return;
+        const i = cards.findIndex((li) => li.contains(target));
+        if (i < 0) return;
+        scrollToPlace(place(i), true);
+        tick();
+      });
+    };
     stage.addEventListener("focusin", focus);
+    if (stage.contains(document.activeElement)) focus();
     // Dragging or swiping sideways moves the row, and it comes to rest at the nearest screen.
     let from: { x: number; y: number; at: number; on: boolean } | null = null;
     const down = (e: PointerEvent) => { if (e.button === 0) from = { x: e.clientX, y: e.clientY, at: scrollY, on: false }; };
@@ -78,6 +91,7 @@ export function Gallery({ title, exhibits }: { title: string; exhibits: Exhibit[
     const still = (e: Event) => e.preventDefault();
     stage.addEventListener("pointerdown", down); addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up); stage.addEventListener("dragstart", still);
     return () => {
+      cancelAnimationFrame(focusFrame);
       gsap.ticker.remove(tick); undo(); places.forEach((f) => f());
       stage.removeEventListener("focusin", focus); stage.removeEventListener("pointerdown", down); removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); stage.removeEventListener("dragstart", still);
     };

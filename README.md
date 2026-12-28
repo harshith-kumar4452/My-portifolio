@@ -49,7 +49,10 @@ number of visitors so far appears in the footer once there are 100; *Website* ha
 from, end the address you hand out with a name of your choice: `https://your-site/?from=resume`. What is counted, and that
 nobody can be recognised by it, is explained to visitors at `/privacy`.
 
-A forgotten password is reset in Supabase, under Authentication. If the database cannot be reached, visitors keep seeing
+Reset a forgotten password on the existing user under Authentication in Supabase. Deleting the user also removes
+Studio owner access. A replacement account needs a new owner grant even if the email is unchanged.
+
+If the database cannot be reached, visitors keep seeing
 the site.
 
 To try it first, run `npm run studio` and sign in as the owner in `Frontend/supabase/local/people.json`. That database

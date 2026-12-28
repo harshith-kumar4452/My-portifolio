@@ -94,6 +94,8 @@
 .motion .show-rail { position: absolute; inset: 0; margin: 0; display: block; transform-style: preserve-3d; }
 .motion .show-rail > li { position: absolute; left: 0; top: 0; }
 .motion .show-rail > li:not([data-now]) .show-words { pointer-events: none; }
+/* Distant screens are hidden, but their links must remain in the Tab order. */
+.motion .show-words a { visibility: visible; }
 .motion .show-screen { position: absolute; width: var(--w); height: var(--h); }
 .motion .show-screen :is(img, span) { width: 100%; height: 100%; aspect-ratio: auto; }
 .motion .show:not([data-in3d]) .show-words { opacity: calc(var(--words) * var(--shown, 1)); }
