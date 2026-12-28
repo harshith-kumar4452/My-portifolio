@@ -99,5 +99,9 @@ The GitHub Actions workflow is prepared locally. GitHub rejected the workflow up
 
 Supabase quoted $0 per month for the new Mumbai project. The migration created the Studio schema and both storage buckets. A transaction using the server role recorded one visit and one question, then rolled back. A second query confirmed zero rows in both stores. No real user messages were involved.
 
-Outstanding work requires the owner login, Vercel settings and a production verification. Follow the [Studio setup](README.md) from the account step. The migration has already run. Keep private keys out of the repository and chat. Confirm the owner, disable new sign-ups, set all three Supabase variables in Vercel and verify a connected deployment before updating main. After release, confirm a non-owner visit, a test question and a reversible publish. No live voice call, physical microphone, human voice comparison or updated résumé was available for this review.
+One confirmed account has Studio owner access. Public sign-ups are disabled. All three environment variables are configured for Production and the workspace preview only. The preview returned the expected question count and saved one test question to the real inbox. Both the test record and its count were removed. Preview traffic is excluded from visitor analytics.
+
+The full pre-release run caught a caption delay. The player now updates the sentence and highlight together and checks the audio clock again after a 3D render. Four consecutive Chrome runs passed the original 150 ms limit.
+
+Verify the owner session, draft and publish flow before launch. Confirm a non-owner visit after launch. No live voice call, physical microphone, human voice comparison or updated résumé was available for this review.
 

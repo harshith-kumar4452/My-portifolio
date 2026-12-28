@@ -102,10 +102,11 @@ Maarg, Wanderly, AgriChain, GenSathi and the Learning Hub have a full page each:
 
 ### 8. Connect the real services
 
-The migration is applied. The real database passed a transactional test of the visit and question functions. Continue from the account step in [README.md](README.md).
+The preview is connected. Verify the owner session on the release candidate before promoting it.
 
 - [x] Create the free Mumbai project and apply the Studio migration.
-- [ ] Create and verify the owner login, grant owner rights, disable sign-ups and configure Vercel. Until then the live site has no admin, no visitor count and no inbox, and the forms open the visitor's own mail app.
+- [x] Confirm the Supabase user, grant owner rights, disable sign-ups and configure Vercel. The branch preview read counts and stored one test question. The test row and count were removed.
+- [ ] Verify Studio sign-in and owner workflows on the updated branch preview.
 - [x] Put the finished parts live. Done on 27 December 2026. Later work goes live only after another yes.
 - [ ] Try everything once on the real site: a visit is counted, a question arrives, a change is published.
 
@@ -115,7 +116,7 @@ The migration is applied. The real database passed a transactional test of the v
 
 ## What only you can do
 
-1. Confirm the owner login and Vercel access. Keep passwords and private keys out of chat.
+1. Sign in to Studio privately when prompted. Keep passwords and private keys out of chat.
 2. **Choose his voice by ear**: Fenrir, George or Omega. I can measure them but not hear them. Later, send your trained voice.
 3. **OpenAI key with a spending limit**, if the guide should answer harder questions and take live voice calls. Without it he answers from his own rules.
 4. **An up-to-date résumé**, and any certificates, event photos or work experience you want to show.

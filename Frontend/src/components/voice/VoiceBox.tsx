@@ -3,7 +3,7 @@
 import { Captions, CaptionsOff, LoaderCircle, Pause, Play, RotateCcw, SkipForward, Volume2, VolumeX, X } from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Narrator } from "@/lib/voice/narrator";
 import { handOver, lineFor, useVoice } from "@/lib/voice/store";
 import { captionsOf, type Timing } from "@/lib/voice/take";
@@ -44,24 +44,41 @@ function usePlace(n: Narrator): { id: string; side: Side } {
 
 /** What he is saying, a sentence or so at a time. Each word lights up as he says it. */
 function Words({ n, text, timing }: { n: Narrator; text: string; timing: Timing }) {
-  // Two lines at a time, also on a narrow screen.
-  const pieces = useMemo(() => captionsOf(text, timing, innerWidth < 600 ? 66 : 84), [text, timing]), [at, setAt] = useState(0), box = useRef<HTMLParagraphElement>(null);
-  useEffect(() => {
-    let frame = 0, last = -2;
-    const tick = () => {
-      frame = requestAnimationFrame(tick);
+  const box = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const line = box.current!;
+    const pieces = captionsOf(text, timing, innerWidth < 600 ? 66 : 84);
+    let frame = 0, last = -2, first = -1;
+    let spans: HTMLSpanElement[] = [];
+    // Update both the phrase and its highlight in one paint, even after skipped words.
+    const sync = () => {
       const now = n.at() + 0.05;
       const said = timing.words.findLastIndex((w) => w / 100 <= now);
       if (said === last) return;
       last = said;
-      setAt(Math.max(0, pieces.findLastIndex((p) => p.first <= said)));
-      box.current?.querySelectorAll<HTMLElement>("[data-word]").forEach((el) => el.toggleAttribute("data-said", Number(el.dataset.word) <= said));
+      const piece = pieces.findLast((p) => p.first <= said) ?? pieces[0];
+      if (piece.first !== first) {
+        first = piece.first;
+        spans = piece.text.split(" ").map((word, i) => {
+          const span = document.createElement("span");
+          span.dataset.word = String(first + i);
+          span.textContent = word + " ";
+          return span;
+        });
+        line.replaceChildren(...spans);
+      }
+      spans.forEach((span, i) => span.toggleAttribute("data-said", first + i <= said));
     };
+    // A slow WebGL draw can consume several words after the normal frame callback.
+    const detach = withStage((stage) => {
+      stage.afterDraw = sync;
+      return () => { stage.afterDraw = null; };
+    });
+    const tick = () => { sync(); frame = requestAnimationFrame(tick); };
     tick();
-    return () => cancelAnimationFrame(frame);
-  }, [n, pieces, timing]);
-  const { text: piece, first } = pieces[Math.min(at, pieces.length - 1)];
-  return <p ref={box}>{piece.split(" ").map((w, i) => <span key={first + i} data-word={first + i} data-said={i === 0 || undefined}>{w} </span>)}</p>;
+    return () => { detach(); cancelAnimationFrame(frame); };
+  }, [n, text, timing]);
+  return <p ref={box} />;
 }
 
 /** His voice on the page: captions under him, and everything that can be done about it. */

@@ -33,6 +33,7 @@ export class Stage {
   covered = false;
   /** What he is saying right now. Whoever makes him speak sets this. */
   speech: (() => Speech | null) | null = null;
+  afterDraw: (() => void) | null = null;
   /** The graphics card has taken the drawing surface away. Nothing on this stage can be drawn any more. */
   onlost: (() => void) | null = null;
   private renderer: WebGLRenderer;
@@ -252,6 +253,7 @@ export class Stage {
     light.feet(1, x, z, 0.3, !this.person.model.visible ? 0 : this.person.seated ? 0.3 : 0.62);
     light.cast(this.world, x, z);
     this.renderer.render(this.world, this.camera);
+    this.afterDraw?.();
   }
 
   private enter(i: number) {
