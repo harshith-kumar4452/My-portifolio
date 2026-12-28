@@ -68,7 +68,7 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
   useEffect(() => {
     if (!out || !canvas.current || !layer.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const kind = budget();
-    if (!kind) return again();
+    if (!kind) return;
     let stopped = false;
     const load = async () => {
       const [{ Director }, { Figure }, { modelFile }] = await Promise.all([import("@/lib/mini/director"), import("@/lib/mini/figure"), import("@/lib/mini/model")]);

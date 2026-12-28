@@ -47,3 +47,34 @@ test("browser policies preserve Studio previews and microphone access", async ({
   expect(headers["x-content-type-options"]).toBe("nosniff");
   expect(headers["x-frame-options"]).toBe("SAMEORIGIN");
 });
+
+test("the mobile menu gives focus back on Escape and closes at desktop size", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  await page.goto("/projects");
+  const menu = page.locator(".menu-button");
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#menu a").first()).toBeVisible();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await menu.press("Enter");
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+});
+
+test("a constrained phone gets the room picture without downloading the scene", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  await page.addInitScript(() => Object.defineProperty(navigator, "hardwareConcurrency", { value: 2 }));
+  const files: string[] = [];
+  page.on("request", req => files.push(req.url()));
+  await page.goto("/");
+  await expect(page.locator(".voice-invite")).toBeVisible();
+  await expect(page.locator(".room")).toHaveCSS("background-image", /still\.jpg/);
+  await page.waitForTimeout(3000);
+  expect(files.some(f => f.includes(".glb"))).toBe(false);
+  const dock = await page.locator(".dock-face").boundingBox();
+  const menu = await page.locator(".menu-button").boundingBox();
+  expect(menu!.x + menu!.width).toBeLessThanOrEqual(dock!.x);
+});

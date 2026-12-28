@@ -21,7 +21,7 @@ export function Workspace({ guide, look }: { guide: boolean; look: Look }) {
 
   useEffect(() => {
     const quality = budget();
-    if (!quality || !canvas.current) return again();
+    if (!quality || !canvas.current) return;
     let live = true, stage: Stage | undefined;
     const load = async () => {
       const { Stage } = await import("./stage");
@@ -33,7 +33,12 @@ export function Workspace({ guide, look }: { guide: boolean; look: Look }) {
       setReady(true);
     };
     const run = () => void load().catch((e) => { console.warn("The room could not be drawn. The page is complete without it.", e); if (live) again(); });
-    const idle = window.requestIdleCallback?.(run, { timeout: 1500 }), timer = idle === undefined ? setTimeout(run, 400) : undefined;
+    // On small devices, let the page settle before compiling the scene.
+    let idle: number | undefined;
+    const timer = setTimeout(() => {
+      if (window.requestIdleCallback) idle = window.requestIdleCallback(run, { timeout: 1500 });
+      else run();
+    }, quality === "lite" ? 1200 : 0);
     return () => {
       live = false;
       if (idle !== undefined) cancelIdleCallback(idle);

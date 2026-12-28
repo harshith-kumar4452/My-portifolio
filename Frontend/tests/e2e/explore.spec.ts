@@ -102,7 +102,8 @@ test.describe("the room", () => {
       const dock = (await page.getByRole("button", { name: /^Ask me/ }).boundingBox())!;
       for (const name of [/See my projects/, "Résumé"]) {
         const b = (await page.locator(".scene.home").getByRole("link", { name }).boundingBox())!;
-        expect(b.x + b.width, `${name} at ${width} px`).toBeLessThan(dock.x);
+        expect(dock.y + dock.height, `launcher in header at ${width}px`).toBeLessThanOrEqual(68);
+        expect(b.y, `${name} at ${width} px`).toBeGreaterThan(dock.y + dock.height);
       }
     }
     await page.context().close();
@@ -259,8 +260,17 @@ test.describe("a case study", () => {
     await expect(room(page)).toBeVisible(drawn);
     await jump(page, ".show", "start");
     await expect(page.locator(".show-rail > [data-now] h3")).toHaveText("Maarg");
-    await page.waitForTimeout(900);
-    const before = await scrolled(page), link = (await page.getByRole("link", { name: "Read the Maarg case study" }).boundingBox())!;
+    const target = page.getByRole("link", { name: "Read the Maarg case study" });
+    // Wait for the wall to finish moving under the pointer, including slow GPU starts.
+    await expect.poll(() => target.evaluate(async el => {
+      const box = el.getBoundingClientRect();
+      const x = box.x + box.width / 2, y = box.y + box.height / 2;
+      if (!el.contains(document.elementFromPoint(x, y))) return false;
+      await new Promise(resolve => setTimeout(resolve, 300));
+      const after = el.getBoundingClientRect();
+      return Math.abs(after.x - box.x) + Math.abs(after.y - box.y) < 1 && el.contains(document.elementFromPoint(x, y));
+    }), { timeout: 15000 }).toBe(true);
+    const before = await scrolled(page), link = (await target.boundingBox())!;
     // With the mouse, as people do: Playwright's own click would first scroll the wall out of its place.
     await page.mouse.click(link.x + link.width / 2, link.y + link.height / 2);
     await expect(over(page).getByRole("heading", { level: 1, name: "Maarg" })).toBeVisible({ timeout: 15_000 });

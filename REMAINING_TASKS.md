@@ -9,9 +9,9 @@ been built and tested so far is in [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md
 |---|---|
 | The 3D room, Mini Harshith in it, the wall of projects, five case studies with drawings to explore, the guide | **Live** on [my-portifolio-six-tau.vercel.app](https://my-portifolio-six-tau.vercel.app/) (branch `main`) |
 | His AI voice with moving lips, the question jar, the visitor count with its page in the admin, the privacy page | **Live** since 27 December 2026. Counting, the inbox and the admin begin to work once there is a database (task 8) |
-| Three new admin pages: Messages, Mini Harshith (his looks) and Voice | **Written, not finished** (task 1). They are part of the admin, which needs the database |
+| Three new admin pages: Messages, Mini Harshith (his looks) and Voice | Verified locally. Production connection pending |
 
-Everything is on GitHub. Nothing important is only on the computer.
+See [the release report](FINAL_REPORT.md). The workflow and local evidence remain on this computer. Do not update main until the database is connected.
 
 ## The tasks
 
@@ -44,9 +44,9 @@ A command called `site-check` that can be used on any website, for example `/sit
 
 ### 3. Run the check on this site and fix what it finds
 
-None of the 20 points counts as checked until task 2 has tested it. This is what is known today:
+The first scan covered 35 addresses. The final scan covered 44 at seven widths. The [report](FINAL_REPORT.md) supersedes the original baseline below.
 
-| Point | Today |
+| Point | Original baseline |
 |---|---|
 | 1. No sideways scrolling | None at 360, 390 and 1440 pixels, and none in the admin at 320, 390 and 768. Other widths are open |
 | 2. Broken links | Not checked as a whole |
@@ -83,7 +83,7 @@ Seen so far, still to be corrected:
 
 ### 5. Deep dives for the smaller projects
 
-Maarg, Wanderly, AgriChain, GenSathi and the Learning Hub have a full page each: problem, solution, technology, challenges and an interactive architecture drawing. Knowledge Assistant, Campus Pocket and Campus Vehicle do not.
+Maarg, Wanderly, AgriChain, GenSathi and the Learning Hub have a full page each: problem, solution, technology, challenges and an interactive architecture drawing. Knowledge Assistant, Campus Pocket and Campus Vehicle now have standalone studies.
 
 - [x] Read their code, and write a page for each one whose code shows enough. Nothing may be claimed that the code does not show.
 
@@ -91,7 +91,7 @@ Maarg, Wanderly, AgriChain, GenSathi and the Learning Hub have a full page each:
 
 - [x] Measure Lighthouse and frame rates again. The last numbers are from before the 3D room.
 - [x] Add the security headers that browsers understand, and check that everything still works with them.
-- [x] Let GitHub run the tests by itself after every push, and look for secrets in the code.
+- [ ] Enable the local workflow on GitHub. The current login lacks workflow scope. The local scan found no common secret patterns.
 - [ ] Check the whole site with the keyboard alone, with a screen reader's view of the page, and with reduced motion.
 - [x] Write one list of credits for the free 3D models, textures, fonts and the AI voice.
 - [x] Clean up styles that nothing uses any more.
@@ -102,9 +102,10 @@ One round each for the looks, the experience, and the technology. In every round
 
 ### 8. Connect the real services
 
-Everything so far was tested against stand-ins on the computer. The steps are in [README.md](README.md) under "Portfolio Studio".
+The migration is applied. The real database passed a transactional test of the visit and question functions. Continue from the account step in [README.md](README.md).
 
-- [ ] Create the database, the owner's account and the settings in Vercel. Until then the live site has no admin, no visitor count and no inbox, and the forms open the visitor's own mail app.
+- [x] Create the free Mumbai project and apply the Studio migration.
+- [ ] Create and verify the owner login, grant owner rights, disable sign-ups and configure Vercel. Until then the live site has no admin, no visitor count and no inbox, and the forms open the visitor's own mail app.
 - [x] Put the finished parts live. Done on 27 December 2026. Later work goes live only after another yes.
 - [ ] Try everything once on the real site: a visit is counted, a question arrives, a change is published.
 
@@ -114,7 +115,7 @@ What was built and kept, how to use the admin, how to change the voice and the p
 
 ## What only you can do
 
-1. **Create a Supabase project** (the free plan is enough). It holds the visitor count, the messages and the admin.
+1. Confirm the owner login and Vercel access. Keep passwords and private keys out of chat.
 2. **Choose his voice by ear**: Fenrir, George or Omega. I can measure them but not hear them. Later, send your trained voice.
 3. **OpenAI key with a spending limit**, if the guide should answer harder questions and take live voice calls. Without it he answers from his own rules.
 4. **An up-to-date résumé**, and any certificates, event photos or work experience you want to show.
@@ -146,4 +147,3 @@ For a developer, from the folder `Frontend`:
 - No invented awards, experience, numbers or test results. Planned things are shown as planned.
 - No keys, passwords or secrets in the code.
 - The live site changes only after the owner has said yes.
-Initial scan covered 35 URLs at seven widths. Follow-up evidence and manual checks are in FINAL_REPORT.md.

@@ -57,6 +57,13 @@ export function CaseStudy({ c, id, over = false }: { c: Content; id: string; ove
           </div>
           <p className="category">{p.tags.map((t) => <Link key={t} href={`/projects?type=${encodeURIComponent(t)}`}>{t}</Link>)}</p>
         </div>
+        {!shot && p.plan && (
+          <ol className="case-path" aria-label="System components">
+            {p.plan.parts.slice(0, 4).map(part => (
+              <li key={part.id}><strong>{part.name}</strong><span>{part.tech}</span></li>
+            ))}
+          </ol>
+        )}
         {shot && (
           <figure className="case-shot">
             <Image src={shot.src} alt={shot.alt} width={1440} height={900} sizes="(max-width: 900px) 100vw, 60vw" loading="eager" fetchPriority="high" />

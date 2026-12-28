@@ -39,3 +39,6 @@
 @media (max-width: 380px), (max-height: 500px) {
   .voice-words { font-size: 0.95rem; max-height: 8.5rem; overflow-y: auto; pointer-events: auto; }
 }
+@media (max-width: 900px) {
+  .voice[data-place="contact"][data-below] { top: auto; bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+}

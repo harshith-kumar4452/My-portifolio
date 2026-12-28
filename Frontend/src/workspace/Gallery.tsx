@@ -97,8 +97,8 @@ export function Gallery({ title, exhibits }: { title: string; exhibits: Exhibit[
                 <h3><Link href={`/projects/${p.id}`} scroll={false}>{p.name}</Link></h3>
                 <p>{p.summary}</p>
                 <div className="links">
-                  <Link className="btn solid" href={`/projects/${p.id}`} scroll={false} aria-label={`Read the ${p.name} case study`}>How it works</Link>
-                  {p.live && <a className="btn" href={p.live} aria-label={`Open ${p.name} live`}>Live site <ArrowUpRight size={17} aria-hidden /></a>}
+                  <Link className="btn solid" href={`/projects/${p.id}`} scroll={false} aria-label={`Read the ${p.name} case study`}>Case study</Link>
+                  {p.live && <a className="btn" href={p.live} aria-label={`Live site for ${p.name}`}>Live site <ArrowUpRight size={17} aria-hidden /></a>}
                   {p.code && <a className="btn" href={p.code} aria-label={`${p.name} code on GitHub`}>Code <ArrowUpRight size={17} aria-hidden /></a>}
                 </div>
               </div>

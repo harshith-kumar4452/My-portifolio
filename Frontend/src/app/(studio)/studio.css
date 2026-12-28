@@ -414,3 +414,6 @@ body:has(.door) { background: var(--ink); color: #ece7dc; }
   .letter .beside > p, .letter .beside > :first-child:nth-last-child(3) { grid-column: 1 / -1; }
   .letter .beside .danger:last-child { margin: 0; }
 }
+@media (max-width: 26rem) {
+  .tries { grid-template-columns: minmax(0, 1fr); }
+}

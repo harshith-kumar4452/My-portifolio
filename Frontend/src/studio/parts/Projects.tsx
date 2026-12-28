@@ -52,7 +52,7 @@ export function Projects() {
   return (
     <>
       <div className="lead">
-        <p>The site shows them in this order. Featured ones come first and have a case study.</p>
+        <p>The site shows them in this order. Featured projects appear on the wall. Standalone case studies appear under Also built.</p>
         <button type="button" className="button" onClick={() => setAdding(true)}><Plus aria-hidden />Add a project</button>
       </div>
       <ol className="rows projects">
@@ -61,7 +61,7 @@ export function Projects() {
             <Go to={`projects/${p.id}`} className="project">
               <Thumb src={p.shots[0]?.src} />
               <span><strong>{p.name || "New project"}</strong><span>{p.summary || "No summary yet"}</span></span>
-              <em>{p.archived ? "Archived" : p.featured ? "Featured" : "In the list"}</em>
+              <em>{p.archived ? "Archived" : p.featured ? "Featured" : p.standalone ? "Standalone" : "In the list"}</em>
             </Go>
             <RowTools name={p.name} i={i} of={list.length} onMove={(to) => s.set("projects", move(list, i, to))} onRemove={() => take(p)} />
           </li>

@@ -131,6 +131,7 @@ async function check(url, out = "site-report", ...extra) {
     }
     const report={missing,error,budget,skipped:[...skipped],rows};
     fs.writeFileSync(out+"/report.json",JSON.stringify(report,null,2));
+    require("./report.cjs")(out);
     return report;
   } finally { await browser.close(); }
 }

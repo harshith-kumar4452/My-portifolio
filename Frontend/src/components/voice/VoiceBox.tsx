@@ -67,6 +67,7 @@ function Words({ n, text, timing }: { n: Narrator; text: string; timing: Timing 
 /** His voice on the page: captions under him, and everything that can be done about it. */
 export function VoiceBox({ narrator: n, note, face }: { narrator: Narrator; note?: string; face: string }) {
   const { on, phase, line, timing, silent, muted, captions, hushed } = useVoice(), { id, side } = usePlace(n);
+  const panel = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(""), [room, setRoom] = useState(false), main = useRef<HTMLButtonElement>(null);
 
   // The one in the room moves his mouth to it. He gets the shapes and nothing else.
@@ -102,6 +103,24 @@ export function VoiceBox({ narrator: n, note, face }: { narrator: Narrator; note
     if (document.activeElement === document.body) main.current?.focus({ preventScroll: true });
   }, [open]);
   useEffect(() => withStage((stage) => { stage.captions = open; return () => { stage.captions = false; }; }), [open]);
+  // While the contact heading crosses the caption area, use the other edge.
+  useEffect(() => {
+    const el = panel.current, heading = document.querySelector("#contact h2");
+    if (!el || !open || id !== "contact" || !heading) return;
+    const place = () => {
+      const r = heading.getBoundingClientRect();
+      el.toggleAttribute("data-below", innerWidth <= 900 && r.bottom > 0 && r.top < 72 + el.offsetHeight);
+    };
+    const observer = new ResizeObserver(place);
+    observer.observe(el);
+    place();
+    addEventListener("scroll", place, { passive: true });
+    return () => {
+      observer.disconnect();
+      removeEventListener("scroll", place);
+      el.removeAttribute("data-below");
+    };
+  }, [id, open]);
   const [label, Icon, press] = {
     quiet: line ? (["Say it again", RotateCcw, () => n.replay()] as const) : (["Let him talk", Play, () => n.replay()] as const),
     loading: ["Loading his voice", LoaderCircle, () => n.stop()] as const,
@@ -110,7 +129,7 @@ export function VoiceBox({ narrator: n, note, face }: { narrator: Narrator; note
   }[phase];
 
   return (
-    <section className="voice" aria-label="Mini Harshith’s voice" data-open={open || undefined} data-hushed={hushed || undefined} data-side={side} data-place={id} data-phase={phase}>
+    <section ref={panel} className="voice" aria-label="Mini Harshith’s voice" data-open={open || undefined} data-hushed={hushed || undefined} data-side={side} data-place={id} data-phase={phase}>
       {line && timing && (captions || silent) && <div className="voice-words" data-live={!quiet || undefined}><Words n={n} text={line.text} timing={timing} /></div>}
       <div className="voice-bar">
         {!(room && id && !id.startsWith("project-")) && <Image src={face} alt="" width={112} height={112} />}

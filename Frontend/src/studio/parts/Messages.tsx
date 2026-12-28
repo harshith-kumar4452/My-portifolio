@@ -87,8 +87,9 @@ export function Messages() {
 
   if (failed) return <p className="empty" role="alert">{failed} <button type="button" className="link" onClick={() => { setFailed(null); setAttempt(attempt + 1); }}>Try again</button></p>;
   if (!list) return <p className="empty" data-coming>One moment.</p>;
-  const fits = (v: View) => list.filter((l) => v === "all" || (v === "done") === (l.state === "answered")), open = fits("open").length;
-  const shown = list.filter((l) => fits(view).includes(l) || touched.includes(l.id));
+  const open = list.filter(l => l.state !== "answered").length;
+  const recent = new Set(touched);
+  const shown = list.filter(l => view === "all" || (view === "done") === (l.state === "answered") || recent.has(l.id));
   return (
     <div className="letters">
       <div className="lead">

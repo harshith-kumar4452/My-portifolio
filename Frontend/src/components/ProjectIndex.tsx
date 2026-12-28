@@ -66,8 +66,8 @@ export function ProjectIndex({ projects }: { projects: Row[] }) {
               <p className="summary">{p.summary}</p>
               <p className="stack-line">{p.stack.join(" · ")}</p>
               <div className="links">
-                {p.featured && <Link className="btn solid" href={`/projects/${p.id}`} scroll={false} aria-label={`Read the ${p.name} case study`}>Read case study</Link>}
-                {p.live && <a className="btn" href={p.live} aria-label={`Open ${p.name} live`}>Live site <ArrowUpRight size={17} aria-hidden /></a>}
+                {p.featured && <Link className="btn solid" href={`/projects/${p.id}`} scroll={false} aria-label={`Read the ${p.name} case study`}>Case study</Link>}
+                {p.live && <a className="btn" href={p.live} aria-label={`Live site for ${p.name}`}>Live site <ArrowUpRight size={17} aria-hidden /></a>}
                 {p.code && <a className="btn" href={p.code} aria-label={`${p.name} code on GitHub`}>Code <ArrowUpRight size={17} aria-hidden /></a>}
               </div>
             </div>

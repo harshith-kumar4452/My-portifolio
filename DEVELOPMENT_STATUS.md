@@ -19,9 +19,9 @@ The owner's brief of 25 December 2026. The plan is in [WORKSPACE_PLAN.md](WORKSP
 | 5 | Voice, lip sync, captions | Done |
 | 5b | A box for questions: what a visitor writes becomes a paper and drops into a jar | Done |
 | 6 | Visitors: counting, the owner's numbers, the public number, a privacy page | Done |
-| 6b | Messages, avatar and voice in the Studio | Written and looked at, not finished: what these pages do has no browser tests yet |
-| 7 | Phones and speed, and the owner's 20 points as a repeatable check | Not begun |
-| 8 | Tests, three review rounds, report | Not begun |
+| 6b | Messages, avatar and voice in the Studio | Verified in Chrome with the local Studio database |
+| 7 | Phones and speed, and the owner's 20 points as a repeatable check | 44 addresses at seven widths. See [report](FINAL_REPORT.md) for manual checks |
+| 8 | Tests, three review rounds, report | Three review rounds documented in [report](FINAL_REPORT.md). Production is on hold |
 
 ### Phase 2: checks run
 
@@ -122,7 +122,7 @@ The Studio shows how many people came to the site, for today, 7, 30 or 90 days, 
 - Found and fixed on the way: a page fetched in advance counted before anybody saw it; the footer's number could never appear, because an empty hidden element is never "in sight"; people whose last visit was before the counting began were missing from the sum.
 - Not checked: a real Supabase project, the country (only the hosting service knows it, so it is tested with made-up requests).
 
-### Phase 6b: messages, avatar and voice (not finished)
+### Phase 6b historical baseline before the three workflow tests
 
 Three more pages in the Studio. What is still open is in [REMAINING_TASKS.md](REMAINING_TASKS.md), task 1.
 
@@ -261,6 +261,8 @@ colour. Draft, preview, check, publish, history and restore. Visitors and the gu
 
 The list is in [REMAINING_TASKS.md](REMAINING_TASKS.md), under "What only you can do".
 
+## Release candidate on feat/workspace
+
 - Task 1. Frame seated poses, pair inbox actions and verify three Studio workflows in Chrome
 
 - Task 2. Add reusable Chrome site-check and verify 20 seeded faults and blocked submission
@@ -271,4 +273,4 @@ The list is in [REMAINING_TASKS.md](REMAINING_TASKS.md), under "What only you ca
 
 - Task 5. Publishable standalone studies for Knowledge Assistant, Campus Pocket and Campus Vehicle with source-linked drawings and Chrome coverage
 
-- Task 6. Add CI, browser policies, credits and keyboard review captures. Lighthouse mobile 75 96 100 100, scrolling 57 and 60 fps
+- Task 6. Prepare CI locally (workflow permission missing), browser policies, credits and keyboard review captures. Lighthouse mobile 75 96 100 100, scrolling 57 and 60 fps

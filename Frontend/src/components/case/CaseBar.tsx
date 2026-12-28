@@ -27,10 +27,12 @@ export function CaseBar({ chapters, name, live, code, over }: Props) {
   }, [now]);
 
   const go = (e: React.MouseEvent, id: string) => {
-    const el = bar.current!.closest("article")!.querySelector(`#${id}`);
+    const el = bar.current!.closest("article")!.querySelector<HTMLElement>(`#${id}`);
     if (!el || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
     e.stopPropagation();
+    el.setAttribute("tabindex", "-1");
+    el.focus({ preventScroll: true });
     scrollToElement(el);
   };
   return (

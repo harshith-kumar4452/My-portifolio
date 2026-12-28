@@ -326,7 +326,7 @@ p { text-wrap: pretty; }
   .voice-switch { position: relative; z-index: 2; margin: 0 0.6rem 0 auto; }
   .nav nav { margin: 0; }
   .brand { position: relative; z-index: 2; }
-  .nav nav { position: fixed; inset: 0; flex-direction: column; justify-content: center; gap: 0; padding: 5rem var(--gutter) 2rem; background: var(--ink); visibility: hidden; opacity: 0; transition: opacity 0.25s, visibility 0.25s; }
+  .nav nav { position: fixed; inset: 0; flex-direction: column; justify-content: center; gap: 0; padding: 5rem var(--gutter) 2rem; background: var(--ink); visibility: hidden; opacity: 0; transition: opacity 0.25s; }
   .nav nav.open { visibility: visible; opacity: 1; }
   .nav nav a { font-size: clamp(2rem, 10vw, 3rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; align-self: start; }
 

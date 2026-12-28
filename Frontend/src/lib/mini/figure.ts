@@ -76,6 +76,7 @@ export class Figure {
   private quiff = { lift: 0, sweep: 0, vl: 0, vs: 0, y: 0 };
   private time = 0;
   private scale = 0;
+  private ground = 0;
   /** The graphics card has taken the drawing surface away. This figure cannot be drawn any more. */
   onlost: (() => void) | null = null;
 
@@ -157,7 +158,8 @@ export class Figure {
 
   /** Pixels for one figure unit. He is about 1.75 units tall. */
   setScale(scale: number, ground = this.stage.ground) {
-    if (Math.abs(scale - this.scale) < 0.05) return;
+    if (Math.abs(scale - this.scale) < 0.05 && ground === this.ground) return;
+    this.ground = ground;
     this.scale = scale;
     this.frame((this.stage.h / 2 - ground) / scale, this.stage.h / scale);
   }

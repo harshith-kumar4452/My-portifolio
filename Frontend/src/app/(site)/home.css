@@ -43,7 +43,7 @@
 /* He offers to talk, in the place where his captions will be. */
 .voice-invite { position: absolute; left: 50vw; bottom: 1rem; display: flex; align-items: center; min-height: 3.5rem; padding: 0.3rem 1.3rem 0.3rem 0.35rem; border: 1px solid var(--line); border-radius: 99px; background: #101112d9; font-weight: 600; text-align: left; cursor: pointer; pointer-events: auto; transition: background 0.25s, color 0.25s; }
 .voice-invite i { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: 0.75rem; border-radius: 50%; background: var(--lime); color: var(--ink); }
-.voice-invite small { margin-left: 0.7rem; font-size: 0.95rem; font-weight: 400; color: var(--muted); }
+.voice-invite small { flex-shrink: 0; max-width: 38%; margin-left: 0.7rem; font-size: 0.95rem; font-weight: 400; color: var(--muted); }
 .voice-invite:hover { background: var(--paper); color: var(--ink); }
 .voice-invite:hover small { color: #575b5f; }
 .voice-invite[aria-busy="true"] i { animation: voice-soon 0.8s infinite alternate; }
@@ -52,7 +52,7 @@
 /* Skills */
 .shelf { display: grid; gap: 38svh; padding: 24svh 0 30svh; width: 100%; }
 .shelf-group { transition: opacity 0.4s; }
-.motion .shelf-group:not([data-now], :focus-within) { opacity: 0.35; }
+.motion .shelf-group:not([data-now], :focus-within) { opacity: 0.78; }
 .shelf-group h3 { font-size: clamp(1.7rem, 2.7vw, 2.7rem); }
 .shelf-group > ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.2rem; }
 .shelf-group li button { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0 1.05rem 0 0.85rem; border-radius: 99px; background: #f4f2ed1c; font-weight: 550; cursor: pointer; transition: background 0.2s, color 0.2s; }
@@ -166,7 +166,6 @@
   .scene.stack .words { grid-area: 1 / 1; }
   .shelf { gap: 9svh; padding: 1rem 0 30svh; }
   .scene.stack :is(h3, h4, p, li) { animation-timeline: view(block 41svh 0px); }
-  .motion .shelf-group:not([data-now], :focus-within) { opacity: 0.5; }
   .skill-detail ul li { grid-template-columns: 1fr; gap: 0.1rem; }
   .wins li { grid-template-columns: 1fr; }
   .wins strong { grid-row: auto; margin-bottom: 0.3rem; }

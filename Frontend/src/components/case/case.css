@@ -86,3 +86,19 @@ html[data-covered] main > :not(.room) { opacity: 0; }
   .case-shots, .layers > div { grid-template-columns: minmax(0, 1fr); }
   .layers li { grid-template-columns: 1.4rem minmax(0, 1fr); } .layers li span { grid-column: 2; }
 }
+
+.case-top:has(.case-path) .case-label { grid-column: 1; }
+.case-path { align-self: start; counter-reset: part; border-block: 1px solid var(--line); }
+.case-path li { display: grid; grid-template-columns: 2ch 1fr auto; align-items: baseline; gap: 1rem; padding-block: 1rem; counter-increment: part; }
+.case-path li + li { border-top: 1px solid var(--line); }
+.case-path li::before { content: counter(part, decimal-leading-zero); font-variant-numeric: tabular-nums; color: var(--lime); }
+.case-path span { color: var(--paper); font-size: 0.92rem; text-align: right; }
+.case-path strong { font-family: var(--font-head); font-size: clamp(1.05rem, 1.8vw, 1.7rem); }
+@media (max-width: 900px) {
+  .case-top:not([data-shot]) { min-height: auto; }
+  .case h1 { font-size: clamp(2.5rem, 12vw, 6rem); text-wrap: balance; }
+  .case-path li { gap: 0.55rem; padding-block: 0.75rem; }
+}
+@media (max-width: 900px), (max-height: 740px) {
+  .case-bar { padding-right: calc(var(--gutter) + 3.4rem); }
+}

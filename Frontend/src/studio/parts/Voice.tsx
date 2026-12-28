@@ -67,7 +67,7 @@ function Words({ h, l }: { h: Hearing; l: Said }) {
       {said && (
         <div className="beside">
           <Listen h={h} id={l.id} name={`“${label}”`} line={{ ...l, src: s.addressOf(l.src ?? undefined) ?? null }} />
-          <UploadButton kind="sound" onDone={(file) => s.set("voice.own", withOwn(own, l.key, fileAddress(file.path)))}>{l.mine ? "Another recording" : "Your recording"}</UploadButton>
+          <UploadButton kind="sound" onDone={(file) => s.edit(d => put(d, "voice.own", withOwn(d.voice.own, l.key, fileAddress(file.path))))}>{l.mine ? "Another recording" : "Your recording"}</UploadButton>
           {l.mine && <button type="button" className="link" onClick={() => s.set("voice.own", own.filter((o) => o.key !== l.key))}>Take it out</button>}
           <p className="help" data-silent={!l.src || undefined}>{l.mine ? "In your recording" : l.src ? `Spoken by ${speaker}` : "Nobody has recorded these words yet, so he says them without a sound."}</p>
         </div>

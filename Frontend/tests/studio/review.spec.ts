@@ -39,3 +39,33 @@ if (round && /^[\w-]+$/.test(round)) test("capture public pages and local owner 
     }
   }
 });
+
+if (process.env.REVIEW_KEYS) test("traverse every page by Tab in reduced motion", async ({ desk, visitor }) => {
+  test.setTimeout(360000);
+  const folder = "test-results-review/keyboard";
+  mkdirSync(folder, { recursive: true });
+  for (const page of [visitor, desk]) {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const slug of page === visitor ? pages : admin) {
+      const path = (page === desk ? "/admin/" : "/") + slug;
+      await page.goto(path);
+      await expect(page.locator("[data-coming]")).toHaveCount(0);
+      await page.evaluate(() => document.fonts.ready);
+      const trace: string[] = [];
+      const limit = await page.locator("a,button,input,textarea,select,summary,iframe,[tabindex]").count() * 2 + 20;
+      for (let i = 0; i < limit; i++) {
+        await page.keyboard.press("Tab");
+        const target = await page.evaluate(() => {
+          const el = document.activeElement;
+          if (!el || el === document.body) return null;
+          return [el.tagName, el.id, el.getAttribute("aria-label") || el.textContent?.slice(0, 64)].join(" ");
+        });
+        if (!target && trace.length) break;
+        if (target) trace.push(target);
+      }
+      writeFileSync(folder + "/" + (path.slice(1).replaceAll("/", "-") || "home") + ".json", JSON.stringify(trace));
+      expect(trace.length, path).toBeGreaterThan(0);
+      expect(trace.length, path + " should release focus").toBeLessThan(limit);
+    }
+  }
+});

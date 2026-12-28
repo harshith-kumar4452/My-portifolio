@@ -292,3 +292,19 @@ for (const { name, ...device } of SCREENS) {
     expect(errors).toEqual([]);
   });
 }
+
+test("captions clear the contact heading on a short phone", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+  await open(page);
+  await begin(page);
+  await place(page, "contact");
+  await expect(box(page)).toHaveAttribute("data-place", "contact");
+  await phase(page, "speaking");
+  const words = box(page).locator(".voice-words");
+  await expect(words).toBeVisible();
+  await expect.poll(async () => {
+    const panel = (await box(page).boundingBox())!, heading = (await page.locator("#contact h2").boundingBox())!;
+    return panel.y + panel.height <= heading.y || panel.y >= heading.y + heading.height;
+  }).toBe(true);
+  await page.close();
+});
