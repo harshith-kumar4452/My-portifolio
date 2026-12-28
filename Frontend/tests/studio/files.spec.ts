@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { readFileSync } from "node:fs";
 import { expect, notice, publish, sql, test, words } from "./studio";
 
@@ -31,7 +32,7 @@ test("a file that is not what it says is refused", async ({ desk }) => {
   await expect(desk.locator(".upload [role=alert]")).toHaveText("That file is not a PDF, whatever its name says. It was not kept.");
   await desk.goto("/admin/media");
   await input.setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from("not a picture") });
-  await expect(desk.locator(".upload [role=alert]")).toContainText("This browser cannot open that picture.");
+  await expect(desk.locator(".upload [role=alert]")).toContainText("Could not convert that picture to WebP.");
   await input.setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
   await expect(desk.locator(".upload [role=alert]")).toHaveText("The site cannot use that kind of file.");
   await input.setInputFiles({ name: "film.mp4", mimeType: "video/mp4", buffer: Buffer.from("MZ this is a program") });
@@ -41,7 +42,7 @@ test("a file that is not what it says is refused", async ({ desk }) => {
 });
 
 test("a photo leaves behind what the camera wrote into it", async ({ desk, request }) => {
-  const photo = readFileSync("public/work/maarg-home.jpg"), note = Buffer.from("Exif\0\0GPS 17.4065,78.4772 at home");
+  const photo = await sharp("public/work/maarg-home.webp").jpeg({ quality: 96 }).toBuffer(), note = Buffer.from("Exif\0\0GPS 17.4065,78.4772 at home");
   const told = Buffer.concat([photo.subarray(0, 2), Buffer.from([0xff, 0xe1, 0, note.length + 2]), note, photo.subarray(2)]);
   await desk.goto("/admin/media");
   await desk.locator("input[type=file]").setInputFiles({ name: "IMG_2041.jpg", mimeType: "image/jpeg", buffer: told });

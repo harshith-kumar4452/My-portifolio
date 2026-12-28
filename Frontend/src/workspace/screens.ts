@@ -79,10 +79,12 @@ export class Screens {
         if (!img.naturalWidth) return;
         // Drawn once onto a canvas, because the size a responsive picture reports is not the size of its file.
         const c = document.createElement("canvas"), scale = Math.max(1, SCREEN.width / SCREEN.height / (img.naturalWidth / img.naturalHeight));
-        c.width = innerWidth < 900 ? 800 : 1280; c.height = Math.round((c.width * SCREEN.height) / SCREEN.width);
+        c.width = Math.min(img.naturalWidth, innerWidth < 900 ? 1080 : 1440); c.height = Math.round((c.width * SCREEN.height) / SCREEN.width);
         // It fills the screen, and the top of the page stays in view.
         const h = c.height * scale, w = (h * img.naturalWidth) / img.naturalHeight;
-        c.getContext("2d")!.drawImage(img, (c.width - w) / 2, 0, w, h);
+        const context = c.getContext("2d")!;
+        context.imageSmoothingQuality = "high";
+        context.drawImage(img, (c.width - w) / 2, 0, w, h);
         const t = new CanvasTexture(c);
         t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
         screen.uniforms.map.value = t; screen.uniforms.ready.value = 1;

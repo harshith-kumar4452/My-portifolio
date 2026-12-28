@@ -62,6 +62,7 @@ export class Stage {
   private talks = false;
   private said = 0;
   private ratio: number;
+  private readonly ceiling: number;
   /** The part of the window the middle screen is to fill, and how far the camera has gone there. */
   private lies: Pick<DOMRect, "left" | "top" | "width" | "height"> | null = null;
   private close = { k: 0 };
@@ -92,7 +93,7 @@ export class Stage {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     this.renderer.toneMapping = AgXToneMapping;
     this.renderer.toneMappingExposure = 2.83;
-    this.ratio = Math.min(devicePixelRatio, quality === "full" ? 1.5 : 1.25);
+    this.ratio = this.ceiling = Math.min(Math.max(1, devicePixelRatio), quality === "full" ? 2 : 1.5);
     this.world.background = new Color("#101112");
     this.watch = new ResizeObserver(() => this.measure());
   }
@@ -183,11 +184,15 @@ export class Stage {
     return { mark: (this.tall && s.markTall) || s.mark, act: s.act, hello: s.hello, show: s.show ?? (this.ids[this.index] === "stack" ? this.shown : s.act === "present" ? ([4.2, 1.35, 1.5] as V3) : null) };
   }
 
-  /** One still picture for each scene. Nothing moves in it, and nothing is drawn until the next one. */
+  /** One still picture for each scene. Only the minute clock needs a refresh between scenes. */
   private photograph() {
     this.place = whereAt(scrollY, innerHeight, this.page);
     const now = sceneAt(this.place, this.index), { mood } = this;
-    if (now === this.index && !this.stale && this.floor === getFloor()) return;
+    const changed = this.room.clock(true);
+    if (now === this.index && !this.stale && this.floor === getFloor()) {
+      if (changed) this.draw();
+      return;
+    }
     this.floor = getFloor();
     this.stale = false;
     if (now !== this.index) { this.index = now; this.scene = this.ids[now]; this.listeners.forEach((f) => f(this.scene)); }
@@ -223,6 +228,7 @@ export class Stage {
     mood.tint.lerp(this.tint, 1 - Math.exp(-dt * 3.2));
     // The wall calms down once the last project has gone by.
     mood.tinted = damp(mood.tinted, this.scene === "work" ? 1 - (this.screens?.past ?? 0) * 0.72 : 0, 2.6, dt);
+    this.room.clock(false);
     this.room.update(dt, mood);
     this.camera.updateMatrixWorld();
     this.jar?.update(dt, this.camera, this.size);
@@ -304,8 +310,12 @@ export class Stage {
     if (p.n < 45) return;
     const ms = (p.sum / p.n) * 1000;
     p.sum = p.n = 0;
-    if (ms > 21 && this.ratio > 0.7) { this.ratio = Math.max(0.7, this.ratio * clamp(17 / ms, 0.72, 0.92)); p.calm = 0; this.resize(); }
-    else p.calm++;
+    p.calm = ms < 18.5 ? p.calm + 1 : 0;
+    if (ms > 21 && this.ratio > 1) this.ratio = Math.max(1, this.ratio * clamp(17 / ms, 0.72, 0.92));
+    else if (p.calm >= 5 && this.ratio < this.ceiling) this.ratio = Math.min(this.ceiling, this.ratio + 0.125);
+    else return;
+    p.calm = 0;
+    this.resize();
   }
 
   dispose() {

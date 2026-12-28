@@ -32,7 +32,7 @@ test("a new project gets its own page, with a picture, a diagram and a video", a
   await desk.getByRole("button", { name: "Add a screenshot" }).click();
   await desk.getByRole("button", { name: "Choose a picture" }).first().click();
   const shelf = desk.getByRole("dialog", { name: "Choose a picture" });
-  await shelf.locator("input[type=file]").setInputFiles("public/work/wanderly-map.jpg");
+  await shelf.locator("input[type=file]").setInputFiles("public/work/wanderly-map.webp");
   await expect(shelf).toBeHidden({ timeout: 20_000 });
   await field(desk, `${at}.shots.0.alt`).fill("The next three buses");
   await expect(desk.locator(".rows .picture img").first()).toHaveJSProperty("complete", true);

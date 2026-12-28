@@ -142,8 +142,8 @@ export class Director {
     this.slow.frames++;
     this.slow.time += dt;
     if (this.slow.frames < 90) return;
-    if (this.slow.time / this.slow.frames > 1 / 34 && this.ratio > 0.8) {
-      this.ratio = Math.max(0.75, this.ratio - 0.35);
+    if (this.slow.time / this.slow.frames > 1 / 34 && this.ratio > 1) {
+      this.ratio = Math.max(1, this.ratio - 0.35);
       this.figure.setRatio(this.ratio);
     }
     this.slow = { frames: 0, time: 0 };

@@ -66,7 +66,7 @@ export function CaseStudy({ c, id, over = false }: { c: Content; id: string; ove
         )}
         {shot && (
           <figure className="case-shot">
-            <Image src={shot.src} alt={shot.alt} width={1440} height={900} sizes="(max-width: 900px) 100vw, 60vw" loading="eager" fetchPriority="high" />
+            <Image unoptimized={shot.src.startsWith("/work/")} src={shot.src} alt={shot.alt} width={1440} height={900} sizes="(max-width: 900px) 100vw, 60vw" loading="eager" fetchPriority="high" />
             {p.note && <figcaption>{p.note}</figcaption>}
           </figure>
         )}
@@ -91,7 +91,7 @@ export function CaseStudy({ c, id, over = false }: { c: Content; id: string; ove
         )}
         {(shots.length > 0 || p.video) && (
           <div className="case-shots" id="screenshots">
-            {shots.map((s) => <Image key={s.src} src={s.src} alt={s.alt} width={1440} height={900} sizes="(max-width: 900px) 100vw, 50vw" />)}
+            {shots.map((s) => <Image key={s.src} unoptimized={s.src.startsWith("/work/")} src={s.src} alt={s.alt} width={1440} height={900} sizes="(max-width: 900px) 100vw, 50vw" />)}
             {p.video && <figure id="video"><video src={p.video.src} controls playsInline preload="metadata" aria-label={p.video.about} /><figcaption>{p.video.about}</figcaption></figure>}
           </div>
         )}

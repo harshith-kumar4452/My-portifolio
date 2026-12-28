@@ -9,7 +9,10 @@ import { COMMON, GROUPS, Light, type Facts, type Mood } from "./light";
 import { papers } from "./papers";
 import { ROOM, SEAT, WINDOW } from "./plan";
 
+import { mountClock } from "./clock";
+
 export type Room = {
+  clock(still: boolean): boolean;
   chair: Group; light: Light;
   /** Gives something that moves its light. The function that comes back sets the colours of its materials by name. */
   dress(model: Object3D): (colours: Record<string, string>) => void;
@@ -98,11 +101,10 @@ export async function furnish(renderer: WebGLRenderer, world: Scene, lite: boole
   const view = outside(town), glass = pane(light);
   all.add(view, glass);
   world.add(all);
-  const hands = [live.hour_hand, live.minute_hand];
-  const start = new Date();
+  const clock = mountClock(all, live.hour_hand, live.minute_hand);
 
   return {
-    chair, light,
+    chair, light, clock: clock.tick,
     dress(body) {
       const paint = new Map<string, ShaderMaterial>();
       body.traverse((m) => {
@@ -119,11 +121,9 @@ export async function furnish(renderer: WebGLRenderer, world: Scene, lite: boole
       light.set(mood, dt);
       displays.update(dt);
       (view.material as ShaderMaterial).uniforms.uNight.value = Math.min(1, Math.max(0, (mood.hour - 0.18) / 0.5));
-      // The clock shows the visitor's own time.
-      const now = start.getHours() * 60 + start.getMinutes();
-      hands[0]?.rotation.set(0, 0, -(now / 720) * Math.PI * 2); hands[1]?.rotation.set(0, 0, -((now % 60) / 60) * Math.PI * 2);
     },
     dispose() {
+      clock.dispose();
       world.remove(all);
       all.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); });
       [...pictures, paper].forEach((t) => { (t.image as unknown as ImageBitmap | undefined)?.close?.(); t.dispose(); });

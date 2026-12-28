@@ -38,6 +38,8 @@ test.describe("the room", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(room(page)).toBeVisible(drawn);
     await page.waitForTimeout(1600);
+    const resolution = await room(page).locator("canvas").first().evaluate((canvas: HTMLCanvasElement) => canvas.width / canvas.clientWidth);
+    expect(resolution).toBeGreaterThanOrEqual(1);
     expect(await contrast(page, { x: 760, y: 250, width: 500, height: 420 })).toBeGreaterThan(120);
     expect(errors).toEqual([]);
   });

@@ -33,7 +33,7 @@ export const Profile = z.object({
   location: line(80),
   photo: Shot.default({ src: "/assets/img/harshith.webp", alt: "Harshith sitting at a table with arms folded" }),
   /** Shown when someone posts a link to the site. */
-  share: Shot.default({ src: "/assets/img/share.jpg", alt: "Harshith Kumar: building intelligent things for the real world" }),
+  share: Shot.default({ src: "/assets/img/share.webp", alt: "Harshith Kumar: building intelligent things for the real world" }),
   email: z.email("Use a full email address").max(120),
   github: Url,
   linkedin: Url,

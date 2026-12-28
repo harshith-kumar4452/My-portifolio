@@ -1,5 +1,5 @@
 /* The walk through the room: a fixed picture behind, and the page's words passing in front of it. */
-.room { position: fixed; inset: 0; z-index: -1; background: var(--ink) url('/workspace/still.jpg') 70% center / cover; }
+.room { position: fixed; inset: 0; z-index: -1; background: var(--ink) url('/workspace/still.webp') 70% center / cover; }
 .room canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s; }
 .room[data-ready] canvas { opacity: 1; }
 

@@ -23,11 +23,7 @@ export async function shrink(file: Blob, side = 2000): Promise<Blob> {
     c.drawImage(picture, 0, 0, canvas.width, canvas.height);
     const webp = await asBlob(canvas, "image/webp", 0.86);
     if (webp?.type === "image/webp") return webp;
-    // A browser that cannot write WebP gives JPEG, which has no see-through parts.
-    c.globalCompositeOperation = "destination-over";
-    c.fillStyle = "#fff";
-    c.fillRect(0, 0, canvas.width, canvas.height);
-    return (await asBlob(canvas, "image/jpeg", 0.88))!;
+    throw new Error("WebP encoding unavailable");
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -54,7 +50,7 @@ export async function send(kind: Kind, file: Blob, name: string, onProgress: (pa
     if (kind === "picture") body = await shrink(file);
     if (kind === "sound") body = new Blob([file], { type: soundOf(file) });
   } catch {
-    return { error: kind === "picture" ? "This browser cannot open that picture. Try a JPEG, PNG or WebP." : "That file could not be read." };
+    return { error: kind === "picture" ? "Could not convert that picture to WebP. Try a JPEG, PNG or WebP in Chrome." : "That file could not be read." };
   }
   const started = await call(startUpload({ kind, type: body.type, name: as, bytes: body.size }));
   if (!started.ok) return { error: started.error };

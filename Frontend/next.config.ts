@@ -23,7 +23,7 @@ const nextConfig: NextConfig = {
   // What is published to the stand-in is gone when it stops, so no page made from it may stay behind.
   experimental: { isrFlushToDisk: !local },
   images: {
-    formats: ["image/avif", "image/webp"],
+    formats: ["image/webp"],
     ...(store && {
       remotePatterns: ["public/site", "sign/studio"].map((place) => ({
         protocol: store.protocol.slice(0, -1) as "http" | "https", hostname: store.hostname, port: store.port, pathname: `/storage/v1/object/${place}/**`,
@@ -34,6 +34,9 @@ const nextConfig: NextConfig = {
   // The previous site had separate pages; keep those links working.
   async redirects() {
     return [
+      ...["/work/:name", "/assets/img/share", "/assets/img/harshith", "/workspace/still"].map((path) => ({
+        source: path + ".jpg", destination: path + ".webp", permanent: true,
+      })),
       { source: "/about", destination: "/#about", permanent: false },
       // Letters and dashes only, so the pictures kept in public/work are not redirected as well.
       { source: "/work/:slug([a-z-]+)", destination: "/projects/:slug", permanent: false },

@@ -91,7 +91,7 @@ export function Gallery({ title, exhibits }: { title: string; exhibits: Exhibit[
           {exhibits.map((p, i) => (
             <li key={p.id} id={`project-${p.id}`} data-tint={p.tint} data-now={i === active || undefined} style={{ "--tint": p.tint } as CSSProperties}>
               <Link className="show-screen" href={`/projects/${p.id}`} scroll={false} tabIndex={-1} aria-hidden draggable={false}>
-                {p.shot ? <Image src={p.shot.src} alt="" width={1440} height={900} sizes="(max-width: 900px) 90vw, 44vw" draggable={false} /> : <span>{p.name}</span>}
+                {p.shot ? <Image unoptimized={p.shot.src.startsWith("/work/")} src={p.shot.src} alt="" width={1440} height={900} sizes="(max-width: 900px) 90vw, 44vw" draggable={false} /> : <span>{p.name}</span>}
               </Link>
               <div className="show-words">
                 <h3><Link href={`/projects/${p.id}`} scroll={false}>{p.name}</Link></h3>

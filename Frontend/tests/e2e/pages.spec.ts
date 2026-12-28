@@ -20,6 +20,14 @@ test("every picture exists, whatever the image cache says", async ({ request }) 
   }
 });
 
+test("legacy JPEG addresses lead to WebP files", async ({ request }) => {
+  for (const path of ["/work/maarg-home", "/assets/img/harshith", "/assets/img/share", "/workspace/still"]) {
+    const result = await request.get(path + ".jpg");
+    expect(result.url()).toMatch(/\.webp$/);
+    expect(result.headers()["content-type"]).toContain("image/webp");
+  }
+});
+
 test("old addresses still lead somewhere", async ({ request }) => {
   for (const [from, to] of [["/work/maarg", "/projects/maarg"], ["/about", "/#about"], ["/contact", "/#contact"]]) {
     const res = await request.get(from, { maxRedirects: 0 });
@@ -71,7 +79,7 @@ test("a constrained phone gets the room picture without downloading the scene", 
   page.on("request", req => files.push(req.url()));
   await page.goto("/");
   await expect(page.locator(".voice-invite")).toBeVisible();
-  await expect(page.locator(".room")).toHaveCSS("background-image", /still\.jpg/);
+  await expect(page.locator(".room")).toHaveCSS("background-image", /still\.webp/);
   await page.waitForTimeout(3000);
   expect(files.some(f => f.includes(".glb"))).toBe(false);
   const dock = await page.locator(".dock-face").boundingBox();

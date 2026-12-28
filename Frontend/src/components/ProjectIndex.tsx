@@ -71,7 +71,7 @@ export function ProjectIndex({ projects }: { projects: Row[] }) {
                 {p.code && <a className="btn" href={p.code} aria-label={`${p.name} code on GitHub`}>Code <ArrowUpRight size={17} aria-hidden /></a>}
               </div>
             </div>
-            {p.shot && <div className="frame"><Image src={p.shot.src} alt={p.shot.alt} width={1440} height={900} sizes="(max-width: 900px) 100vw, 45vw" /></div>}
+            {p.shot && <div className="frame"><Image unoptimized={p.shot.src.startsWith("/work/")} src={p.shot.src} alt={p.shot.alt} width={1440} height={900} sizes="(max-width: 900px) 100vw, 45vw" /></div>}
           </li>
         ))}
       </ul>

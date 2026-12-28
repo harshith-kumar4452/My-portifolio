@@ -85,7 +85,7 @@ describe("what may be published", () => {
 });
 
 describe("uploaded files", () => {
-  const some = { a: "/files/one-1a.webp", b: [{ c: "/files/two-2b.pdf" }, "/work/maarg-home.jpg", "/files/one-1a.webp"], n: 3, no: null };
+  const some = { a: "/files/one-1a.webp", b: [{ c: "/files/two-2b.pdf" }, "/work/maarg-home.webp", "/files/one-1a.webp"], n: 3, no: null };
   it("are told apart from everything else", () => {
     expect(fileName("/files/one-1a.webp")).toBe("one-1a.webp");
     for (const other of ["/work/x.jpg", "/files/", "/files/../secret.pdf", "/files/a/b.webp", "https://x.test/files/one.webp", "see /files/one.webp"]) expect(fileName(other), other).toBeNull();
@@ -94,7 +94,7 @@ describe("uploaded files", () => {
   });
   it("get their real address without anything else changing", () => {
     const real = withFiles(some, (name) => `https://store.test/${name}`);
-    expect(real).toEqual({ a: "https://store.test/one-1a.webp", b: [{ c: "https://store.test/two-2b.pdf" }, "/work/maarg-home.jpg", "https://store.test/one-1a.webp"], n: 3, no: null });
+    expect(real).toEqual({ a: "https://store.test/one-1a.webp", b: [{ c: "https://store.test/two-2b.pdf" }, "/work/maarg-home.webp", "https://store.test/one-1a.webp"], n: 3, no: null });
     expect(some.a).toBe("/files/one-1a.webp");
     expect(withFiles(some, fileAddress)).toEqual(some);
   });
