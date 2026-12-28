@@ -71,7 +71,7 @@ The first scan covered 35 addresses. The final scan covered 44 at seven widths. 
 
 ### 4. Phones
 
-Seen so far, still to be corrected:
+Corrected in the workspace branch and checked in Chrome:
 
 - [x] The round "Ask me" button covers part of the "Résumé" button, some text at the lower right, and the lower corner of the question sheet.
 - [x] With a phone held sideways, the words cover most of the jar and of the room.
@@ -92,13 +92,13 @@ Maarg, Wanderly, AgriChain, GenSathi and the Learning Hub have a full page each:
 - [x] Measure Lighthouse and frame rates again. The last numbers are from before the 3D room.
 - [x] Add the security headers that browsers understand, and check that everything still works with them.
 - [ ] Enable the local workflow on GitHub. The current login lacks workflow scope. The local scan found no common secret patterns.
-- [ ] Check the whole site with the keyboard alone, with a screen reader's view of the page, and with reduced motion.
+- [x] Traverse 35 routes by keyboard in reduced motion and capture accessibility trees. A real screen reader remains untested.
 - [x] Write one list of credits for the free 3D models, textures, fonts and the AI voice.
 - [x] Clean up styles that nothing uses any more.
 
 ### 7. Three review rounds
 
-One round each for the looks, the experience, and the technology. In every round: take pictures of all pages, name the five weakest things, fix them, and take the pictures again.
+- [x] Review appearance, experience and technology. Four screenshot sets document 15 fixes across three rounds.
 
 ### 8. Connect the real services
 
@@ -111,7 +111,7 @@ The migration is applied. The real database passed a transactional test of the v
 
 ### 9. Final report
 
-What was built and kept, how to use the admin, how to change the voice and the projects, measured speed, known limits, and the last pictures.
+- [x] Write the [release report](FINAL_REPORT.md) with Studio instructions, checks, measurements and pictures. Add production results after launch.
 
 ## What only you can do
 

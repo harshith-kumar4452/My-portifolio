@@ -274,3 +274,8 @@ The list is in [REMAINING_TASKS.md](REMAINING_TASKS.md), under "What only you ca
 - Task 5. Publishable standalone studies for Knowledge Assistant, Campus Pocket and Campus Vehicle with source-linked drawings and Chrome coverage
 
 - Task 6. Prepare CI locally (workflow permission missing), browser policies, credits and keyboard review captures. Lighthouse mobile 75 96 100 100, scrolling 57 and 60 fps
+
+- Task 7. Three review rounds, 15 changes, 280 screenshots and keyboard traversal across 35 routes.
+- Task 8. Mumbai Supabase project and migration verified with a rolled-back visit and question. No confirmed owner login yet. Vercel credentials, sign-up settings and live checks remain pending. Keep main unchanged.
+- Task 9. See [the release report](FINAL_REPORT.md) for evidence, limits, screenshots and instructions.
+- Follow-up. WebP content and uploads, legacy image redirects, room resolution recovery and a live local clock. Production build and 450 unit tests passed. Site-check found zero automated failures across 308 page and width combinations.
