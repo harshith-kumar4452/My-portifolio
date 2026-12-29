@@ -16,7 +16,10 @@ export function Experience() {
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ anchors: true });
+    // Native menu links and guide navigation should both reach the exact
+    // destination on a fixed timeline, even when the browser drops frames.
+    const travel = { duration: 0.85, easing: (t: number) => 1 - (1 - t) ** 4 };
+    const lenis = new Lenis({ anchors: travel });
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick, false, true); // before the room is drawn
@@ -24,7 +27,7 @@ export function Experience() {
     // Lenis measures the way to an element from where it believes the page is, which is one moment late if the browser has just moved it.
     setScroller((to, offset, instant) => lenis.scrollTo(to as HTMLElement | number, {
       offset: typeof to === "number" ? offset : offset + scrollY - lenis.animatedScroll,
-      immediate: instant, duration: 0.85, easing: t => 1 - (1 - t) ** 4,
+      immediate: instant, ...travel,
     }));
     const line = gsap.fromTo(bar.current, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
     return () => {

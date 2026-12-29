@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { answer, PLACES, type Tool } from "@/lib/demos/intent";
 
 const TOOLS: Record<Tool, string> = {
@@ -10,10 +10,15 @@ const TRY = ["forts in the desert", "plan 5 days in Kerala from Karnataka", "bes
 
 export default function Intent() {
   const [asked, setAsked] = useState(TRY[0]);
-  const [text, setText] = useState(TRY[0]);
+  const field = useRef<HTMLInputElement>(null);
   const { tool, hits, reply } = answer(asked);
   const top = hits[0]?.score || 1;
-  const submit = (e: FormEvent) => { e.preventDefault(); if (text.trim()) setAsked(text.trim()); };
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    // Include text entered while the rest of the case study was hydrating.
+    const value = field.current?.value.trim();
+    if (value) setAsked(value);
+  };
 
   return (
     <section className="demo light" id="demo">
@@ -22,11 +27,11 @@ export default function Intent() {
         <p>Wanderly&rsquo;s guide never answers from memory. This is the version that runs when the language model is away: rules pick a tool, keyword ranking searches {PLACES} places from the real guide, and the reply uses only what was found.</p>
         <form onSubmit={submit} className="demo-ask">
           <label htmlFor="ask-jimmy">Ask about a trip in India</label>
-          <input id="ask-jimmy" value={text} maxLength={120} onChange={(e) => setText(e.target.value)} />
+          <input id="ask-jimmy" ref={field} defaultValue={TRY[0]} maxLength={120} />
           <button className="btn solid">Ask</button>
         </form>
         <ul className="demo-try">
-          {TRY.map((t) => <li key={t}><button type="button" aria-pressed={t === asked} onClick={() => { setText(t); setAsked(t); }}>{t}</button></li>)}
+          {TRY.map((t) => <li key={t}><button type="button" aria-pressed={t === asked} onClick={() => { if (field.current) field.current.value = t; setAsked(t); }}>{t}</button></li>)}
         </ul>
       </div>
       <ol className="demo-trace" aria-live="polite">

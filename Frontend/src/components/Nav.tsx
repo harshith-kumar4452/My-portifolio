@@ -24,20 +24,16 @@ function LocalClock() {
 }
 
 function ThemeSwitch() {
-  const [light, setLight] = useState(false);
-  useEffect(() => {
-    setLight(document.documentElement.dataset.theme === "light");
-  }, []);
   function change() {
+    const light = document.documentElement.dataset.theme === "light";
     const value = light ? "dark" : "light";
     document.documentElement.dataset.theme = value;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#101112" : "#faf8f1");
-    setLight(!light);
     try { localStorage.setItem("hk-theme", value); } catch { /* Private browsing */ }
   }
-  const label = light ? "Switch to dark mode" : "Switch to light mode";
-  return <button type="button" onClick={change} className="theme-switch" title={label} aria-label={label}>
-    <Sun size={20} aria-hidden /><Moon size={19} aria-hidden />
+  return <button type="button" onClick={change} className="theme-switch">
+    <span title="Switch to light mode"><Sun size={20} aria-hidden /><span className="sr-only">Switch to light mode</span></span>
+    <span title="Switch to dark mode"><Moon size={19} aria-hidden /><span className="sr-only">Switch to dark mode</span></span>
   </button>;
 }
 
