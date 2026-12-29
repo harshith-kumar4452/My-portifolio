@@ -31,10 +31,13 @@ function usePlace(n: Narrator): { id: string; side: Side } {
       }
       n.stir();
     };
-    const size = new ResizeObserver(() => {
+    const measure = () => {
       page = parts.map((el) => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, height: r.height }; });
       look();
-    });
+    };
+    // The first scroll can precede ResizeObserver delivery on a busy device.
+    measure();
+    const size = new ResizeObserver(measure);
     size.observe(document.body);
     addEventListener("scroll", look, { passive: true });
     return () => { size.disconnect(); removeEventListener("scroll", look); };

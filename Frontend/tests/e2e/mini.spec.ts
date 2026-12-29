@@ -11,11 +11,9 @@ const stage = (page: Page) => page.locator(".mini-stage");
 
 /** He comes out when his window is opened, and not before. */
 async function call(page: Page) {
-  await expect(async () => {
-    const dock = page.getByRole("button", { name: /^Ask me/ });
-    if (await dock.isVisible()) await dock.click({ timeout: 5000 });
-    await expect(page.getByRole("button", { name: "Close the guide" })).toBeVisible({ timeout: 2500 });
-  }).toPass({ timeout: 25_000 });
+  const close = page.getByRole("button", { name: "Close the guide" });
+  if (!await close.isVisible()) await page.getByRole("button", { name: /^Ask me/ }).click({ timeout: 5000 });
+  await expect(close).toBeVisible({ timeout: 20_000 });
 }
 const here = (page: Page) => expect(stage(page)).toHaveAttribute("data-shown", "true", { timeout: 20_000 });
 
@@ -72,25 +70,27 @@ const covered = (page: Page) =>
 
 for (const screen of SCREENS) {
   const { name, ...device } = screen;
-  test(`stays clear of everything on a ${name}`, async ({ browser }) => {
-    const page = await (await browser.newContext(device)).newPage();
-    const errors = await open(page);
-    await expect(stage(page)).toHaveCount(0);
-    await call(page); await here(page);
-    let seen = 0;
-    for (const id of STOPS) {
-      await page.evaluate((id) => document.getElementById(id)!.scrollIntoView({ behavior: "instant", block: "start" }), id);
-      await page.waitForTimeout(1100);
-      // On his feet, wherever he decided to go. Flying past is allowed.
-      await expect.poll(async () => stage(page).getAttribute("data-mood"), { timeout: 9000 }).not.toMatch(/flying|walking|running/);
-      const result = await covered(page);
-      if (result.shown) seen++;
-      expect(result.over, `${id}: words behind him`).toEqual([]);
-      expect(result.blocked, `${id}: controls behind him`).toEqual([]);
-    }
-    expect(seen).toBeGreaterThanOrEqual(name === "phone" ? 3 : 5);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    expect(errors).toEqual([]);
+  test.describe(() => {
+    test.use(device);
+    test(`stays clear of everything on a ${name}`, async ({ page }) => {
+      const errors = await open(page);
+      await expect(stage(page)).toHaveCount(0);
+      await call(page); await here(page);
+      let seen = 0;
+      for (const id of STOPS) {
+        await page.evaluate((id) => document.getElementById(id)!.scrollIntoView({ behavior: "instant", block: "start" }), id);
+        await page.waitForTimeout(1100);
+        // On his feet, wherever he decided to go. Flying past is allowed.
+        await expect.poll(async () => stage(page).getAttribute("data-mood"), { timeout: 9000 }).not.toMatch(/flying|walking|running/);
+        const result = await covered(page);
+        if (result.shown) seen++;
+        expect(result.over, `${id}: words behind him`).toEqual([]);
+        expect(result.blocked, `${id}: controls behind him`).toEqual([]);
+      }
+      expect(seen).toBeGreaterThanOrEqual(name === "phone" ? 3 : 5);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      expect(errors).toEqual([]);
+    });
   });
 }
 

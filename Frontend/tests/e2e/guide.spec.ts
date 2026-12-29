@@ -172,43 +172,47 @@ test("works with the keyboard alone", async ({ page }) => {
   await expect(dock(page)).toBeFocused();
 });
 
-test("fits a phone, and leaves the page usable above it", async ({ browser }) => {
-  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
-  const errors = await visit(page, { mini: { hidden: true } });
-  await open(page);
-  await ask(page, "What has he won?");
-  await page.waitForTimeout(2500);
-  const box = (await guide(page).boundingBox())!;
-  expect(box.x).toBe(0);
-  expect(box.width).toBe(390);
-  expect(Math.round(box.y + box.height)).toBe(844);
-  expect(box.height, "never more than half the screen").toBeLessThan(844 / 2);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  for (const button of await guide(page).getByRole("button").all()) {
-    if (!(await button.isVisible())) continue;
-    const b = (await button.boundingBox())!;
-    expect(Math.min(b.width, b.height), await button.textContent() || (await button.getAttribute("aria-label"))!).toBeGreaterThanOrEqual(28);
-  }
-  const y = await page.evaluate(() => scrollY);
-  await page.evaluate(() => scrollBy(0, 200));
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y + 100);
-  expect(errors).toEqual([]);
+test.describe(() => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test("fits a phone, and leaves the page usable above it", async ({ page }) => {
+    const errors = await visit(page, { mini: { hidden: true } });
+    await open(page);
+    await ask(page, "What has he won?");
+    await page.waitForTimeout(2500);
+    const box = (await guide(page).boundingBox())!;
+    expect(box.x).toBe(0);
+    expect(box.width).toBe(390);
+    expect(Math.round(box.y + box.height)).toBe(844);
+    expect(box.height, "never more than half the screen").toBeLessThan(844 / 2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    for (const button of await guide(page).getByRole("button").all()) {
+      if (!(await button.isVisible())) continue;
+      const b = (await button.boundingBox())!;
+      expect(Math.min(b.width, b.height), await button.textContent() || (await button.getAttribute("aria-label"))!).toBeGreaterThanOrEqual(28);
+    }
+    const y = await page.evaluate(() => scrollY);
+    await page.evaluate(() => scrollBy(0, 200));
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y + 100);
+    expect(errors).toEqual([]);
+  });
 });
 
-test("answers without motion or 3D", async ({ browser }) => {
-  const page = await (await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1280, height: 800 } })).newPage();
-  let models = 0;
-  page.on("request", (r) => { if (r.url().endsWith(".glb.gz")) models++; });
-  const errors = await visit(page);
-  await expect(page.locator(".room[data-ready]")).toHaveCount(1, { timeout: 30_000 });
-  const before = models; // for the still pictures of the room
-  await open(page);
-  await ask(page, "Tell me about AgriChain");
-  await expectLit(page, "AgriChain");
-  await ask(page, "dance");
-  await expect(answer(page)).toContainText("cannot move on this device");
-  expect(models).toBe(before);
-  expect(errors).toEqual([]);
+test.describe(() => {
+  test.use({ reducedMotion: "reduce", viewport: { width: 1280, height: 800 } });
+  test("answers without motion or 3D", async ({ page }) => {
+    let models = 0;
+    page.on("request", (r) => { if (r.url().endsWith(".glb.gz")) models++; });
+    const errors = await visit(page);
+    await expect(page.locator(".room[data-ready]")).toHaveCount(1, { timeout: 30_000 });
+    const before = models; // for the still pictures of the room
+    await open(page);
+    await ask(page, "Tell me about AgriChain");
+    await expectLit(page, "AgriChain");
+    await ask(page, "dance");
+    await expect(answer(page)).toContainText("cannot move on this device");
+    expect(models).toBe(before);
+    expect(errors).toEqual([]);
+  });
 });
 
 test("says he is hidden when asked to move, and can be brought back", async ({ page }) => {

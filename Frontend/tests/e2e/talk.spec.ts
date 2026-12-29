@@ -234,14 +234,16 @@ test.describe("Mini Harshith's voice", () => {
 });
 
 test.describe("his voice without a room", () => {
-  test("works with reduced motion", async ({ browser }) => {
-    const page = await (await browser.newContext({ viewport: DESKTOP, reducedMotion: "reduce" })).newPage();
-    const { errors } = await open(page);
-    await begin(page);
-    await expect(box(page).locator("img")).toBeVisible();
-    await place(page, "contact"); await phase(page, "speaking");
-    await neverTwo(page);
-    expect(errors).toEqual([]);
+  test.describe(() => {
+    test.use({ viewport: DESKTOP, reducedMotion: "reduce" });
+    test("works with reduced motion", async ({ page }) => {
+      const { errors } = await open(page);
+      await begin(page);
+      await expect(box(page).locator("img")).toBeVisible();
+      await place(page, "contact"); await phase(page, "speaking");
+      await neverTwo(page);
+      expect(errors).toEqual([]);
+    });
   });
   test("works without WebGL", async ({ page }) => {
     await page.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) { return /webgl/.test(kind) ? null : (get as (...a: unknown[]) => unknown).call(this, kind, ...rest); } as typeof get; });
@@ -274,22 +276,24 @@ const SCREENS = [
   { name: "a phone", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
 ];
 for (const { name, ...device } of SCREENS) {
-  test(`his captions leave the page readable on ${name}`, async ({ browser }) => {
-    const page = await (await browser.newContext(device)).newPage();
-    const { errors } = await open(page);
-    await begin(page);
-    for (const id of ["home", "about", "stack", "education", "leadership", "achievements", "work", "contact"]) {
-      if (id !== "home") { await place(page, id); await expect(box(page)).toHaveAttribute("data-place", id); await phase(page, "speaking"); }
-      await expect(box(page).locator(".voice-words [data-said]").first()).toBeVisible();
-      await page.waitForTimeout(500);
-      const { shown, over, inside, wide } = await covered(page);
-      expect(shown, id).toBe(2);
-      expect(inside, `${id}: all of it is in the window`).toBe(true);
-      expect(wide, `${id}: nothing sticks out`).toBeLessThanOrEqual(0);
-      // On a phone there is no free half, so his captions pass over the lower part of the words, which can be scrolled.
-      if (device.viewport.width > 900) expect(over, `${id}: words under his captions`).toEqual([]);
-    }
-    expect(errors).toEqual([]);
+  test.describe(() => {
+    test.use(device);
+    test(`his captions leave the page readable on ${name}`, async ({ page }) => {
+      const { errors } = await open(page);
+      await begin(page);
+      for (const id of ["home", "about", "stack", "education", "leadership", "achievements", "work", "contact"]) {
+        if (id !== "home") { await place(page, id); await expect(box(page)).toHaveAttribute("data-place", id); await phase(page, "speaking"); }
+        await expect(box(page).locator(".voice-words [data-said]").first()).toBeVisible();
+        await page.waitForTimeout(500);
+        const { shown, over, inside, wide } = await covered(page);
+        expect(shown, id).toBe(2);
+        expect(inside, `${id}: all of it is in the window`).toBe(true);
+        expect(wide, `${id}: nothing sticks out`).toBeLessThanOrEqual(0);
+        // On a phone there is no free half, so his captions pass over the lower part of the words, which can be scrolled.
+        if (device.viewport.width > 900) expect(over, `${id}: words under his captions`).toEqual([]);
+      }
+      expect(errors).toEqual([]);
+    });
   });
 }
 

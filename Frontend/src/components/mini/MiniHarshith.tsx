@@ -211,7 +211,7 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
       {guide ? (
         <div className="dock" hidden={open}>
           <button
-            type="button" className="dock-face" ref={dock} aria-expanded={open} aria-controls={met ? "guide" : undefined}
+            type="button" className="dock-face" disabled={prefs === null} ref={dock} aria-expanded={open} aria-controls={met ? "guide" : undefined}
             aria-label="Ask me. Opens Mini Harshith, the AI guide to this portfolio"
             onClick={() => show()} onPointerEnter={() => void fetchGuide()} onFocus={() => void fetchGuide()}
           >
@@ -222,7 +222,7 @@ export function MiniHarshith({ avatar, character, guide }: Props) {
       ) : (
         <div className="dock">
           <div className="guide-more" id="mini-more" role="group" aria-label="Mini Harshith controls" hidden={!open}>{controls}</div>
-          <button type="button" className="dock-face" ref={dock} aria-expanded={open} aria-controls="mini-more" aria-label="Mini Harshith controls" onClick={() => setOpen(!open)}>
+          <button type="button" className="dock-face" disabled={prefs === null} ref={dock} aria-expanded={open} aria-controls="mini-more" aria-label="Mini Harshith controls" onClick={() => setOpen(!open)}>
             <Image src={avatar.face} alt="" width={112} height={112} />
           </button>
         </div>

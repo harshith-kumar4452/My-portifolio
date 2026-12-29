@@ -9,7 +9,7 @@ export default defineConfig({
   timeout: 60_000,
   fullyParallel: true,
   workers: CI ? 1 : 3,
-  retries: CI ? 1 : 0,
+  retries: 0,
   reporter: "list",
   use: {
     channel: CI ? undefined : "chrome",
