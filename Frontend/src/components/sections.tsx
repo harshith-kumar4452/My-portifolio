@@ -36,7 +36,7 @@ export function Hero({ c }: { c: Content }) {
       <h1>{p.headline}</h1>
       <p className="lead">{p.intro}</p>
       <div className="links">
-        {shown("work") && <a className="btn solid" href="#work">See my projects <ArrowDown size={17} aria-hidden /></a>}
+        {shown("work") && <Link className="btn solid" href="/#work">See my projects <ArrowDown size={17} aria-hidden /></Link>}
         <a className="btn" href={p.resume}>Résumé</a>
       </div>
     </Scene>

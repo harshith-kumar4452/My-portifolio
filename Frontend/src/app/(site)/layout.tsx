@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import { draftMode } from "next/headers";
 import type { CSSProperties } from "react";
 import "./globals.css";
@@ -52,7 +53,7 @@ export default async function RootLayout({ children, over }: { children: React.R
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important}.voice-switch,.theme-switch{display:none!important}`}</style>
         </noscript>
-        <a className="skip" href="#main">Skip to content</a>
+        <Link className="skip" href="#main">Skip to content</Link>
         <Experience />
         <Nav items={[{ id: "home", label: "Home" }, ...c.sections.filter((x) => x.menu).map(({ id, label }) => ({ id, label }))]} voice={c.voice.on} />
         <main id="main">{children}</main>

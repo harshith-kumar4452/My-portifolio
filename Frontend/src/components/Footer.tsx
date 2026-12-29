@@ -17,7 +17,7 @@ export function Footer({ profile: p, visitors }: { profile: Content["profile"]; 
         <a href={`mailto:${p.email}`}>Email</a>
         <Link href="/privacy">Privacy</Link>
       </nav>
-      <a className="top" href="#main">Back to top <ArrowUp size={16} aria-hidden /></a>
+      <Link className="top" href="#main">Back to top <ArrowUp size={16} aria-hidden /></Link>
     </footer>
   );
 }

@@ -285,6 +285,21 @@ test.describe("a case study", () => {
     return before;
   }
 
+  test("returns to the project wall after using See my projects", async ({ page }) => {
+    await page.setViewportSize({ width: 946, height: 489 });
+    await visit(page, "/#home");
+    await expect(room(page)).toBeVisible(drawn);
+    await page.getByRole("link", { name: "See my projects" }).click();
+    await expect(page).toHaveURL(/#work$/);
+    await page.getByRole("link", { name: "Read the Maarg case study" }).click();
+    const back = page.getByRole("button", { name: "Back to the room" });
+    await expect(back).toBeVisible({ timeout: 15000 });
+    await back.click();
+    await expect(page).toHaveURL(/\/#work$/);
+    await expect(over(page)).toHaveCount(0);
+    await expect(page.locator("main")).not.toHaveAttribute("inert");
+  });
+
   test("opens over the room, and closes to exactly the same place", async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     const errors = await visit(page, "/"), before = await open(page);

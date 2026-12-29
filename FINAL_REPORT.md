@@ -107,6 +107,10 @@ GitHub Actions runs the [portfolio workflow](.github/workflows/portfolio.yml) on
 
 ## Launch
 
+The scroll fix passed six local checks and all eight [follow-up jobs](https://github.com/harshith-kumar4452/My-portifolio/actions/runs/52454799828). The production overlay scrolled 428 pixels with Page Down. A separate live check through **See my projects** revealed that the browser could return to the right address with the overlay still open. The same path failed in local Chrome. The homepage jump and the two links to the main content now use the site router. A regression test checks that the overlay closes and the page becomes interactive again.
+
+The guide opened on the live domain. Contact delivery passed in the isolated test inbox. The production contact form was cleared without submission.
+
 The repeat run after the launch caught a case-study scroll failure. A late first paint could leave the opening animation blocking scroll after the camera had arrived. The follow-up stops the scroll lock at camera arrival and checks vertical scrolling before sending a wheel event.
 
 The production domain returned HTTP 200 for the homepage, privacy, sign-in, the guide, counts and all three new case studies. The live clock advanced. The site remembered light mode after a reload and switched back to dark. A signed-out visit to Studio redirected to sign-in. One visitor was counted and one test question reached the database. The question and its count were removed and verified absent. The verification visit remains in the visitor total.
