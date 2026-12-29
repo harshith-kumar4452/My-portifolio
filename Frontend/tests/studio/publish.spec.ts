@@ -113,7 +113,12 @@ test("what is typed stays while moving around, and leaving asks first", async ({
   await expect(desk).toHaveTitle("Profile | Portfolio Studio");
   await desk.keyboard.press("Control+s");
   await expect(state(desk)).toContainText("1 change not published");
-  await desk.getByLabel("Location").fill("Not saved either");
+  // Wait for the edit to reach the draft before asking Chrome to close the tab.
+  // A real keystroke also supplies the user activation required by beforeunload.
+  await desk.getByLabel("Location").press("End");
+  await desk.keyboard.type(" either");
+  await expect(state(desk)).toContainText("Not saved yet");
+  await expect(desk.getByLabel("Location")).toHaveValue("Not saved either");
   const asked = desk.waitForEvent("dialog");
   void desk.close({ runBeforeUnload: true });
   const box = await asked;
