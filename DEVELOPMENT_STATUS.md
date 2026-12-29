@@ -1,11 +1,15 @@
 # HARSHITH: development status
 
+29 December 2026. Vercel deployed ef5c310 from main after the connected preview, GitHub Actions and local checks passed. Verified the live visitor count, jar submission and cleanup, restored content, public case studies, clock, theme persistence and signed-out Studio redirect. See [the release report](FINAL_REPORT.md).
+
 Branch: `feat/workspace`. The live site is built from `main`. On 27 December 2026 the owner asked for everything finished so
 far to go live: phases 1 to 4 below, with the guide. The site before that is kept on `backup/live-2026-11-27`. Later the same
 day phases 5 to 6b went live too. The version between the two is kept on `backup/live-2026-12-27`.
 A stage is marked **Done** only after its checks have been run. Anything unverified says so.
 
 ## The interactive workspace
+
+The public site now offers a saved light or dark theme. The header clock shows local time, including on small screens where the 3D wall clock is out of view. GitHub Actions checks the site on software-rendered Chromium. See [the release report](FINAL_REPORT.md) for results and limitations.
 
 The owner's brief of 25 December 2026. The plan is in [WORKSPACE_PLAN.md](WORKSPACE_PLAN.md). Every task that is still open is in
 [REMAINING_TASKS.md](REMAINING_TASKS.md).
@@ -21,7 +25,7 @@ The owner's brief of 25 December 2026. The plan is in [WORKSPACE_PLAN.md](WORKSP
 | 6 | Visitors: counting, the owner's numbers, the public number, a privacy page | Done |
 | 6b | Messages, avatar and voice in the Studio | Verified in Chrome with the local Studio database |
 | 7 | Phones and speed, and the owner's 20 points as a repeatable check | 44 addresses at seven widths. See [report](FINAL_REPORT.md) for manual checks |
-| 8 | Tests, three review rounds, report | Three review rounds documented in [report](FINAL_REPORT.md). Production is on hold |
+| 8 | Tests, three review rounds, report | Released. See the [report](FINAL_REPORT.md) for checks, retries and manual follow-up. |
 
 ### Phase 2: checks run
 
@@ -273,10 +277,11 @@ The list is in [REMAINING_TASKS.md](REMAINING_TASKS.md), under "What only you ca
 
 - Task 5. Publishable standalone studies for Knowledge Assistant, Campus Pocket and Campus Vehicle with source-linked drawings and Chrome coverage
 
-- Task 6. Prepare CI locally (workflow permission missing), browser policies, credits and keyboard review captures. Lighthouse mobile 75 96 100 100, scrolling 57 and 60 fps
+- Task 6. Enabled GitHub Actions for Gitleaks, unit tests and browser tests. Added browser policies, credits and keyboard review captures. Lighthouse mobile 75 96 100 100, scrolling 57 and 60 fps
 
 - Task 7. Three review rounds, 15 changes, 280 screenshots and keyboard traversal across 35 routes.
 - Task 8. Verified the Mumbai migration, disabled public signup, granted the confirmed account owner access, and configured Production and the workspace branch preview. A preview question reached the inbox exactly once. Its row and count were removed.
 - Caption timing. Update the sentence and highlighted words together from the playback clock and resync after the room renders. Four consecutive Chrome timing runs passed the original 150 ms tolerance.
 - Task 9. See [the release report](FINAL_REPORT.md) for evidence, limits, screenshots and instructions.
+- Owner verification. The replacement Supabase user signed in. Preview draft, publish and History recovery passed. The restored version matched the original in the database. The keyboard fix passed four focused runs and all 127 local Chrome tests passed without retries.
 - Follow-up. WebP content and uploads, legacy image redirects, room resolution recovery and a live local clock. Production build and 450 unit tests passed. Site-check found zero automated failures across 308 page and width combinations.

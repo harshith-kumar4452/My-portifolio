@@ -1,6 +1,8 @@
 # Portfolio release report
 
-The changes are on `feat/workspace`. **Production is on hold** until Vercel can use the new database and the owner can sign in. The public site still runs the previous release. Nothing in this report describes a completed production rollout.
+**Live on 29 December 2026** at [my-portifolio-six-tau.vercel.app](https://my-portifolio-six-tau.vercel.app/). Vercel launched [commit ef5c310](https://github.com/harshith-kumar4452/My-portifolio/commit/ef5c3101524a99ff66d66e656b594195643501de) from `main`. [Open Studio](https://my-portifolio-six-tau.vercel.app/admin). Enter the password for the existing owner account. A preview login only applies to that preview address.
+
+The connected preview passed the owner checks. All eight [GitHub Actions jobs](https://github.com/harshith-kumar4452/My-portifolio/actions/runs/52452014137) passed for release candidate `ef5c310`. The six browser groups ran 128 checks. Of these, 122 passed on the first attempt and six passed on retry. The retries involved the cube, Mini Harshith on a tablet and in the guide, and three caption layouts. The caption synchronisation check passed on its first attempt. These timing-sensitive interactions merit another look on physical devices.
 
 ## Studio
 
@@ -12,7 +14,15 @@ Sign in at `/admin`. **Save draft** keeps edits private. **Preview** checks them
 - **Projects** controls order, text, media, technology, architecture and links. Featured projects appear on the 3D wall. Standalone case studies have their own address without a place on the wall. Archive removes the project from public view.
 - **Visits** shows aggregate totals when connected. The owner and visitors who opt out do not count.
 
-## Pictures and clock
+## Theme and clock
+
+Use the sun or moon beside the voice button to change the public site. Dark is the starting theme. Light mode uses ivory backgrounds, dark text, forest green controls and a lighter shade behind the words over the room. The choice stays in this browser when local storage is available. The photos, project drawings and 3D scene retain their colours.
+
+The header shows the visitor’s local time in 24-hour format. It updates every second and resynchronises when the tab becomes visible. The 3D wall clock uses the same local time. With reduced motion its second hand is hidden and its other hands move once a minute. At narrow widths the wall can be out of view, so the digital display remains visible.
+
+The theme and clock test checks time progression, agreement with the browser clock, saved preferences and the header at seven widths from 320 to 1440 pixels. See the [phone](release-pictures/light390.png) and [desktop](release-pictures/light1440.png) views in light mode.
+
+## Pictures
 
 The project screenshots, share card, room still and portraits use WebP. Existing JPEG links redirect. The Apple touch icon stays PNG and favicons retain SVG and ICO. Studio requires a WebP encoder for new picture uploads. Existing library items are unchanged.
 
@@ -93,9 +103,15 @@ Local Chrome on this laptop, using a production build. In a six-second animation
 
 The browser policy restricts framing to this origin for Studio previews, prevents object embeds, restricts the base URL, disables camera and geolocation, preserves same-origin microphone use and prevents MIME sniffing. The local pattern check found no matches for common private keys and provider tokens in tracked files. That is not a guarantee. [Credits](CREDITS.md) cover the assets, fonts and speech model.
 
-The GitHub Actions workflow is prepared locally. GitHub rejected the workflow upload because the current authorization lacks workflow scope. Automated checks on GitHub remain pending.
+GitHub Actions runs the [portfolio workflow](.github/workflows/portfolio.yml) on pushes and pull requests. It scans the checkout with Gitleaks, runs the unit tests and divides the browser tests across six jobs. Gitleaks 8.24.3 also found no leaks in the local release snapshot.
 
 ## Launch
+
+The repeat run after the launch caught a case-study scroll failure. A late first paint could leave the opening animation blocking scroll after the camera had arrived. The follow-up stops the scroll lock at camera arrival and checks vertical scrolling before sending a wheel event.
+
+The production domain returned HTTP 200 for the homepage, privacy, sign-in, the guide, counts and all three new case studies. The live clock advanced. The site remembered light mode after a reload and switched back to dark. A signed-out visit to Studio redirected to sign-in. One visitor was counted and one test question reached the database. The question and its count were removed and verified absent. The verification visit remains in the visitor total.
+
+Signing in, publishing and restoring were tested on the connected preview before launch. Production served the restored headline on both the homepage and in the guide. No separate owner session was started on the production domain. The local Chrome run of the theme build had 127 first-pass results and one Wanderly retry. The following commit fixed early typing and passed that check on GitHub.
 
 Supabase quoted $0 per month for the new Mumbai project. The migration created the Studio schema and both storage buckets. A transaction using the server role recorded one visit and one question, then rolled back. A second query confirmed zero rows in both stores. No real user messages were involved.
 
@@ -103,5 +119,11 @@ One confirmed account has Studio owner access. Public sign-ups are disabled. All
 
 The full pre-release run caught a caption delay. The player now updates the sentence and highlight together and checks the audio clock again after a 3D render. Four consecutive Chrome runs passed the original 150 ms limit.
 
-Verify the owner session, draft and publish flow before launch. Confirm a non-owner visit after launch. No live voice call, physical microphone, human voice comparison or updated résumé was available for this review.
+The project wall now responds to keyboard focus that arrives before the room is ready. Four consecutive focus tests passed, followed by all 127 local Chrome tests without retries in 15.2 minutes before the theme update.
+
+Hosted tests on software graphics exposed slow interactions. The room now draws less often on software renderers to leave time for clicks, captions and scrolling. The tradeoff is less fluid 3D animation on those devices. The jar and character follow elapsed time more closely. Menu clicks and guide navigation share a fixed scroll duration. Wanderly reads the current question even when typing starts during page load.
+
+The owner signed in to the connected preview. Messages, Visits, Voice and Mini Harshith loaded. A saved headline survived a reload, appeared in private preview and stayed out of the visitor view until publication. History restored the original. The visitor view and database both confirmed the restoration. The history retains the test and recovery entries.
+
+No live voice call, physical microphone, physical phone, real screen reader, human voice comparison or updated résumé was available for this review.
 

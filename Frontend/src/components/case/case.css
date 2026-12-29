@@ -67,7 +67,9 @@ html[data-covered] main > :not(.room) { opacity: 0; }
 .over.gone { pointer-events: none; }
 .over.gone, .over.gone * { animation: none !important; transition: none !important; }
 .over[data-from="page"], .over[data-from="next"] { background: var(--ink); animation: over-in 0.35s both; }
-.over[data-from="room"] { animation: over-hold 1.4s both; }
+/* The first paint can lag behind the camera timer on a busy device. Never
+   keep the scroll lock once the camera has reached the case study. */
+.over[data-from="room"]:not([data-there]) { animation: over-hold 1.4s both; }
 .over[data-from="room"] .case-bar { animation: over-in 0.4s 0.3s both; }
 .over[data-from="room"] :is(h1, .case-label) { animation: over-up 0.7s 0.45s var(--ease) both; }
 .over[data-from="room"] .case-shot { animation: over-in 0.35s 0.95s both; }

@@ -1,6 +1,6 @@
 # What is left to do
 
-State of 27 December 2026. This page lists every open task for the portfolio, in the order they should be done. What has
+State of 29 December 2026. This page tracks the release and remaining manual checks. What has
 been built and tested so far is in [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 ## Where the project stands
@@ -9,9 +9,9 @@ been built and tested so far is in [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md
 |---|---|
 | The 3D room, Mini Harshith in it, the wall of projects, five case studies with drawings to explore, the guide | **Live** on [my-portifolio-six-tau.vercel.app](https://my-portifolio-six-tau.vercel.app/) (branch `main`) |
 | His AI voice with moving lips, the question jar, the visitor count with its page in the admin, the privacy page | **Live** since 27 December 2026. Counting, the inbox and the admin begin to work once there is a database (task 8) |
-| Three new admin pages: Messages, Mini Harshith (his looks) and Voice | Verified locally. Production connection pending |
+| Messages, Mini Harshith, Voice, themes, the clock and three standalone case studies | Live with the connected database |
 
-See [the release report](FINAL_REPORT.md). The workflow and local evidence remain on this computer. Do not update main until the database is connected.
+See [the release report](FINAL_REPORT.md). GitHub Actions checks every push. The full local test evidence stays on this computer.
 
 ## The tasks
 
@@ -91,7 +91,7 @@ Maarg, Wanderly, AgriChain, GenSathi and the Learning Hub have a full page each:
 
 - [x] Measure Lighthouse and frame rates again. The last numbers are from before the 3D room.
 - [x] Add the security headers that browsers understand, and check that everything still works with them.
-- [ ] Enable the local workflow on GitHub. The current login lacks workflow scope. The local scan found no common secret patterns.
+- [x] Enable the portfolio workflow on GitHub. The local Gitleaks scan also passed.
 - [x] Traverse 35 routes by keyboard in reduced motion and capture accessibility trees. A real screen reader remains untested.
 - [x] Write one list of credits for the free 3D models, textures, fonts and the AI voice.
 - [x] Clean up styles that nothing uses any more.
@@ -102,17 +102,17 @@ Maarg, Wanderly, AgriChain, GenSathi and the Learning Hub have a full page each:
 
 ### 8. Connect the real services
 
-The preview is connected. Verify the owner session on the release candidate before promoting it.
+The preview is connected. The owner verified access on the connected Studio.
 
 - [x] Create the free Mumbai project and apply the Studio migration.
 - [x] Confirm the Supabase user, grant owner rights, disable sign-ups and configure Vercel. The branch preview read counts and stored one test question. The test row and count were removed.
-- [ ] Verify Studio sign-in and owner workflows on the updated branch preview.
-- [x] Put the finished parts live. Done on 27 December 2026. Later work goes live only after another yes.
-- [ ] Try everything once on the real site: a visit is counted, a question arrives, a change is published.
+- [x] Verify Studio sign-in, draft privacy, publication and restoration on the connected preview.
+- [x] Released the tested commit ef5c310 on 29 December 2026.
+- [x] Verified the production visitor count and question delivery. The connected preview published and restored a change. Production served the restored version. A separate production owner session remains untested.
 
 ### 9. Final report
 
-- [x] Write the [release report](FINAL_REPORT.md) with Studio instructions, checks, measurements and pictures. Add production results after launch.
+- [x] Write the [release report](FINAL_REPORT.md) with Studio instructions, checks, measurements, pictures and production results.
 
 ## What only you can do
 

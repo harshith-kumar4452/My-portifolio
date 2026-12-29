@@ -294,6 +294,7 @@ test.describe("a case study", () => {
     expect(await page.locator("main").evaluate((el) => (el as HTMLElement).inert)).toBe(true);
     expect(await page.evaluate(() => !!document.activeElement?.closest(".over"))).toBe(true);
     await expect(page.locator(".over[data-there]")).toBeVisible(); // the camera has arrived
+    await expect(over(page)).toHaveCSS("overflow-y", "auto");
     await page.mouse.move(700, 500);
     await page.mouse.wheel(0, 1500);
     await expect.poll(() => over(page).evaluate((el) => el.scrollTop)).toBeGreaterThan(600);
