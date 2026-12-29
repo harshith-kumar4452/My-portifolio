@@ -1,7 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /** A made-up microphone, so nothing here records anyone. */
-test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"] }, permissions: ["microphone"] });
+test.use({
+  // Adding simulated media must preserve the project's WebGL backend.
+  launchOptions: async ({ launchOptions }, use) => {
+    await use({ ...launchOptions, args: [
+      ...launchOptions.args ?? [],
+      "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required",
+    ] });
+  },
+  permissions: ["microphone"],
+});
 
 const guide = (page: Page) => page.getByRole("complementary", { name: "Mini Harshith, AI guide to this portfolio" });
 const status = (page: Page) => guide(page).locator(".guide-head small");
@@ -46,11 +55,8 @@ async function visit(page: Page, browserSpeech: "works" | "missing" = "works") {
 }
 
 async function open(page: Page) {
-  await expect(async () => {
-    const dock = page.getByRole("button", { name: /^Ask me/ });
-    if (await dock.isVisible()) await dock.click({ timeout: 5000 });
-    await expect(page.getByRole("textbox", { name: "Ask Mini Harshith" })).toBeVisible({ timeout: 2500 });
-  }).toPass({ timeout: 25_000 });
+  await page.getByRole("button", { name: /^Ask me/ }).click({ timeout: 5000 });
+  await expect(page.getByRole("textbox", { name: "Ask Mini Harshith" })).toBeVisible({ timeout: 20_000 });
 }
 
 test("asks before it listens, hears a question and answers it aloud", async ({ page }) => {
