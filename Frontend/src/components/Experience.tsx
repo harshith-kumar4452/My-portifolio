@@ -22,7 +22,10 @@ export function Experience() {
     gsap.ticker.add(tick, false, true); // before the room is drawn
     gsap.ticker.lagSmoothing(0);
     // Lenis measures the way to an element from where it believes the page is, which is one moment late if the browser has just moved it.
-    setScroller((to, offset, instant) => lenis.scrollTo(to as HTMLElement | number, { offset: typeof to === "number" ? offset : offset + scrollY - lenis.animatedScroll, immediate: instant }));
+    setScroller((to, offset, instant) => lenis.scrollTo(to as HTMLElement | number, {
+      offset: typeof to === "number" ? offset : offset + scrollY - lenis.animatedScroll,
+      immediate: instant, duration: 0.85, easing: t => 1 - (1 - t) ** 4,
+    }));
     const line = gsap.fromTo(bar.current, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
     return () => {
       line.scrollTrigger?.kill();

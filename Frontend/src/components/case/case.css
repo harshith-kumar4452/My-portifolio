@@ -1,7 +1,7 @@
 /* A case study. Each project keeps the colour of its light on the wall of the room. */
 .case { --deep: color-mix(in oklab, var(--tint) 78%, #000); display: block; }
 html:has(main .case) .nav { position: absolute; }
-.case-bar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 1.5rem; height: 4.25rem; padding: 0 var(--gutter); background: #101112f2; color: var(--paper); font-weight: 600; }
+.case-bar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 1.5rem; height: 4.25rem; padding: 0 var(--gutter); background: light-dark(#faf8f1f2, #101112f2); color: var(--paper); font-weight: 600; }
 .case-bar ol { display: flex; flex: 1; gap: 1.4rem; overflow-x: auto; scrollbar-width: none; }
 .case-bar :is(li, .back, p) { flex: none; }
 .case-bar p { display: flex; gap: 1.2rem; }
@@ -10,7 +10,7 @@ html:has(main .case) .nav { position: absolute; }
 .case-bar :is(a:hover, [aria-current], .back:hover) { color: var(--lime); }
 .case-bar :focus-visible { outline-offset: -2px; }
 
-.case-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 1.5rem clamp(2rem, 4vw, 4rem); align-content: center; min-height: 100svh; padding: 5.5rem var(--gutter) 3rem; background: radial-gradient(120% 90% at 62% -12%, color-mix(in oklab, var(--tint) 74%, #101112), color-mix(in oklab, var(--tint) 26%, #101112) 52%, #101112); }
+.case-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 1.5rem clamp(2rem, 4vw, 4rem); align-content: center; min-height: 100svh; padding: 5.5rem var(--gutter) 3rem; background: radial-gradient(120% 90% at 62% -12%, color-mix(in oklab, var(--tint) 74%, var(--ink)), color-mix(in oklab, var(--tint) 26%, var(--ink)) 52%, var(--ink)); }
 .over .case-top { min-height: calc(100svh - 4.25rem); padding-top: 1.5rem; }
 .case h1 { grid-column: 1 / -1; margin-left: -0.04em; font-size: clamp(3.6rem, min(12vw, 22svh), 12rem); line-height: 0.95; letter-spacing: -0.055em; }
 .case-label { display: grid; gap: 1.3rem; align-content: start; justify-items: start; }
@@ -48,7 +48,7 @@ html:has(main .case) .nav { position: absolute; }
 .case-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; padding-block: 2rem; }
 .case-shots > :only-child { grid-column: 1 / -1; }
 .case-shots :is(img, video) { width: 100%; height: auto; border-radius: 1rem; }
-.case-next { display: grid; gap: 0.5rem; padding: clamp(3rem, 7vw, 6rem) var(--gutter); background: radial-gradient(120% 130% at 30% -20%, color-mix(in oklab, var(--tint) 80%, #101112), color-mix(in oklab, var(--tint) 24%, #101112) 70%); }
+.case-next { display: grid; gap: 0.5rem; padding: clamp(3rem, 7vw, 6rem) var(--gutter); background: radial-gradient(120% 130% at 30% -20%, color-mix(in oklab, var(--tint) 80%, var(--ink)), color-mix(in oklab, var(--tint) 24%, var(--ink)) 70%); }
 .case-next strong { font-size: clamp(2.6rem, 8vw, 7.5rem); }
 .case-next em { max-width: 46ch; font-style: normal; font-size: 1.15em; }
 .case-next:hover strong { color: var(--lime); }

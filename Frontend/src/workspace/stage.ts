@@ -1,3 +1,4 @@
+import { softwareRendering } from "@/lib/budget";
 import gsap from "gsap";
 import { AgXToneMapping, Color, MathUtils, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer, type AnimationClip, type Object3D } from "three";
 import type { SectionId } from "@/lib/content/schema";
@@ -24,6 +25,7 @@ type Listener = (scene: SceneId) => void;
 
 /** Everything three-dimensional behind the page: the room, Mini Harshith, the camera and the light. */
 export class Stage {
+  private nextDraw = 0;
   person!: Person;
   /** The jar of questions, if the page has them. */
   jar: Jar | null = null;
@@ -91,7 +93,7 @@ export class Stage {
   }
 
   private constructor(private canvas: HTMLCanvasElement, quality: Quality, private still: boolean) {
-    this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    this.renderer = new WebGLRenderer({ canvas, antialias: !softwareRendering(), powerPreference: "high-performance" });
     this.renderer.toneMapping = AgXToneMapping;
     this.renderer.toneMappingExposure = 2.83;
     this.ratio = this.ceiling = Math.min(Math.max(1, devicePixelRatio), quality === "full" ? 2 : 1.5);
@@ -120,7 +122,11 @@ export class Stage {
     if (!this.still && matchMedia("(hover: hover)").matches) { addEventListener("pointermove", move, { passive: true }); this.off.push(() => removeEventListener("pointermove", move)); }
     const lost = () => { this.covered = true; this.onlost?.(); };
     this.canvas.addEventListener("webglcontextlost", lost);
-    const tick = (_: number, ms: number) => { if (!this.covered && !document.hidden && this.page.length) { if (this.still) this.photograph(); else this.frame(Math.min(ms, 100) / 1000); } };
+    const tick = (_: number, ms: number) => {
+      if (this.covered || document.hidden || !this.page.length) return;
+      if (this.still) this.photograph();
+      else this.frame(Math.min(ms, 1000) / 1000);
+    };
     gsap.ticker.add(tick);
     this.off.push(() => gsap.ticker.remove(tick), () => this.canvas.removeEventListener("webglcontextlost", lost));
   }
@@ -242,7 +248,12 @@ export class Stage {
     }
     this.screens?.update(clamp((mood.tinted - 0.12) / 0.6, 0, 1), this.camera, this.size, this.close.k);
     this.pin();
-    this.draw();
+    // Keep the scene, paper and controls moving on wall time even when a
+    // software renderer cannot paint every frame at the native resolution.
+    if (performance.now() >= this.nextDraw) {
+      this.draw();
+      if (softwareRendering()) this.nextDraw = performance.now() + (this.jar?.busy ? 180 : 500);
+    }
     this.adapt(dt);
   }
 

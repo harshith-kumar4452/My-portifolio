@@ -19,7 +19,11 @@ import { draftForPreview, owner } from "@/lib/studio/owner";
 import { linesOf } from "@/lib/voice/lines";
 
 /** Runs before the first paint, so that the page starts with the layout it will keep: held scenes if motion is welcome, a plain page if not. */
-const MOTION = `matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.add("motion")`;
+const MOTION = `matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.add("motion");
+try{if(localStorage.getItem("hk-theme")==="light"){
+document.documentElement.dataset.theme="light";
+document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#faf8f1")
+}}catch{}`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { profile: p } = await getContent();
@@ -41,12 +45,12 @@ export default async function RootLayout({ children, over }: { children: React.R
   const c = visible(await getContent()), { site } = c;
   const previewing = (await draftMode()).isEnabled && !!(await owner());
   return (
-    <html lang="en" className={`${hubot.variable} ${mona.variable}`} style={site.accent === "lime" ? undefined : ({ "--lime": ACCENTS[site.accent] } as CSSProperties)} suppressHydrationWarning>
+    <html lang="en" className={`${hubot.variable} ${mona.variable}`} style={site.accent === "lime" ? undefined : ({ "--studio-accent": ACCENTS[site.accent] } as CSSProperties)} suppressHydrationWarning>
       {/* No <head> of our own: if what is in it arrives a moment late, React 19.3 loses its place there and builds the whole page again. */}
       <body>
         <script dangerouslySetInnerHTML={{ __html: MOTION }} />
         <noscript>
-          <style>{`.reveal{opacity:1!important;transform:none!important}.voice-switch{display:none!important}`}</style>
+          <style>{`.reveal{opacity:1!important;transform:none!important}.voice-switch,.theme-switch{display:none!important}`}</style>
         </noscript>
         <a className="skip" href="#main">Skip to content</a>
         <Experience />

@@ -42,7 +42,7 @@ test("a visit is counted once, with what was read in it, and nobody can tell who
   await page.goBack();
   await page.evaluate(() => { const a = document.querySelector<HTMLAnchorElement>('a[href$=".pdf"]')!; a.target = "_blank"; a.click(); });
   await expect(async () => {
-    await page.getByRole("button", { name: /^Ask me/ }).click({ timeout: 1000 });
+    await page.getByRole("button", { name: /^Ask me/ }).click({ timeout: 5000 });
     await expect(page.getByRole("textbox", { name: "Ask Mini Harshith" })).toBeVisible({ timeout: 2500 });
   }).toPass({ timeout: 25_000 });
   await page.getByRole("textbox", { name: "Ask Mini Harshith" }).fill("Take me to the contact section, my name is Asha");

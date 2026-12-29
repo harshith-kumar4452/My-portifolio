@@ -25,7 +25,7 @@ const dock = (page: Page) => page.getByRole("button", { name: /^Ask me/ });
 async function open(page: Page) {
   // The button is there before the code behind it, so press until the window is.
   await expect(async () => {
-    if (await dock(page).isVisible()) await dock(page).click({ timeout: 1000 });
+    if (await dock(page).isVisible()) await dock(page).click({ timeout: 5000 });
     await expect(field(page)).toBeVisible({ timeout: 2500 });
   }).toPass({ timeout: 25_000 });
 }

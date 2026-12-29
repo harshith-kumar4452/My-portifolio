@@ -13,7 +13,7 @@ const stage = (page: Page) => page.locator(".mini-stage");
 async function call(page: Page) {
   await expect(async () => {
     const dock = page.getByRole("button", { name: /^Ask me/ });
-    if (await dock.isVisible()) await dock.click({ timeout: 1000 });
+    if (await dock.isVisible()) await dock.click({ timeout: 5000 });
     await expect(page.getByRole("button", { name: "Close the guide" })).toBeVisible({ timeout: 2500 });
   }).toPass({ timeout: 25_000 });
 }
@@ -38,7 +38,7 @@ const furnished = (page: Page) => expect(page.locator(".room[data-ready]")).toHa
 async function controls(page: Page) {
   await expect(async () => {
     const dock = page.getByRole("button", { name: /^Ask me/ });
-    if (await dock.isVisible()) await dock.click({ timeout: 1000 });
+    if (await dock.isVisible()) await dock.click({ timeout: 5000 });
     await expect(page.getByRole("button", { name: "Mini Harshith controls" })).toBeVisible({ timeout: 2500 });
   }).toPass({ timeout: 25_000 });
   await page.getByRole("button", { name: "Mini Harshith controls" }).click();

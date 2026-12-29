@@ -1,3 +1,4 @@
+import { softwareRendering } from "@/lib/budget";
 import {
   AnimationMixer, BoxGeometry, CanvasTexture, CircleGeometry, Color, DirectionalLight, Euler, Group, HemisphereLight,
   LoopOnce, LoopRepeat, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, Quaternion, Scene,
@@ -89,7 +90,7 @@ export class Figure {
   private constructor(canvas: HTMLCanvasElement, gltf: GLTF, { ratio, look = LOOK, stage = STAGE }: Options) {
     this.stage = stage;
     this.camera = new PerspectiveCamera(FOV, stage.w / stage.h, 0.5, 60);
-    this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
+    this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: !softwareRendering(), powerPreference: "low-power" });
     this.setRatio(ratio);
     canvas.addEventListener("webglcontextlost", () => this.onlost?.());
 

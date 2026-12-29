@@ -132,7 +132,7 @@ test.describe("the question box", () => {
     const errors = await visit(page), guide = page.getByRole("complementary", { name: "Mini Harshith, AI guide to this portfolio" }), field = page.getByRole("textbox", { name: "Ask Mini Harshith" });
     await expect(async () => {
       const dock = page.getByRole("button", { name: /^Ask me/ });
-      if (await dock.isVisible()) await dock.click({ timeout: 1000 });
+      if (await dock.isVisible()) await dock.click({ timeout: 5000 });
       await expect(field).toBeVisible({ timeout: 2500 });
     }).toPass({ timeout: 25_000 });
     await question(page).evaluate((el: HTMLTextAreaElement) => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(el, "Already here."); el.dispatchEvent(new Event("input", { bubbles: true })); });

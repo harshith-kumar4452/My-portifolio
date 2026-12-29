@@ -1,3 +1,4 @@
+import { softwareRendering } from "@/lib/budget";
 import gsap from "gsap";
 import { front, over } from "@/lib/scroll";
 import { Brain, type Mood, type Pastime } from "./brain";
@@ -99,7 +100,7 @@ export class Director {
   // ------------------------------------------------------------ each frame
 
   private frame = (_: number, ms: number) => {
-    const dt = Math.min(ms / 1000, 0.1);
+    const dt = Math.min(ms / 1000, 1);
     this.now += dt;
     for (const s of [...this.steps]) {
       if (s.signal.aborted) { this.steps.delete(s); s.reject(STOPPED); }
@@ -125,6 +126,7 @@ export class Director {
     this.play();
     // At rest he is drawn thirty times a second, which is plenty for breathing.
     this.spare += dt;
+    if (softwareRendering() && this.spare < 1 / 8) return;
     if (this.brain.mood === "resting" && this.now - this.pointer.at > 0.6 && this.spare < 1 / 32) return;
     this.aim();
     this.figure.drift = { x: (this.pos.x - this.was.x) / this.scale / this.spare, y: (this.was.y - this.pos.y) / this.scale / this.spare };

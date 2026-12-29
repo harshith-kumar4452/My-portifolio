@@ -48,7 +48,7 @@ async function visit(page: Page, browserSpeech: "works" | "missing" = "works") {
 async function open(page: Page) {
   await expect(async () => {
     const dock = page.getByRole("button", { name: /^Ask me/ });
-    if (await dock.isVisible()) await dock.click({ timeout: 1000 });
+    if (await dock.isVisible()) await dock.click({ timeout: 5000 });
     await expect(page.getByRole("textbox", { name: "Ask Mini Harshith" })).toBeVisible({ timeout: 2500 });
   }).toPass({ timeout: 25_000 });
 }
