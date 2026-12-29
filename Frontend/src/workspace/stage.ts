@@ -110,7 +110,10 @@ export class Stage {
     if (show && !this.still) this.screens = new Screens(show, this.world);
     const questions = document.getElementById("questions");
     if (questions) this.jar = new Jar(this.world, this.room.light, questions.dataset.label ?? "");
-    this.spots = [...document.querySelectorAll<HTMLElement>("[data-spot]")].map((el) => { const at = SPOTS[el.dataset.spot as keyof typeof SPOTS]; return { el, at: at ? new Vector3(...at) : null }; });
+    this.spots = [...document.querySelectorAll<HTMLElement>("[data-spot]")].map((el) => {
+      const at = el.dataset.spot === "books" ? bay(0) : SPOTS[el.dataset.spot as keyof typeof SPOTS];
+      return { el, at: at ? new Vector3(...at) : null };
+    });
   }
 
   private phase() { return document.documentElement.dataset.theme === "light" ? 0 : 1; }
