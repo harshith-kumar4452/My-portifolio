@@ -13,7 +13,7 @@ import type { Stage } from "./stage";
 const Cube = dynamic(() => import("@/components/Cube").then((m) => m.Cube), { ssr: false });
 
 /** The room behind the page. It is fetched once the words are on screen, and the page is complete without it. */
-export function Workspace({ guide, look }: { guide: boolean; look: Look }) {
+export function Workspace({ guide, look, groups }: { guide: boolean; look: Look; groups: string[] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const [attempt, again] = useAttempts();
@@ -53,6 +53,8 @@ export function Workspace({ guide, look }: { guide: boolean; look: Look }) {
     <>
       <div className="room" data-ready={ready || undefined} aria-hidden><canvas ref={canvas} key={attempt} /></div>
       <div className="spots">
+        {groups.slice(0,6).map((group,i)=><a key={group} className="spot drawer-hit" data-spot="drawer" data-bay={i} hidden href={"#bay-"+i} aria-label={"Browse "+group} title={"Browse "+group}/>)}
+
         <a className="spot shelf-link" data-spot="books" hidden href="#hobbies" title="Visit the reading shelf" aria-label="Visit the reading shelf" />
         <a className="spot screen-link" data-spot="monitor" hidden href="#work" title="Open projects" aria-label="Open projects on the monitor" />
         <a className="spot paper-link" data-spot="notes" hidden href="#notes" aria-label="Read my desk notes"><span>Think.<br/>Build.</span></a>

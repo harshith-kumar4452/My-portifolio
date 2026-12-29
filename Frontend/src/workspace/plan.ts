@@ -15,6 +15,8 @@ export const WINDOW = { back: -2.5, front: 1.4, low: 0.44, high: 2.68 };
 export const DESK = { x: -2.2, z: -2.72, width: 1.9, depth: 0.78, height: 0.74 };
 /** Where the chair turns, how high it is, and which way it faces: at the desk, before he gets up, to look round at a visitor, and to talk to somebody by the desk. */
 export const SEAT = { x: -2.2, z: -2.02, height: 0.46, desk: Math.PI, out: 0.62, hello: 0.72, talk: 1.16 };
+// The mid-century chair built into the room by the window.
+export const LOUNGE = { x: -3.2, z: 0.12, out: 112 * Math.PI / 180 };
 export const KEYS: V3 = [-2.2, 0.765, -2.47];
 export const SCREENS: V3 = [-2.2, 1.14, -2.9];
 /** Six bays, two across and three down, in the order of the skill groups. */
@@ -60,6 +62,11 @@ export type Station = {
 
 const shot = (eye: V3, at: V3, fov: number, sx = 0, sy = 0): Shot => ({ eye, at, fov, sx, sy });
 
+export const READING: Station = {
+  wide: [shot([-0.68, 1.43, 1.38], [-2.92, .82, .03], 42, .185, 0), shot([-.9, 1.41, 1.27], [-2.91, .8, .02], 42, .185, 0)],
+  tall: [shot([.1, 1.75, 1.48], [-2.94, .88, .01], 53, 0, .18), shot([-.12, 1.65, 1.35], [-2.94, .85, .01], 53, 0, .18)],
+  act: "talk", hour: 1,
+};
 export const HOME: Station = {
   wide: [shot([1.15, 1.72, 2.9], [-1.95, 1.0, -2.2], 37, 0.15, 0.02), shot([0.35, 1.6, 1.5], [-2.0, 1.02, -2.2], 37, 0.15, 0.02)],
   tall: [shot([0.5, 1.66, 2.6], [-2.05, 1.0, -2.2], 46, 0, 0.17), shot([0.0, 1.58, 1.5], [-2.1, 1.02, -2.2], 46, 0, 0.17)],

@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test";
 
-test("the local clock ticks and the theme follows the visitor across pages", async ({ page }) => {
-  await page.addInitScript(() => { if (!localStorage.getItem("hk-theme")) localStorage.setItem("hk-theme", "dark"); });
+test.use({ timezoneId: "Asia/Kolkata" });
+
+test("the room follows local sunrise and sunset across pages without header controls", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("hk-theme","dark"));
+  await page.clock.install({time:new Date("2026-06-10T05:59:30+05:30")});
   await page.goto("/privacy");
-  const time = page.locator(".local-time");
-  await expect(time).toHaveText(/^\d\d:\d\d:\d\d$/);
-  const first = await time.textContent();
-  await expect(time).not.toHaveText(first!);
-  await expect.poll(() => time.evaluate(el => el.textContent === new Date().toLocaleTimeString("en-GB"))).toBe(true);
   const root = page.locator("html");
-  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await expect(root).toHaveAttribute("data-theme","dark");
+  await expect(page.locator(".nav time, .theme-switch")).toHaveCount(0);
+  await page.clock.fastForward(31000);
   await expect(root).toHaveCSS("background-color", "rgb(250, 248, 241)");
   await page.goto("/");
   await expect(root).toHaveAttribute("data-theme", "light");
@@ -24,7 +24,7 @@ test("the local clock ticks and the theme follows the visitor across pages", asy
     });
     expect(fits, `header at ${width}px`).toBe(true);
   }
-  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await page.clock.setSystemTime(new Date("2026-06-10T18:00:00+05:30"));
   await page.reload();
   await expect(root).toHaveCSS("background-color", "rgb(16, 17, 18)");
 });

@@ -54,7 +54,7 @@ export function Shelf({ skills, icons, projects }: Props) {
 
   return (
     <div className="shelf" ref={list}>
-      {groups.map((g) => {
+      {groups.map((g, i) => {
         const own = skills.filter((s) => s.group === g), skill = own.find((s) => s.id === open);
         const seen = new Set<string>();
         const featured = own.filter(s => {
@@ -64,8 +64,8 @@ export function Shelf({ skills, icons, projects }: Props) {
           return true;
         });
         return (
-          <section key={g} className="shelf-group" aria-label={g}>
-            <h3>{g}</h3>
+          <section key={g} id={"bay-"+i} className="shelf-group" aria-label={g}>
+            <h3 data-index={String(i+1).padStart(2,"0")}>{g}</h3>
             <ul>
               {featured.map((s) => (
                 <li key={s.id}>

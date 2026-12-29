@@ -13,10 +13,8 @@
 @keyframes widen {from {opacity:0;transform:scaleX(.16);width:6rem} to {width:min(35rem,94vw)}}
 @keyframes squash {0%{transform:scale(1.35,.6)}55%{transform:scale(.8,1.18)}80%{transform:scale(1.07,.94)}}
 .motion .finder[open]{animation:widen .34s var(--ease)}
-.motion .theme-switch>span {animation:squash .45s both}
 @media(max-width:900px){
  .nav .find-trigger {margin-left:auto;z-index:2}
- .nav .theme-switch {margin-left:0}
  .nav.nav .voice-switch {margin:0}
  .motion .nav nav {scale:.87;transition:scale .32s var(--ease),opacity .22s}
  .motion .nav nav.open {scale:1}
@@ -27,7 +25,7 @@
  .dock{right:.5rem}
  .nav.nav .brand{font-size:.85rem}
  .nav.nav .menu-button{font-size:.9rem;padding:0 .14rem}
- .nav.nav .voice-switch,.nav.nav .theme-switch,.nav.nav .find-trigger{width:2.15rem}
+ .nav.nav .voice-switch,.nav.nav .find-trigger{width:2.15rem}
 
 
 }
@@ -126,3 +124,32 @@
 @keyframes handoff{from{opacity:0;translate:0 6px}}
 @media(max-width:900px){.hobbies .words{width:min(100%,31rem);justify-self:center}.papers button{font-size:.91rem}}
 @media(prefers-reduced-motion:reduce){.bookcase button,.hobby-tabs:before,.papers button,.appreciate svg,.orb,.finder,.btn.solid{transition:none!important}.appreciate i,.appreciate i:after,.loading,.btn[data-send]::before{animation:none!important}}
+
+/* Match the labelled walnut drawers in the room. */
+.stack .shelf{gap:clamp(2rem,6svh,4.5rem);width:100%}
+.stack .shelf-group{width:100%;scroll-margin-top:7rem;min-width:0}
+.stack .shelf-group h3{display:flex;align-items:center;gap:.85rem;font-size:clamp(1.4rem,2vw,2rem)}
+.stack .shelf-group h3:before{content:attr(data-index);font:500 .82rem/1.2 monospace;letter-spacing:.06em;border:1px solid currentColor;border-radius:4px;padding:.2rem .42rem;color:var(--lime)}
+.stack .shelf-group>ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(6rem,30%),1fr));gap:.8rem .2rem;
+  background:linear-gradient(#170f09aa,transparent 50%),repeating-linear-gradient(1deg,#422d20,#503625 3px,#4b3020 5px);
+  border:.38rem solid #895e3a;border-bottom:.65rem solid #986b46;border-radius:.45rem;box-shadow:inset 0 3px 14px #100806bc,0 6px 0 #533117,0 12px 20px #0d080426;
+  margin:.85rem 0 1.2rem;padding:.92rem .4rem .56rem;position:relative}
+.stack .shelf-group>ul:before{content:"";position:absolute;top:0;left:5%;width:90%;height:2px;background:#ffdf9d;box-shadow:0 5px 16px 4px #ffb73555}
+.stack .shelf-group>ul>li{display:grid;place-items:center;min-width:0}
+.stack .shelf-group>ul>li button[data-skill]{color:#fff4dc;font-size:clamp(.75rem,1vw,.92rem);gap:.7rem;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.stack .shelf-group>ul>li button[data-skill]:is(:hover,:focus-visible,[aria-expanded=true]){color:#d9ff98}
+.stack .shelf-group>ul>li button[aria-expanded=true] .orb{outline:2px solid #d9ff98;outline-offset:3px}
+.stack .skill-detail{margin-top:1.3rem}
+.spots .drawer-hit{width:min(25vh,17vw);height:5.8vh;min-height:0;margin:0;translate:-50% -50%;border-radius:.2rem}
+.spots .drawer-hit:is(:hover,:focus-visible){background:#ffe6af18;box-shadow:inset 0 0 0 2px #ffe2a580,0 0 22px #ffcd7059}
+.hobbies .corner-caption{font-size:1.06rem;line-height:1.5;max-width:38ch}
+.hobbies .reading .links{display:flex;flex-wrap:wrap;gap:.6rem}
+.hobbies .reading .btn{font-size:.9rem;padding:.75rem 1rem}
+.hobbies .words{min-width:0}
+@media(max-width:900px){
+  .spots .drawer-hit{width:16svh;height:4svh}
+  .stack .shelf-group{scroll-margin-top:40svh}
+  .stack .shelf-group>ul{padding-inline:.16rem}
+  .stack .shelf-group li .orb{width:3rem}
+  .hobbies .stop{grid-template-columns:minmax(0,1fr)}
+}

@@ -1,5 +1,6 @@
 import { Chess, SQUARES, type Square, type Move } from "chess.js";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { withStage } from "./bus";
 import { budget } from "@/lib/budget";
 import type { Table } from "./table";
 
@@ -46,6 +47,7 @@ export default function Board({active}:{active:boolean}){
   const game=useMemo(()=>{const g=new Chess();history.forEach(m=>g.move(m));return g;},[history]);
   const [table,ready]=useState<Table|null>(null);
   const canvas=useRef<HTMLCanvasElement>(null);
+  useEffect(()=>withStage(stage=>stage.position(game.board().flat())),[game]);
   const waiting=game.turn()==="b"&&!game.isGameOver();
   const moves=pick?game.moves({square:pick,verbose:true}):[];
   useEffect(()=>{

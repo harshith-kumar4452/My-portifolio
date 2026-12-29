@@ -8,11 +8,12 @@ import { loadModel, modelFile } from "@/lib/mini/model";
 import { shadersReady } from "@/lib/shaders-ready";
 import type { Speech } from "@/lib/voice/take";
 import { getFloor } from "./bus";
+import { furnishCorner, type Position } from "./furniture";
 import { Jar } from "./jar";
 import { fovFor, sceneAt, shotAt, whereAt, type Place, type Stretch } from "./journey";
 import type { Mood } from "./light";
 import { Person, SIZE } from "./person";
-import { bay, HOME, SPOTS, STATIONS, type Shot, type Station, type V3 } from "./plan";
+import { bay, HOME, READING, SPOTS, STATIONS, type Shot, type Station, type V3 } from "./plan";
 import { furnish, type Room } from "./room";
 import { SCREEN } from "./rail";
 import { Screens } from "./screens";
@@ -20,7 +21,7 @@ import { Screens } from "./screens";
 const { damp, clamp } = MathUtils;
 /** Turned to the long wall, where the projects hang. */
 const TO_WALL = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -Math.PI / 2);
-export type SceneId = SectionId | "home";
+export type SceneId = SectionId | "home" | "hobbies";
 type Listener = (scene: SceneId) => void;
 
 /** Everything three-dimensional behind the page: the room, Mini Harshith, the camera and the light. */
@@ -42,11 +43,13 @@ export class Stage {
   private world = new Scene();
   private camera = new PerspectiveCamera(40, 1, 0.05, 120);
   private room!: Room;
+  private corner!: ReturnType<typeof furnishCorner>;
+  reading(color: string | null) { this.corner.reading(color); this.stale = true; }
+  position(board: Position) { this.corner.game(board); this.stale = true; }
   private paintHim!: ReturnType<Room["dress"]>;
   private screens: Screens | null = null;
   /** The buttons in the room, and where they are. Without a place it is the one above his head. */
   private spots: { el: HTMLElement; at: Vector3 | null }[] = [];
-  private stackIndex = -1;
   private page: Stretch[] = [];
   private ids: SceneId[] = [];
   private stations: Station[] = [];
@@ -103,6 +106,7 @@ export class Stage {
   }
 
   private fill(model: Object3D, clips: AnimationClip[]) {
+    this.corner = furnishCorner(this.world, this.room.light);
     this.person = new Person(model, clips, this.room.chair);
     this.paintHim = this.room.dress(model);
     this.world.add(model);
@@ -111,7 +115,8 @@ export class Stage {
     const questions = document.getElementById("questions");
     if (questions) this.jar = new Jar(this.world, this.room.light, questions.dataset.label ?? "");
     this.spots = [...document.querySelectorAll<HTMLElement>("[data-spot]")].map((el) => {
-      const at = el.dataset.spot === "books" ? bay(0) : SPOTS[el.dataset.spot as keyof typeof SPOTS];
+      const at = el.dataset.spot === "books" ? bay(0) : el.dataset.spot === "drawer" ? bay(Number(el.dataset.bay)) : SPOTS[el.dataset.spot as keyof typeof SPOTS];
+      if (at && el.dataset.spot === "drawer") return { el, at: new Vector3(at[0], at[1]-.183, at[2]+.22) };
       return { el, at: at ? new Vector3(...at) : null };
     });
   }
@@ -184,9 +189,8 @@ export class Stage {
     const { clientWidth: w, clientHeight: h } = this.canvas;
     if (w && h && (w !== this.size.w || h !== this.size.h)) { this.size = { w, h }; this.resize(); }
     const parts = [...document.querySelectorAll<HTMLElement>("[data-scene]")];
-    this.stackIndex = parts.findIndex(el => el.id === "stack");
-    this.ids = parts.map((el) => el.dataset.scene === "hobbies" ? "stack" : el.dataset.scene as SceneId);
-    this.stations = this.ids.map((id) => (id === "home" ? HOME : STATIONS[id]));
+    this.ids = parts.map((el) => el.dataset.scene as SceneId);
+    this.stations = this.ids.map((id) => (id === "home" ? HOME : id === "hobbies" ? READING : STATIONS[id]));
     this.page = parts.map((el) => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, height: r.height }; });
     this.stale = true;
   }
@@ -199,7 +203,7 @@ export class Stage {
   private get tall() { return this.size.w / this.size.h < 1; }
   private goal() {
     const s = this.stations[this.index] ?? HOME;
-    return { mark: (this.tall && s.markTall) || s.mark, act: s.act, hello: s.hello, show: s.show ?? (this.ids[this.index] === "stack" ? this.shown : s.act === "present" ? ([4.2, 1.35, 1.5] as V3) : null) };
+    return { lounge: s === READING, mark: (this.tall && s.markTall) || s.mark, act: s.act, hello: s.hello, show: s.show ?? (this.ids[this.index] === "stack" ? this.shown : s.act === "present" ? ([4.2, 1.35, 1.5] as V3) : null) };
   }
 
   /** One still picture for each scene. Only the minute clock needs a refresh between scenes. */
@@ -251,7 +255,7 @@ export class Stage {
     this.camera.updateMatrixWorld();
     this.jar?.update(dt, this.camera, this.size);
     if (this.person.model.visible) {
-      this.person.watching = this.jar?.busy ? this.jar.focus : null;
+      this.person.watching = this.jar?.busy ? this.jar.focus : this.scene === "hobbies" && this.person.seated ? this.corner.focus : null;
       // Nobody waits for someone to cross a room they cannot see.
       if (!this.person.there && !this.sees(this.person.position)) this.person.hasten();
       this.person.speak(this.speech?.() ?? null);
@@ -273,6 +277,8 @@ export class Stage {
     light.around(x, z);
     light.feet(0, chair.position.x, chair.position.z, 0.36, 0.5);
     light.feet(1, x, z, 0.3, !this.person.model.visible ? 0 : this.person.seated ? 0.3 : 0.62);
+    this.corner.draw(this.mood.hour, this.mood.bay, this.scene === "hobbies", this.scene === "stack");
+    this.canvas.dataset.seat = this.scene === "hobbies" && this.person.there ? "window" : "";
     light.cast(this.world, x, z);
     this.renderer.render(this.world, this.camera);
     this.afterDraw?.();
@@ -321,8 +327,8 @@ export class Stage {
     for (const { el, at } of this.spots) {
       const v = (at ? this.v.copy(at) : this.v.set(x, person.top + 0.13, z)).project(this.camera);
       const behind = at ? here && Math.abs(v.x - mid) < wide && v.y < top && Math.hypot(at.x - eye.x, at.z - eye.z) > far : !here;
-      const available = el.dataset.spot === "books"
-        ? this.scene === "stack" && this.index === this.stackIndex
+      const available = el.dataset.spot === "books" || el.dataset.spot === "drawer"
+        ? this.scene === "stack"
         : near && (el.dataset.spot !== "monitor" || !!document.getElementById("work"));
       const on = available && !behind && v.z < 1 && Math.abs(v.x) < 0.96 && Math.abs(v.y) < 0.9;
       if (on) el.style.transform = `translate(${((v.x * 0.5 + 0.5) * this.size.w).toFixed(1)}px, ${((0.5 - v.y * 0.5) * this.size.h).toFixed(1)}px)`;
@@ -350,6 +356,7 @@ export class Stage {
     this.watch.disconnect();
     this.screens?.dispose();
     this.jar?.dispose();
+    this.corner?.dispose();
     this.person?.dispose();
     this.room?.dispose();
     this.renderer.dispose();

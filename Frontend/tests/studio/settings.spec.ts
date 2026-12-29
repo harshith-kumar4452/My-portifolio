@@ -9,6 +9,7 @@ test("sections move, hide and change their colour", async ({ desk, visitor, requ
   await expect(row("Experience").locator("summary")).toContainText("Hidden");
   await desk.getByRole("radio", { name: "Sky" }).check({ force: true });
   await publish(desk);
+  await visitor.clock.install({time:new Date("2026-06-10T23:00:00")});
   await visitor.goto("/");
   const order = await visitor.locator("main > section").evaluateAll((all) => all.map((s) => s.id));
   expect(order.indexOf("stack")).toBeGreaterThan(order.indexOf("education"));
@@ -17,9 +18,10 @@ test("sections move, hide and change their colour", async ({ desk, visitor, requ
   await expect(visitor.locator(".nav")).not.toContainText("Experience");
   const root = visitor.locator("html");
   expect(await root.evaluate(e => getComputedStyle(e).getPropertyValue("--studio-accent").trim())).toBe("#8fcfff");
-  if (await root.getAttribute("data-theme") === "light") await visitor.getByRole("button", { name: "Switch to dark mode" }).click();
+  await expect(root).toHaveAttribute("data-theme","dark");
   expect(await root.evaluate(e => getComputedStyle(e).getPropertyValue("--lime").trim())).toBe("#8fcfff");
-  await visitor.getByRole("button", { name: "Switch to light mode" }).click();
+  await visitor.clock.fastForward(7 * 3600 * 1000);
+  await expect(root).toHaveAttribute("data-theme","light");
   expect(await root.evaluate(e => getComputedStyle(e).getPropertyValue("--lime").trim())).toContain("color-mix(in oklab, #8fcfff");
   expect((await known(request)).sections.map((s: { id: string }) => s.id)).not.toContain("leadership");
 

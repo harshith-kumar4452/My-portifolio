@@ -22,11 +22,22 @@ import { linesOf } from "@/lib/voice/lines";
 
 /** Runs before the first paint, so that the page starts with the layout it will keep: held scenes if motion is welcome, a plain page if not. */
 const MOTION = `matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.add("motion");
-{let pick,h=new Date().getHours();try{pick=localStorage.getItem("hk-theme")}catch{}
-if(pick==="light"||pick!=="dark"&&h>=6&&h<18){
-document.documentElement.dataset.theme="light";
-document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#faf8f1")
-}}`;
+(()=>{
+  let timer;
+  function daylight(){
+    clearTimeout(timer);
+    const now=new Date(), hour=now.getHours(), light=hour>=6 && hour<18;
+    const next=new Date(now);
+    next.setHours(hour<6?6:light?18:30,0,0,0);
+    document.documentElement.dataset.theme=light?"light":"dark";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",light?"#faf8f1":"#101112");
+    timer=setTimeout(daylight,Math.max(1,next-now));
+  }
+  daylight();
+  document.addEventListener("visibilitychange",daylight);
+  window.addEventListener("pageshow",daylight);
+  window.addEventListener("focus",daylight);
+})();`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { profile: p } = await getContent();
@@ -53,7 +64,7 @@ export default async function RootLayout({ children, over }: { children: React.R
       <body>
         <script dangerouslySetInnerHTML={{ __html: MOTION }} />
         <noscript>
-          <style>{`.reveal{opacity:1!important;transform:none!important}.voice-switch,.theme-switch{display:none!important}`}</style>
+          <style>{`.reveal{opacity:1!important;transform:none!important}.voice-switch,.find-trigger{display:none!important}`}</style>
         </noscript>
         <Link className="skip" href="#main">Skip to content</Link>
         <Experience />

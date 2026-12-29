@@ -6,7 +6,7 @@ import { CHAIR, CLIPS, SPEED, type ClipName } from "@/lib/mini/clips";
 import { Face, shape, type FaceName } from "@/lib/mini/face";
 import { PROPS, wardrobe, type Look } from "@/lib/mini/look";
 import type { Speech } from "@/lib/voice/take";
-import { SCREENS, SEAT, type Act, type Mark, type V3 } from "./plan";
+import { LOUNGE, SCREENS, SEAT, type Act, type Mark, type V3 } from "./plan";
 import { turnBy, Walker } from "./walker";
 
 const { clamp, damp, smoothstep } = MathUtils;
@@ -22,7 +22,7 @@ const GUIDED = ["Chest", "Neck", "Head", "ArmL", "ArmR", "ElbowL", "ElbowR"];
 const PASTIMES: ClipName[] = ["nod", "think", "watch", "nod", "stretch"];
 
 /** Where he should be and what he should do there. No mark means at his desk. */
-export type Goal = { mark?: Mark; act: Act; /** What he shows or presents. */ show?: V3 | null; /** What he does once when he gets there. */ hello?: ClipName };
+export type Goal = { lounge?: boolean; mark?: Mark; act: Act; /** What he shows or presents. */ show?: V3 | null; /** What he does once when he gets there. */ hello?: ClipName };
 type Part = "legs" | "body";
 type Layer = { now: AnimationAction | null; name: ClipName | null };
 
@@ -50,6 +50,9 @@ export class Person {
   private time = 0;
   /** The way he and his chair face while he sits. */
   private seat = SEAT.desk;
+  private atWindow = false;
+  private get chairSite() { return this.atWindow ? LOUNGE : SEAT; }
+  private get leaving() { return !!this.goal.mark || this.atWindow !== !!this.goal.lounge; }
   private look = new Vector3(...SCREENS);
   private eyes = { yaw: 0, pitch: 0 };
   private glance = { at: 3, x: 0, y: 0 };
@@ -95,7 +98,7 @@ export class Person {
   }
 
   /** Whether he is where he was sent. */
-  get there() { return this.pose === (this.goal.mark ? "standing" : "seated") && (this.pose === "seated" || this.walker.left < 0.3); }
+  get there() { return (this.pose !== "seated" || !this.leaving) && this.pose === (this.goal.mark ? "standing" : "seated") && (this.pose === "seated" || this.walker.left < 0.3); }
   get seated() { return this.pose === "seated"; }
   get position() { return this.model.position; }
   /** The height of the top of his hair, and how far he reaches to either side, in metres. */
@@ -134,6 +137,7 @@ export class Person {
     this.goal = goal;
     this.hands = { name: null, until: 0, next: 0, met: false };
     if (goal.mark) { this.pose = "standing"; this.walker.place(goal.mark); this.both("idle", 0); return; }
+    this.atWindow = !!goal.lounge;
     this.visitor = { at: this.time + 2.4, until: still ? Infinity : 0 };
     this.pose = "seated";
     this.sit(this.facing());
@@ -151,13 +155,16 @@ export class Person {
 
   /** At his keys, and not looking round at somebody. */
   private get busy() { return !this.goal.mark && this.goal.act === "type" && !this.talking && this.time >= this.visitor.until; }
-  private facing() { return this.goal.mark ? SEAT.out : this.busy ? SEAT.desk : this.goal.act === "type" ? SEAT.hello : SEAT.talk; }
-  private front(): Mark { const far = FORE + CHAIR.slide * SIZE; return { x: SEAT.x + Math.sin(SEAT.out) * far, z: SEAT.z + Math.cos(SEAT.out) * far, yaw: SEAT.out }; }
+  private facing() { return this.atWindow || this.leaving ? this.chairSite.out : this.busy ? SEAT.desk : this.goal.act === "type" ? SEAT.hello : SEAT.talk; }
+  private front(site = this.chairSite): Mark {
+    const far = FORE + CHAIR.slide * SIZE;
+    return { x: site.x + Math.sin(site.out) * far, z: site.z + Math.cos(site.out) * far, yaw: site.out };
+  }
   /** Turns him about the axis of the chair, not about his own feet. `ahead` is how far he has moved off the seat. */
   private sit(yaw: number, ahead = 0) {
     this.seat = yaw;
     const far = FORE + ahead * CHAIR.slide * SIZE;
-    this.model.position.set(SEAT.x + Math.sin(yaw) * far, 0, SEAT.z + Math.cos(yaw) * far);
+    this.model.position.set(this.chairSite.x + Math.sin(yaw) * far, 0, this.chairSite.z + Math.cos(yaw) * far);
     this.model.rotation.y = yaw;
   }
 
@@ -185,8 +192,8 @@ export class Person {
     this.mixer.update(dt);
     this.clean.forEach((q, bone) => q.copy(bone.quaternion));
     this.bones.get("Head")?.scale.setScalar(this.head);
-    if (this.pose === "rising") this.sit(SEAT.out, smoothstep(this.done, ...CHAIR.rise));
-    if (this.pose === "sitting") this.sit(SEAT.out, 1 - smoothstep(this.done, ...CHAIR.settle));
+    if (this.pose === "rising") this.sit(this.chairSite.out, smoothstep(this.done, ...CHAIR.rise));
+    if (this.pose === "sitting") this.sit(this.chairSite.out, 1 - smoothstep(this.done, ...CHAIR.settle));
     this.model.updateMatrixWorld(true);
     this.attend(dt, eye);
     this.point(dt);
@@ -206,8 +213,8 @@ export class Person {
         this.play("legs", "chair", 0.3);
         this.play("body", (turned && !goal.mark && this.occupied()) || "chair", 0.35);
       }
-      if (goal.mark && Math.abs(off) < 0.09) { this.pose = "rising"; this.both("rise", 0.16); }
-      if (chair) { chair.position.set(SEAT.x, 0, SEAT.z); chair.rotation.y = this.seat; }
+      if (this.leaving && Math.abs(off) < 0.09) { this.pose = "rising"; this.both("rise", 0.16); }
+      if (chair && !this.atWindow) { chair.position.set(SEAT.x, 0, SEAT.z); chair.rotation.y = this.seat; }
       return;
     }
     if (this.pose === "rising") {
@@ -223,11 +230,11 @@ export class Person {
       return;
     }
     // On his feet. He jogs when it is far.
-    if (!goal.mark) walker.to(this.front());
+    if (!goal.mark) walker.to(this.front(goal.lounge ? LOUNGE : SEAT));
     walker.step(dt, walker.left > 2.6 ? 1.5 : 1.08);
     this.model.position.set(walker.x, 0, walker.z);
     this.model.rotation.y = walker.yaw;
-    if (!goal.mark && walker.arrived) { this.pose = "sitting"; this.both("settle", 0.2); return; }
+    if (!goal.mark && walker.arrived) { this.atWindow = !!goal.lounge; this.pose = "sitting"; this.both("settle", 0.2); return; }
     const pace = walker.speed / SIZE, gait: ClipName = pace > 1.35 ? "run" : pace > 0.75 ? "stride" : "walk";
     const doing = walker.left < 0.4 && this.occupied();
     if (pace > 0.1) { const rate = clamp(pace / SPEED[gait as keyof typeof SPEED], 0.6, 1.5); this.play("legs", gait, 0.22, rate); this.play("body", doing || gait, 0.3, doing ? 1 : rate); }
@@ -261,7 +268,7 @@ export class Person {
 
   /** The chair rolls back a little as he gets up, and comes forward again when he sits down. */
   private push(t: number) {
-    if (!this.chair) return;
+    if (!this.chair || this.atWindow) return;
     const by = smoothstep(t, 0.15, 0.95) * 0.22;
     this.chair.position.set(SEAT.x - Math.sin(SEAT.out) * by, 0, SEAT.z - Math.cos(SEAT.out) * by);
     this.chair.rotation.y = SEAT.out;

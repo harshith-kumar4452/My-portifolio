@@ -84,12 +84,7 @@ p { text-wrap: pretty; }
 /* Navigation */
 .identity { position: relative; display: grid; align-content: center; z-index: 2; }
 .identity .brand { padding: 0; }
-.local-time { font: 500 0.75rem/1.25 var(--font-mona), sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .09em; color: var(--muted); min-height: .94rem; }
-.theme-switch { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; border-radius: 50%; cursor: pointer; position: relative; z-index: 2; }
-.theme-switch:hover { background: light-dark(#15231d14, #f4f2ed1a); }
-:root:not([data-theme="light"]) .theme-switch > span:last-child, [data-theme="light"] .theme-switch > span:first-child { display: none; }
 @media (max-width: 900px) {
-  .theme-switch { margin-left: auto; }
   .nav .voice-switch { margin-left: 0; }
 }
 @media (min-width: 901px) and (max-width: 1100px) {
