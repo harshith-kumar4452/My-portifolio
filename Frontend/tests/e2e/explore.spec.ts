@@ -267,6 +267,10 @@ test.describe("a case study", () => {
   async function open(page: Page) {
     await expect(room(page)).toBeVisible(drawn);
     await jump(page, ".show", "start");
+    return clickMaarg(page);
+  }
+
+  async function clickMaarg(page: Page) {
     await expect(page.locator(".show-rail > [data-now] h3")).toHaveText("Maarg");
     const target = page.getByRole("link", { name: "Read the Maarg case study" });
     // Wait for the wall to finish moving under the pointer, including slow GPU starts.
@@ -291,7 +295,8 @@ test.describe("a case study", () => {
     await expect(room(page)).toBeVisible(drawn);
     await page.getByRole("link", { name: "See my projects" }).click();
     await expect(page).toHaveURL(/#work$/);
-    await page.getByRole("link", { name: "Read the Maarg case study" }).click();
+    await expect.poll(async () => Math.abs((await page.locator("#work").boundingBox())!.y)).toBeLessThan(3);
+    await clickMaarg(page);
     const back = page.getByRole("button", { name: "Back to the room" });
     await expect(back).toBeVisible({ timeout: 15000 });
     await back.click();

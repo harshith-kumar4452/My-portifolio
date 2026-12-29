@@ -107,6 +107,8 @@ GitHub Actions runs the [portfolio workflow](.github/workflows/portfolio.yml) on
 
 ## Launch
 
+The routing update passed all eight [hosted checks](https://github.com/harshith-kumar4452/My-portifolio/actions/runs/52456590703), including 129 browser tests with seven retries. On repeated local runs Playwright’s automatic scrolling sometimes moved the project out of view before the click. The test now verifies that the section is aligned, waits for the link to settle under the pointer, and clicks its visible centre. Four consecutive local runs returned to the project wall with the overlay closed and page controls active.
+
 The scroll fix passed six local checks and all eight [follow-up jobs](https://github.com/harshith-kumar4452/My-portifolio/actions/runs/52454799828). The production overlay scrolled 428 pixels with Page Down. A separate live check through **See my projects** revealed that the browser could return to the right address with the overlay still open. The same path failed in local Chrome. The homepage jump and the two links to the main content now use the site router. A regression test checks that the overlay closes and the page becomes interactive again.
 
 The guide opened on the live domain. Contact delivery passed in the isolated test inbox. The production contact form was cleared without submission.
