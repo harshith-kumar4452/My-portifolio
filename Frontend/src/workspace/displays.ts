@@ -101,7 +101,7 @@ uniform sampler2D tPicture; uniform float uTime, uPower; uniform vec2 uCaret;
 ${COMMON}
 void main() {
   vec3 n = normalize(vNormal), v = normalize(cameraPosition - vWorld);
-  vec3 c = texture2D(tPicture, vUv).rgb * uPower;
+  vec3 c = texture2D(tPicture, vUv, -0.45).rgb * uPower;
   // A blinking caret where he is writing.
   vec2 q = (vUv - uCaret) * vec2(160.0, 34.0);
   if (uCaret.x > 0.0 && abs(q.x) < 0.5 && abs(q.y) < 0.5 && fract(uTime * 0.9) < 0.55) c = vec3(0.77, 0.95, 0.4) * uPower;

@@ -77,7 +77,7 @@ export function furnishCorner(world: Scene, light: Light) {
     const c=label.getContext("2d")!;
     c.fillStyle="#24262b";c.fillRect(0,0,640,132);
     c.strokeStyle="#a68c5a";c.lineWidth=3;c.strokeRect(5,5,630,122);
-    c.fillStyle="#ffedcf";c.font="bold 36px sans-serif";c.textBaseline="middle";
+    c.fillStyle="#ffedcf";c.font="bold 40px sans-serif";c.textBaseline="middle";
     c.fillText(section.querySelector("h3")!.innerText,25,66,230);
     const logos=section.querySelectorAll<SVGElement>(".orb svg[data-brand]");
     logos.forEach((svg,j)=>{
@@ -91,6 +91,12 @@ export function furnishCorner(world: Scene, light: Light) {
     });
     const map=new CanvasTexture(label);map.colorSpace=SRGBColorSpace;map.anisotropy=8;
     const enamel=new MeshBasicMaterial({map,toneMapped:false});
+    // Keep strokes legible between mip levels while retaining filtering during camera moves.
+    enamel.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <map_fragment>", "diffuseColor *= texture2D(map, vMapUv, -0.65);",
+      );
+    };
     inlays.push(enamel);
     const plate=new Mesh(face,enamel);plate.scale.set(1,.208,1);plate.position.z=.052;drawer.add(plate);
   });
