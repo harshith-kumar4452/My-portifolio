@@ -37,6 +37,7 @@ export function Finder({ entries }: { entries: Entry[] }) {
     <dialog ref={box} aria-label="Search portfolio" className="finder" data-lenis-prevent
       onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===e.currentTarget)close();}}
       onKeyDown={e=>{
+        if (e.key==="Escape") { e.preventDefault(); close(); return; }
         const list = Array.from(box.current!.querySelectorAll("a"));
         const i = list.findIndex(el=>el===document.activeElement);
         if(e.key==="Enter" && e.target instanceof HTMLInputElement) { e.preventDefault(); list[0]?.click(); return; }

@@ -44,7 +44,17 @@ export function Experience() {
     addEventListener("pointermove",move,{passive:true});
     document.addEventListener("pointerleave",release);
     const travel = { duration: 0.85, easing: (t: number) => 1 - (1 - t) ** 4 };
-    const lenis = new Lenis({ anchors: travel });
+    const lenis = new Lenis({ anchors: {
+      ...travel,
+      onComplete: (scroll) => {
+        // Recheck once after a jump. A wrapping skill label or late font can move
+        // the destination by a few pixels while the camera is travelling.
+        const target = document.getElementById(location.hash.slice(1));
+        if (!target?.matches("[data-scene]") || document.querySelector("[data-scroller]")) return;
+        const delta = target.getBoundingClientRect().top;
+        if (Math.abs(delta) > 1 && Math.abs(delta) < 32) scroll.scrollTo(scrollY + delta, { immediate: true });
+      },
+    } });
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick, false, true); // before the room is drawn

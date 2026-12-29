@@ -34,6 +34,10 @@ test("search, skills, shelf, notes and appreciation work on a narrow phone",asyn
   await page.goto("/");
   await page.locator(".find-trigger").click();
   const input=page.getByRole("searchbox");
+  await input.fill("machine");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".finder")).not.toBeVisible();
+  await page.locator(".find-trigger").click();
   await input.fill("python");
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Enter");
