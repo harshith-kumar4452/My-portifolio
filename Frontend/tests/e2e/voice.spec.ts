@@ -3,9 +3,9 @@ import { expect, test, type Page } from "@playwright/test";
 /** A made-up microphone, so nothing here records anyone. */
 test.use({
   // Adding simulated media must preserve the project's WebGL backend.
-  launchOptions: async ({ launchOptions }, use) => {
-    await use({ ...launchOptions, args: [
-      ...launchOptions.args ?? [],
+  launchOptions: async ({ launchOptions }, provide) => {
+    await provide({ ...launchOptions, args: [
+      ...(launchOptions.args ?? []),
       "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required",
     ] });
   },
