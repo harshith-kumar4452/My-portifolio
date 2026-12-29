@@ -31,7 +31,7 @@ function Reading() {
   </div>;
 }
 
-export function Hobbies() {
+export function Hobbies({ sections }: { sections: string[] }) {
   const [play, game] = useState(false), [loaded, load] = useState(false);
   const [liked, like] = useState(false), [note, pin] = useState(-1);
 
@@ -41,6 +41,7 @@ export function Hobbies() {
     follow(); addEventListener("hashchange",follow);
     return ()=>{cancelAnimationFrame(init);removeEventListener("hashchange",follow);};
   },[]);
+  const visibleNotes = notes.filter(([, , href]) => !href.startsWith("#") || sections.includes(href.slice(1)));
   return <section id="hobbies" data-scene="hobbies" className="scene hobbies" data-side="left">
     <div className="stop"><div className="words">
       <h2>After hours</h2>
@@ -50,8 +51,8 @@ export function Hobbies() {
       </div>
       <div hidden={play} className="corner"><Reading/></div>
       <div hidden={!play} className="corner">{loaded && <Chess active={play}/>}</div>
-      <div id="notes" className="papers">{notes.map(([title],i)=><button key={title} aria-expanded={note===i} onClick={()=>pin(note===i?-1:i)}>{title}</button>)}</div>
-      {note>=0 && <p className="unfold">{notes[note][1]} <a href={notes[note][2]}>Take a look ↗</a></p>}
+      <div id="notes" className="papers">{visibleNotes.map(([title],i)=><button key={title} aria-expanded={note===i} onClick={()=>pin(note===i?-1:i)}>{title}</button>)}</div>
+      {note>=0 && <p className="unfold">{visibleNotes[note][1]} <a href={visibleNotes[note][2]}>Take a look ↗</a></p>}
       <button className="appreciate" aria-pressed={liked} onClick={()=>{
         try {localStorage.setItem("hk-like",liked?"no":"yes");}catch{}
         like(!liked);

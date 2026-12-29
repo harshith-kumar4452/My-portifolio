@@ -1,11 +1,12 @@
 "use client";
 import { Search, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 
 export type Entry = { name: string; type: string; href: string; terms?: string; skill?: string };
 
 export function Finder({ entries }: { entries: Entry[] }) {
+  const interactive = useSyncExternalStore(() => () => {}, () => true, () => false);
   const box = useRef<HTMLDialogElement>(null), trigger = useRef<HTMLButtonElement>(null);
   const [query, setQuery] = useState("");
   const hits = entries.filter(e => query.toLowerCase().trim().split(/\s+/).every(q =>
@@ -32,7 +33,7 @@ export function Finder({ entries }: { entries: Entry[] }) {
     return () => removeEventListener("keydown",key);
   }, []);
   return <>
-    <button type="button" ref={trigger} className="find-trigger" aria-label="Search portfolio" aria-keyshortcuts="/" onClick={show}><Search size={18}/></button>
+    <button type="button" ref={trigger} disabled={!interactive} className="find-trigger" aria-label="Search portfolio" aria-keyshortcuts="/" onClick={show}><Search size={18}/></button>
     <dialog ref={box} aria-label="Search portfolio" className="finder" data-lenis-prevent
       onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===e.currentTarget)close();}}
       onKeyDown={e=>{

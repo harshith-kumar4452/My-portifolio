@@ -31,7 +31,7 @@ export default async function Home() {
         const Part = PARTS[section.id];
         return <Part key={section.id} c={c} section={section} />;
       })}
-      <Hobbies />
+      <Hobbies sections={c.sections.map(s=>s.id)} />
     </>
   );
 }

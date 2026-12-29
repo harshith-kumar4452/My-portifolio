@@ -15,7 +15,12 @@ test("sections move, hide and change their colour", async ({ desk, visitor, requ
   expect(order.indexOf("education")).toBeGreaterThan(-1);
   expect(order).not.toContain("leadership");
   await expect(visitor.locator(".nav")).not.toContainText("Experience");
-  expect(await visitor.locator("html").evaluate((e) => getComputedStyle(e).getPropertyValue("--lime").trim())).toBe("#8fcfff");
+  const root = visitor.locator("html");
+  expect(await root.evaluate(e => getComputedStyle(e).getPropertyValue("--studio-accent").trim())).toBe("#8fcfff");
+  if (await root.getAttribute("data-theme") === "light") await visitor.getByRole("button", { name: "Switch to dark mode" }).click();
+  expect(await root.evaluate(e => getComputedStyle(e).getPropertyValue("--lime").trim())).toBe("#8fcfff");
+  await visitor.getByRole("button", { name: "Switch to light mode" }).click();
+  expect(await root.evaluate(e => getComputedStyle(e).getPropertyValue("--lime").trim())).toContain("color-mix(in oklab, #8fcfff");
   expect((await known(request)).sections.map((s: { id: string }) => s.id)).not.toContain("leadership");
 
   // An empty section cannot be shown by mistake.
