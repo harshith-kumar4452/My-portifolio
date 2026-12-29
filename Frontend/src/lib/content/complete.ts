@@ -16,9 +16,19 @@ function sections(own: Content["sections"] | undefined, base: Content["sections"
  */
 export function complete(raw: unknown, base: Content): Content {
   const r = (raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}) as Partial<Content>;
+  const voice = { ...base.voice, ...r.voice };
+  const guide = { ...base.guide, ...r.guide };
+  const profile = { ...base.profile, ...r.profile };
+  // Upgrade the original published wording without overwriting Studio edits.
+  if (profile.intro === "I’m a Computer Science student specialising in Data Science. I build intelligent applications, explore AI, and develop software products that solve real-world problems.") profile.intro = base.profile.intro;
+  if (voice.lines.leadership?.startsWith("Away from the code, I’m Vice Chair")) {
+    voice.lines = { ...voice.lines, leadership: base.voice.lines.leadership };
+  }
+  guide.fullTour = guide.fullTour.map(t => ({ ...t, say: t.say.replace("he is Vice Chair of CSI SBC", "he served as Vice Chair of CSI SBC") }));
   return {
     ...base, ...r,
-    profile: { ...base.profile, ...r.profile }, guide: { ...base.guide, ...r.guide }, avatar: { ...base.avatar, ...r.avatar }, voice: { ...base.voice, ...r.voice }, site: { ...base.site, ...r.site },
+    leadership: (r.leadership ?? base.leadership).map(l => l.org.includes("CSI SBC") && l.role === "Vice Chair" ? { ...l, role: "Former Vice Chair" } : l),
+    profile, guide, avatar: { ...base.avatar, ...r.avatar }, voice, site: { ...base.site, ...r.site },
     sections: sections(r.sections, base.sections),
     projects: (r.projects ?? base.projects).map((p) => ({
       ...p, aliases: p.aliases ?? [], archived: p.archived ?? false, background: p.background ?? [], features: p.features ?? [], steps: p.steps ?? [], decisions: p.decisions ?? [],

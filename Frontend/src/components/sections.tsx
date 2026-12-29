@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ComponentType, ReactNode } from "react";
 import { Ask } from "@/components/ask/Ask";
 import { ContactForm } from "@/components/ContactForm";
-import { TechIcon } from "@/components/TechIcon";
+import { hasLogo, TechIcon } from "@/components/TechIcon";
 import { VoiceInvite } from "@/components/voice/buttons";
 import { tintOf } from "@/lib/content/case";
 import type { Content, Section, SectionId } from "@/lib/content/schema";
@@ -53,6 +53,7 @@ function About({ c: { profile: p } }: Props) {
         <Image src={p.photo.src} alt={p.photo.alt} width={640} height={853} sizes="96px" />
         <figcaption>This is really me. The one in the room is Mini Harshith.</figcaption>
       </figure>
+      <a className="btn" href="#hobbies">Chess &amp; reading ↓</a>
     </Scene>
   );
 }
@@ -63,7 +64,7 @@ function Stack({ c, section }: Props) {
       <Title section={section} />
       <Shelf
         skills={c.skills}
-        icons={Object.fromEntries(c.skills.map((s) => [s.id, <TechIcon key={s.id} name={s.name} own={s.icon} />]))}
+        icons={Object.fromEntries(c.skills.filter(s => s.icon || hasLogo(s.name)).map((s) => [s.id, <TechIcon key={s.id} name={s.name} own={s.icon} />]))}
         projects={Object.fromEntries(c.projects.map((p) => [p.id, { name: p.name, href: p.featured || p.standalone ? `/projects/${p.id}` : (p.live ?? p.code ?? "/projects") }]))}
       />
     </Scene>

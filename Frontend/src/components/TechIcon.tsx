@@ -5,7 +5,7 @@ import {
   siTailwindcss, siTensorflow, siThreedotjs, siTypescript, siVercel, siVite, siZod,
 } from "simple-icons";
 
-const ICONS: Record<string, { path: string }> = {
+const ICONS: Record<string, { path: string; hex: string }> = {
   Python: siPython, JavaScript: siJavascript, TypeScript: siTypescript, Java: siOpenjdk, C: siC, "C++": siCplusplus,
   "scikit-learn": siScikitlearn, PyTorch: siPytorch, TensorFlow: siTensorflow, LangChain: siLangchain, "Gemini API": siGooglegemini, pandas: siPandas, NumPy: siNumpy,
   React: siReact, "React Native": siReact, "Next.js": siNextdotjs, "Tailwind CSS": siTailwindcss, "Three.js": siThreedotjs, HTML: siHtml5, CSS: siCss,
@@ -26,5 +26,5 @@ export function TechIcon({ name, own }: { name: string; own?: string }) {
   if (own) return <img src={own} alt="" width={20} height={20} crossOrigin="anonymous" />;
   const icon = ICONS[name];
   if (!icon) return null;
-  return <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d={icon.path} fill="currentColor" /></svg>;
+  return <svg data-brand={"#" + icon.hex} viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d={icon.path} fill="var(--mark, currentColor)" style={{ "--brand": "#" + icon.hex } as React.CSSProperties} /></svg>;
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { draftMode } from "next/headers";
 import type { CSSProperties } from "react";
 import "./globals.css";
+import "./details.css";
 import { Counter } from "@/components/Counter";
 import { Footer } from "@/components/Footer";
 import { Experience } from "@/components/Experience";
@@ -21,10 +22,11 @@ import { linesOf } from "@/lib/voice/lines";
 
 /** Runs before the first paint, so that the page starts with the layout it will keep: held scenes if motion is welcome, a plain page if not. */
 const MOTION = `matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.add("motion");
-try{if(localStorage.getItem("hk-theme")==="light"){
+{let pick,h=new Date().getHours();try{pick=localStorage.getItem("hk-theme")}catch{}
+if(pick==="light"||pick!=="dark"&&h>=6&&h<18){
 document.documentElement.dataset.theme="light";
 document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#faf8f1")
-}}catch{}`;
+}}`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { profile: p } = await getContent();
@@ -55,7 +57,13 @@ export default async function RootLayout({ children, over }: { children: React.R
         </noscript>
         <Link className="skip" href="#main">Skip to content</Link>
         <Experience />
-        <Nav items={[{ id: "home", label: "Home" }, ...c.sections.filter((x) => x.menu).map(({ id, label }) => ({ id, label }))]} voice={c.voice.on} />
+        <Nav entries={[
+          { name: "Home", type: "Workspace", href: "/#home" },
+          { name: "Hobbies", type: "Workspace", terms: "chess reading books notes", href: "/#hobbies" },
+          ...c.sections.map(s => ({ name: s.label, type: "Section", terms: s.title, href: "/#" + s.id })),
+          ...c.projects.map(p => ({ name: p.name, type: "Project", terms: p.stack.join(" "), href: p.featured || p.standalone ? "/projects/" + p.id : "/projects" })),
+          ...c.skills.filter(() => c.sections.some(s => s.id === "stack")).map(s => ({ name: s.name, type: s.group, terms: s.aliases.join(" "), skill: s.id, href: "/#tech-" + s.id })),
+        ]} items={[{ id: "home", label: "Home" }, ...c.sections.filter((x) => x.menu).map(({ id, label }) => ({ id, label }))]} voice={c.voice.on} />
         <main id="main">{children}</main>
         <Footer profile={c.profile} visitors={site.counting && site.visitors !== "never" && connected()} />
         {/* A case study that was opened from another page of the site lies over that page. */}

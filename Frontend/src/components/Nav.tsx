@@ -1,5 +1,6 @@
 "use client";
 
+import { Finder, type Entry } from "./Finder";
 import Link from "next/link";
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -37,7 +38,7 @@ function ThemeSwitch() {
   </button>;
 }
 
-export function Nav({ items, voice }: { items: { id: string; label: string }[]; voice: boolean }) {
+export function Nav({ entries, items, voice }: { entries: Entry[]; items: { id: string; label: string }[]; voice: boolean }) {
   const toggle = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
@@ -59,6 +60,8 @@ export function Nav({ items, voice }: { items: { id: string; label: string }[]; 
         toggle.current?.focus();
       }
     };
+    const r = toggle.current!.getBoundingClientRect();
+    document.getElementById("menu")!.style.transformOrigin = (r.left + r.width/2) + "px " + (r.top + r.height/2) + "px";
     const wide = matchMedia("(min-width: 901px)");
     const reset = () => { if (wide.matches) setOpen(false); };
     wide.addEventListener("change", reset);
@@ -86,6 +89,7 @@ export function Nav({ items, voice }: { items: { id: string; label: string }[]; 
           </Link>
         ))}
       </nav>
+      <Finder entries={entries} />
       <ThemeSwitch />
       {voice && <VoiceSwitch />}
     </header>

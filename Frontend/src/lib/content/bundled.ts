@@ -14,7 +14,7 @@ export const BUNDLED: z.input<typeof Content> = {
     name: "Harshith Kumar",
     fullName: "Kakkirala Harshith Kumar",
     headline: "Hey, I’m Harshith Kumar.",
-    intro: "I’m a Computer Science student specialising in Data Science. I build intelligent applications, explore AI, and develop software products that solve real-world problems.",
+    intro: "I’m a Computer Science student specialising in Data Science. I build AI tools for everyday problems, from missing parcels to planning a trip. I served as Vice Chair of CSI SBC at VNR VJIET.",
     description: "Harshith Kumar is a Computer Science student in Hyderabad, specialising in Data Science, who builds AI and full-stack products such as Maarg and Wanderly.",
     roles: ["Software Engineer", "AI & ML Developer", "Full-Stack Developer"],
     location: "Hyderabad, India",
@@ -317,7 +317,7 @@ export const BUNDLED: z.input<typeof Content> = {
   ],
 
   leadership: [
-    { role: "Vice Chair", org: "CSI SBC, VNR VJIET", text: "Leadership, event coordination and technical community engagement." },
+    { role: "Former Vice Chair", org: "CSI SBC, VNR VJIET", text: "Leadership, event coordination and technical community engagement." },
     { role: "Design Team Member", org: "VJ DataQuesters", text: "Design for the college's Data Science community." },
     { role: "Organiser", org: "Navigator", text: "Helped organise the orientation event for juniors." },
   ],
@@ -393,7 +393,7 @@ export const BUNDLED: z.input<typeof Content> = {
       { section: "work", project: "agrichain", say: "AgriChain follows a batch of produce from the farmer to the shelf. Each hand-off is scanned from a QR code, and anyone with that code can read the whole journey." },
       { section: "work", project: "gensathi", say: "GenSathi lets citizens report local problems with a photo and a pin. It warns when the same problem is already open within 150 metres, and before-and-after photos are needed to close a report." },
       { section: "work", project: "learning-hub", say: "Learning Hub is what he studies with himself: more than 40 roadmaps, a coding problem a day, and a mock interviewer that scores every answer on six skills." },
-      { section: "leadership", say: "Away from the code, he is Vice Chair of CSI SBC at VNR VJIET, designs for VJ DataQuesters, and helped organise the orientation for juniors." },
+      { section: "leadership", say: "Away from the code, he served as Vice Chair of CSI SBC at VNR VJIET, designs for VJ DataQuesters, and helped organise the orientation for juniors." },
       { section: "achievements", say: "Three results in five months: first place at CONVERGENCE 2K25, and second at two hackathons." },
       { section: "stack", say: "These are his tools. Pick any one to see which project used it. If there is no public project for it yet, it says so." },
       { section: "education", say: "Two degrees at once: a B.Tech in Computer Science at VNR VJIET, where his CGPA is 9.1, and an online B.S. in Data Science with IIT Madras." },

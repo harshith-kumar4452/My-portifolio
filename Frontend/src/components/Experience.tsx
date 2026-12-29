@@ -18,6 +18,31 @@ export function Experience() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // Native menu links and guide navigation should both reach the exact
     // destination on a fixed timeline, even when the browser drops frames.
+    // Mouse velocity tilts the glass. Touch and keyboard retain steady targets.
+    let current: HTMLElement | null = null, last = 0;
+    function release() {
+      if (!current) return;
+      for (const prop of ["translate","--rx","--ry"]) current.style.removeProperty(prop);
+      current = null;
+    }
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const target = (e.target as HTMLElement).closest<HTMLElement>("button[data-skill],.btn.solid");
+      if (target !== current) release();
+      if (!target) return;
+      current = target;
+      const r = target.getBoundingClientRect(), dt = Math.max(8,e.timeStamp-last);
+      last = e.timeStamp;
+      const clamp = (n:number) => Math.max(-1, Math.min(n,1));
+      const x = (e.clientX-r.left)/r.width-.5, y = (e.clientY-r.top)/r.height-.5;
+      if (target.matches(".btn")) target.style.translate = x*12+"px "+y*8+"px";
+      else {
+        target.style.setProperty("--rx", -22*clamp(y+e.movementY/dt)+"deg");
+        target.style.setProperty("--ry", 26*clamp(x+e.movementX/dt)+"deg");
+      }
+    };
+    addEventListener("pointermove",move,{passive:true});
+    document.addEventListener("pointerleave",release);
     const travel = { duration: 0.85, easing: (t: number) => 1 - (1 - t) ** 4 };
     const lenis = new Lenis({ anchors: travel });
     lenis.on("scroll", ScrollTrigger.update);
@@ -31,6 +56,9 @@ export function Experience() {
     }));
     const line = gsap.fromTo(bar.current, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
     return () => {
+      removeEventListener("pointermove",move);
+      document.removeEventListener("pointerleave",release);
+      release();
       line.scrollTrigger?.kill();
       line.kill();
       setScroller(null);

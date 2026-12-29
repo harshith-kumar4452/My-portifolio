@@ -32,7 +32,7 @@ export const JAR = { x: -3.66, y: 0.462, z: -0.78, radius: 0.15, height: 0.37, n
 export const PAPER = { w: 0.25, h: 0.18 };
 
 /** Things on the desk that can be pressed. He can be too, wherever he is. */
-export const SPOTS = { cube: [-1.41, 0.86, -2.45] } satisfies Record<string, V3>;
+export const SPOTS = { monitor: [-1.878, 1.165, -2.918], notes: [-1.84, 0.715, -2.315], books: [0.035, 1.78, -2.88], cube: [-1.41, 0.86, -2.45] } satisfies Record<string, V3>;
 
 /** One framing. `sx` and `sy` move the subject off centre, in shares of the screen, to leave room for the words. */
 export type Shot = { eye: V3; at: V3; fov: number; sx: number; sy: number };

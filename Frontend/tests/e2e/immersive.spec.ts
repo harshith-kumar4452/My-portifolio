@@ -1,0 +1,77 @@
+import { expect, test, type Page } from "@playwright/test";
+
+test.use({timezoneId:"UTC"});
+
+async function snapshot(page: Page, name: string) {
+  if (process.env.ROOM_SHOTS) await page.screenshot({path:"test-results-evidence/"+name+".png"});
+}
+
+test("time selects lighting and a manual change relights the room",async({page})=>{
+  await page.setViewportSize({width:1280,height:820});
+  await page.clock.install({time:new Date("2026-06-10T12:00:00Z")});
+  await page.goto("/");
+  expect(await page.evaluate(()=>new Date().getHours())).toBeGreaterThanOrEqual(6);
+  await expect(page.locator("html")).toHaveAttribute("data-theme","light");
+  await expect(page.locator(".room[data-ready]")).toBeVisible({timeout:30000});
+  await expect(page.locator(".room canvas")).toHaveCSS("opacity","1",{timeout:10000});
+  await page.waitForTimeout(1700);
+  await snapshot(page,"noon");
+  const clip={x:720,y:200,width:500,height:480};
+  const before=await page.screenshot({clip});
+  await page.locator(".theme-switch").click();
+  await page.waitForTimeout(1900);
+  await snapshot(page,"midnight");
+  expect((await page.screenshot({clip})).equals(before)).toBe(false);
+  await page.evaluate(()=>localStorage.removeItem("hk-theme"));
+  await page.clock.setSystemTime(new Date("2026-06-11T00:00:00Z"));
+  await page.reload();
+  await expect(page.locator(".theme-switch")).toHaveAccessibleName("Switch to light mode");
+});
+
+test("search, skills, shelf, notes and appreciation work on a narrow phone",async({page})=>{
+  await page.setViewportSize({width:360,height:780});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  await page.locator(".find-trigger").click();
+  const input=page.getByRole("searchbox");
+  await input.fill("python");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await expect(page.locator('[data-about="python"]')).toBeVisible();
+  await page.locator('[data-skill="python"]').scrollIntoViewIfNeeded();
+  await snapshot(page,"tools");
+  await page.keyboard.press("/");
+  await input.fill("chess");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#hobbies$/);
+  await expect(page.locator(".finder")).not.toBeVisible();
+  await page.locator(".bookcase button").nth(2).click();
+  await expect(page.getByText("Lewis Carroll",{exact:true}).last()).toBeVisible();
+  await snapshot(page,"books");
+  await page.getByText("Return to shelf").click();
+  await page.locator(".papers button").last().click();
+  await expect(page.locator(".unfold")).toContainText("Former Vice Chair");
+  await page.locator(".appreciate").click();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.reload();
+  await expect(page.locator(".appreciate")).toHaveAttribute("aria-pressed","true");
+});
+
+test("legal moves, computer response, cancelled hold and keyboard reset",async({page})=>{
+  await page.goto("/#hobbies");
+  await page.getByRole("button",{name:"Chess",exact:true}).click();
+  const square=(s:string)=>page.locator('.squares [aria-label^="'+s+'"]');
+  await expect(page.locator(".wood[data-gl=true]")).toBeVisible({timeout:20000});
+  await square("e2").click();
+  await expect(square("e5")).not.toHaveAttribute("data-legal","true");
+  await expect(square("e4")).toHaveAttribute("data-legal","true");
+  await square("e4").click();
+  await expect(page.locator(".moves span")).toContainText("e4 ·");
+  await page.waitForTimeout(500);
+  await snapshot(page,"game");
+  await page.locator(".restart").click();
+  await expect(square("e4")).toHaveAttribute("data-side","w");
+  await page.locator(".restart").press("Enter");
+  await page.locator(".restart").press("Enter");
+  await expect(square("e2")).toHaveAttribute("data-side","w");
+});

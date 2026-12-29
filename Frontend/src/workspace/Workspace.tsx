@@ -53,6 +53,9 @@ export function Workspace({ guide, look }: { guide: boolean; look: Look }) {
     <>
       <div className="room" data-ready={ready || undefined} aria-hidden><canvas ref={canvas} key={attempt} /></div>
       <div className="spots">
+        <a className="spot shelf-link" data-spot="books" hidden href="#hobbies" title="Visit the reading shelf" aria-label="Visit the reading shelf" />
+        <a className="spot screen-link" data-spot="monitor" hidden href="#work" title="Open projects" aria-label="Open projects on the monitor" />
+        <a className="spot paper-link" data-spot="notes" hidden href="#notes" aria-label="Read my desk notes"><span>Think.<br/>Build.</span></a>
         <button type="button" className="spot" data-spot="cube" hidden onClick={() => setCube(true)}><i aria-hidden />Play with the cube</button>
         {guide && <button type="button" className="spot" data-spot="mini" data-ask="" hidden><i aria-hidden />Ask Mini Harshith</button>}
       </div>

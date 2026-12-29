@@ -31,12 +31,12 @@ export function ContactForm({ email, open }: { email: string; open: boolean }) {
   };
 
   return (
-    <form className="contact-form" action="/api/contact" method="post" onSubmit={submit}>
+    <form onInput={() => { if (status.kind === "ok") setStatus({kind:"idle",text:""}); }} className="contact-form" action="/api/contact" method="post" onSubmit={submit}>
       <label>Name<input name="name" required minLength={NAME[0]} maxLength={NAME[1]} autoComplete="name" /></label>
       <label>Email<input name="email" type="email" required maxLength={200} autoComplete="email" /></label>
       <label className="wide">Message<textarea name="message" rows={4} required minLength={MESSAGE[0]} maxLength={MESSAGE[1]} /></label>
       <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <button className="btn solid" aria-disabled={status.kind === "sending"}>Send message</button>
+      <button className="btn solid" data-send={status.kind} aria-busy={status.kind === "sending"} aria-label="Send message" aria-disabled={status.kind === "sending"}>{status.kind === "sending" ? "Sending…" : status.kind === "ok" ? open ? "Sent ✓" : "Open mail app" : status.kind === "err" ? "Try again" : "Send message"}</button>
       <p className={status.kind} role="status">{status.text}{mail && <> It is still here. <a href={mail}>Send it by e-mail</a></>}</p>
     </form>
   );

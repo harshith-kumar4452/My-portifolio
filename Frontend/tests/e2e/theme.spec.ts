@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("the local clock ticks and the theme follows the visitor across pages", async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem("hk-theme")) localStorage.setItem("hk-theme", "dark"); });
   await page.goto("/privacy");
   const time = page.locator(".local-time");
   await expect(time).toHaveText(/^\d\d:\d\d:\d\d$/);
@@ -17,8 +18,8 @@ test("the local clock ticks and the theme follows the visitor across pages", asy
   for (const width of [320, 390, 768, 901, 1024, 1101, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     const fits = await page.locator(".nav").evaluate(nav => {
-      const items = Array.from(nav.children).filter(el => getComputedStyle(el).visibility === "visible")
-        .map(el => el.getBoundingClientRect()).filter(r => r.width).sort((a,b) => a.x - b.x);
+      const items = [...nav.children, ...document.querySelectorAll(".dock")].filter(el => getComputedStyle(el).visibility === "visible")
+        .map(el => el.getBoundingClientRect()).filter(r => r.width && r.top < nav.getBoundingClientRect().bottom).sort((a,b) => a.x - b.x);
       return items.every((r, i) => r.left >= 0 && r.right <= innerWidth && (!i || r.left >= items[i-1].right - 1));
     });
     expect(fits, `header at ${width}px`).toBe(true);

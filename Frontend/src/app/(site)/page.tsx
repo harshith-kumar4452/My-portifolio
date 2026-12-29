@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Hobbies } from "@/workspace/Hobbies";
 import { Hero, PARTS } from "@/components/sections";
 import { getContent, visible } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
@@ -30,6 +31,7 @@ export default async function Home() {
         const Part = PARTS[section.id];
         return <Part key={section.id} c={c} section={section} />;
       })}
+      <Hobbies />
     </>
   );
 }

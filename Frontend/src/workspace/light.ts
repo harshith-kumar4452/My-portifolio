@@ -279,7 +279,7 @@ export class Light {
   private low = new OrthographicCamera(-1.7, 1.7, 1.45, -1.45, 0.1, 9);
   private depth = new MeshDepthMaterial({ side: DoubleSide });
   private dusk = new Color("#ffd2b4");
-  private night = new Color("#8298c8");
+  private night = new Color("#829aff");
   private c = new Color();
   private mean: Uint16Array;
   private rest: Int8Array[];
@@ -337,11 +337,11 @@ export class Light {
 
   /** The state of the evening. The rules are the same as in /workspace/room.py, where the pictures to compare with come from. */
   set({ hour, tint, tinted, bay }: Mood, dt: number) {
-    const g = this.u.uGroup.value, sky = 1 - 0.82 * late(hour, 0, 0.75), c = this.c.copy(this.dusk).lerp(this.night, late(hour, 0.05, 0.6));
+    const g = this.u.uGroup.value, sky = 1 - 0.55 * late(hour, 0, 0.75), c = this.c.copy(this.dusk).lerp(this.night, late(hour, 0.05, 0.6));
     g[0].setScalar((1 - late(hour, 0, 0.42)) ** 1.4);
     g[1].set(c.r * sky, c.g * sky, c.b * sky);
-    g[2].setScalar(0.55 + 0.45 * late(hour, 0, 0.5));
-    g[3].setScalar(1.45 * late(hour, 0.02, 0.4));
+    g[2].setScalar(0.25 + 1.05 * late(hour, 0, 0.5));
+    g[3].set(0.55, 0.75, 1.65).multiplyScalar(0.18 + late(hour, 0.02, 0.4));
     g[4].set(tint.r * tinted, tint.g * tinted, tint.b * tinted);
     this.u.uKey.value.set("#ffe3c4").multiplyScalar(0.16 + 0.1 * late(hour, 0, 0.5));
     const b = this.u.uBays.value, k = 1 - Math.exp(-dt * 5);

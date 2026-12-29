@@ -30,6 +30,17 @@ const planned = (p: Project) => p.plan?.parts.filter((x) => x.planned).map((x) =
  * The whole story of a project. It is a page of its own, and it is also what opens over the room when a project is
  * chosen there (`over`).
  */
+const takeaways: Record<string, string> = {
+  maarg: "A route can save kilometres and still cost more. Pricing delay alongside transport makes that trade-off visible to the dispatcher.",
+  wanderly: "Constrain the places the model can choose before it writes an itinerary. A convincing place name is easy to generate and hard for a traveller to verify.",
+  agrichain: "A permanent record preserves what someone entered. Trust in a shipment still depends on who scanned it at each hand-off.",
+  gensathi: "Two nearby pins can describe different problems. A distance check is useful as a warning while the person filing the report makes the final call.",
+  "learning-hub": "A single interview score hides what to practise. Breaking feedback into skills gives the next study session a purpose.",
+  "knowledge-assistant": "Read the retrieved passages before judging the answer. If the evidence is missing, changing the prompt alone won’t recover it.",
+  "campus-pocket": "A shared academic record needs different views for a parent and a student. Access checks have to follow the record through every request.",
+  "campus-vehicle": "Submitting a form and approving a vehicle are separate decisions. Keeping them separate makes it clear who can change an application’s status.",
+};
+
 export function CaseStudy({ c, id, over = false }: { c: Content; id: string; over?: boolean }) {
   const all = studies(c), i = all.findIndex((x) => x.id === id), p = all[i], n = (i + 1) % all.length, next = all[n];
   const [shot, ...shots] = p.shots, services = relied(p), waiting = planned(p);
@@ -38,7 +49,7 @@ export function CaseStudy({ c, id, over = false }: { c: Content; id: string; ove
   const chapters = ([
     ["overview", "Overview", p.overview], ["problem", "Problem", p.problem], ["approach", "Solution", p.solution],
     ["architecture", "Architecture", p.plan ?? p.diagram], ["demo", "Try the idea", p.demo], ["built-with", "Built with", layers.length + p.stack.length],
-    ["challenges", "Challenges", p.challenges.length], ["decisions", "Decisions", p.decisions.length], ["results", "Status", p.results.length + p.next.length], ["role", "My part", who],
+    ["challenges", "Challenges", p.challenges.length], ["decisions", "Decisions", p.decisions.length], ["results", "Status", p.results.length + p.next.length], ["learning", "Learning", !!takeaways[p.id]], ["role", "My part", who],
   ] as const).filter(([, , there]) => there).map(([at, label]) => ({ id: at, label }));
   const bar = <CaseBar chapters={chapters} name={p.name} live={p.live} code={p.code} over={over} />;
 
@@ -138,6 +149,7 @@ export function CaseStudy({ c, id, over = false }: { c: Content; id: string; ove
             </div>
           </Chapter>
         )}
+        {takeaways[p.id] && <Chapter id="learning" title="What I learned"><p className="lead">{takeaways[p.id]}</p></Chapter>}
         {who && (
           <Chapter id="role" title={mine.length ? "My part" : "What it relies on"}>
             <div className="halves">

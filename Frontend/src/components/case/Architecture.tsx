@@ -169,7 +169,7 @@ export function Architecture({ id, name, plan, wide, tall, code }: { /** Counted
             {drawing(tall, "tall")}
             {plan.parts.map((p) => (
               <button
-                key={p.id} type="button" className="part" style={place(p.id)} data-node={p.id} data-kind={p.kind} data-state={partState(p.id)} data-planned={p.planned || undefined} aria-pressed={chosen === p.id}
+                key={p.id} type="button" className="part" title={p.text} style={place(p.id)} data-node={p.id} data-kind={p.kind} data-state={partState(p.id)} data-planned={p.planned || undefined} aria-pressed={chosen === p.id}
                 onClick={() => choose(chosen === p.id ? null : { part: p.id })} onFocus={(e) => show(e.currentTarget)}
                 onPointerEnter={(e) => { if (e.pointerType === "mouse" && !flow) setOver(p.id); }} onPointerLeave={() => setOver(null)}
               >

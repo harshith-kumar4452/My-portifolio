@@ -9,7 +9,7 @@ import { shadersReady } from "@/lib/shaders-ready";
 import type { Speech } from "@/lib/voice/take";
 import { getFloor } from "./bus";
 import { Jar } from "./jar";
-import { fovFor, hourAt, sceneAt, shotAt, whereAt, type Place, type Stretch } from "./journey";
+import { fovFor, sceneAt, shotAt, whereAt, type Place, type Stretch } from "./journey";
 import type { Mood } from "./light";
 import { Person, SIZE } from "./person";
 import { bay, HOME, SPOTS, STATIONS, type Shot, type Station, type V3 } from "./plan";
@@ -46,6 +46,7 @@ export class Stage {
   private screens: Screens | null = null;
   /** The buttons in the room, and where they are. Without a place it is the one above his head. */
   private spots: { el: HTMLElement; at: Vector3 | null }[] = [];
+  private stackIndex = -1;
   private page: Stretch[] = [];
   private ids: SceneId[] = [];
   private stations: Station[] = [];
@@ -112,7 +113,13 @@ export class Stage {
     this.spots = [...document.querySelectorAll<HTMLElement>("[data-spot]")].map((el) => { const at = SPOTS[el.dataset.spot as keyof typeof SPOTS]; return { el, at: at ? new Vector3(...at) : null }; });
   }
 
+  private phase() { return document.documentElement.dataset.theme === "light" ? 0 : 1; }
+
   private start() {
+    this.mood.hour = this.phase();
+    const theme = new MutationObserver(() => { this.stale = true; });
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    this.off.push(() => theme.disconnect());
     this.measure();
     this.watch.observe(document.body);
     this.watch.observe(this.canvas);
@@ -174,7 +181,8 @@ export class Stage {
     const { clientWidth: w, clientHeight: h } = this.canvas;
     if (w && h && (w !== this.size.w || h !== this.size.h)) { this.size = { w, h }; this.resize(); }
     const parts = [...document.querySelectorAll<HTMLElement>("[data-scene]")];
-    this.ids = parts.map((el) => el.dataset.scene as SceneId);
+    this.stackIndex = parts.findIndex(el => el.id === "stack");
+    this.ids = parts.map((el) => el.dataset.scene === "hobbies" ? "stack" : el.dataset.scene as SceneId);
     this.stations = this.ids.map((id) => (id === "home" ? HOME : STATIONS[id]));
     this.page = parts.map((el) => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, height: r.height }; });
     this.stale = true;
@@ -206,7 +214,7 @@ export class Stage {
     const at = { from: now, to: now, travel: 0, read: 0 };
     this.aim(shotAt(at, this.stations, this.size.w / this.size.h, this.talks ? 1 : 0), this.size.w / this.size.h, 0);
     this.camera.updateMatrixWorld();
-    mood.hour = hourAt(at, this.stations); mood.tint.copy(this.tint); mood.tinted = this.scene === "work" ? 0.35 : 0;
+    mood.hour = this.phase(); mood.tint.copy(this.tint); mood.tinted = this.scene === "work" ? 0.35 : 0;
     this.room.update(1, mood);
     this.person.put(this.goal(), true);
     for (let i = 0; i < 30; i++) this.person.update(0.06, this.camera.position);
@@ -231,7 +239,7 @@ export class Stage {
     this.aim(this.shot!, aspect, dt);
     if (this.close.k && this.lies && this.screens) this.nearer(this.close.k, this.lies, this.screens.hang);
     const { mood } = this;
-    mood.hour = hourAt(this.place, this.stations);
+    mood.hour = damp(mood.hour, this.phase(), 2.5, dt);
     mood.tint.lerp(this.tint, 1 - Math.exp(-dt * 3.2));
     // The wall calms down once the last project has gone by.
     mood.tinted = damp(mood.tinted, this.scene === "work" ? 1 - (this.screens?.past ?? 0) * 0.72 : 0, 2.6, dt);
@@ -310,7 +318,10 @@ export class Stage {
     for (const { el, at } of this.spots) {
       const v = (at ? this.v.copy(at) : this.v.set(x, person.top + 0.13, z)).project(this.camera);
       const behind = at ? here && Math.abs(v.x - mid) < wide && v.y < top && Math.hypot(at.x - eye.x, at.z - eye.z) > far : !here;
-      const on = near && !behind && v.z < 1 && Math.abs(v.x) < 0.96 && Math.abs(v.y) < 0.9;
+      const available = el.dataset.spot === "books"
+        ? this.scene === "stack" && this.index === this.stackIndex
+        : near && (el.dataset.spot !== "monitor" || !!document.getElementById("work"));
+      const on = available && !behind && v.z < 1 && Math.abs(v.x) < 0.96 && Math.abs(v.y) < 0.9;
       if (on) el.style.transform = `translate(${((v.x * 0.5 + 0.5) * this.size.w).toFixed(1)}px, ${((0.5 - v.y * 0.5) * this.size.h).toFixed(1)}px)`;
       if (el.hidden === on) el.hidden = !on;
     }
