@@ -53,7 +53,7 @@ vec3 bumped(vec3 n, vec3 p, vec2 uv, vec2 xy, float k) {
   return normalize((t * xy.x + b * xy.y) * m * k + n * sqrt(max(0.05, 1.0 - dot(xy, xy))));
 }
 vec3 graded(vec3 c) {
-  c = pow(toneMapping(c), vec3(1.16));
+  c = pow(toneMapping(c), vec3(1.105));
   return max(vec3(0.0), mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.1));
 }
 void show(vec3 c, float a) {
@@ -67,7 +67,7 @@ float shaded(vec3 p, float bias) {
   vec3 q = (uShade * vec4(p, 1.0)).xyz;
   if (any(lessThan(q, vec3(0.0))) || any(greaterThan(q, vec3(1.0)))) return 1.0;
   q.z -= bias; float s = 0.0;
-  for (int i = 0; i < 4; i++) s += textureLod(tShade, vec3(q.xy + vec2(i < 2 ? -0.7 : 0.7, i % 2 == 0 ? -0.7 : 0.7) / 640.0, q.z), 0.0);
+  for (int i = 0; i < 4; i++) s += textureLod(tShade, vec3(q.xy + vec2(i < 2 ? -0.7 : 0.7, i % 2 == 0 ? -0.7 : 0.7) / vec2(textureSize(tShade, 0)), q.z), 0.0);
   return s * 0.25;
 }`;
 
@@ -113,6 +113,7 @@ void main() {
 /** Paint, wood, cloth and leaves: anything that keeps its place. */
 const STILL = /* glsl */ `
 varying vec3 vWorld, vNormal; varying vec2 vUv, vLight; varying vec4 vTint;
+uniform vec3 uLamp, uSunWay;
 uniform sampler2D tSun, tSky, tDesk, tRoom, tWash, tColour, tRelief;
 uniform vec3 uTint; uniform vec2 uRough; uniform float uBump; uniform float uBays[6]; uniform vec4 uFeet[4];
 #define REST 0.24
@@ -145,7 +146,18 @@ void main() {
     if (sun.r > REST) { vec3 rest = sun * (REST / sun.r); sun = rest + (sun - rest) * shaded(vWorld, 0.004); }
     sun *= uGroup[0];
   }
-  light = stored(texture2D(tSky, vLight).rgb, uTop[1]) * uGroup[1] + stored(texture2D(tDesk, vLight).rgb, uTop[2]) * uGroup[2];
+  vec3 desk = stored(texture2D(tDesk, vLight).rgb, uTop[2]) * uGroup[2];
+  vec3 sky = stored(texture2D(tSky, vLight).rgb, uTop[1]) * uGroup[1];
+  #ifdef RELIEF
+  // The baked irradiance sees a flat surface. Restore the change in incidence
+  // across grain and plaster, keeping indirect light in the grooves.
+  vec3 delta = m - n;
+  vec3 lamp = normalize(uLamp - vWorld);
+  sun *= 1.0 + clamp(dot(delta, -uSunWay) / max(0.32, dot(n, -uSunWay)), -0.42, 0.42);
+  desk *= 1.0 + clamp(dot(delta, lamp) * 1.35, -0.32, 0.32);
+  sky *= 1.0 + clamp(dot(delta, vec3(-0.64, 0.32, 0.0)), -0.18, 0.18);
+  #endif
+  light = sky + desk;
   if (uGroup[3].r > 0.001) {
     vec3 lamps = stored(texture2D(tRoom, vLight).rgb, uTop[3]) * uGroup[3];
     // The bay being read is brighter than the others.
@@ -278,8 +290,8 @@ export class Light {
   private shade: WebGLRenderTarget;
   private low = new OrthographicCamera(-1.7, 1.7, 1.45, -1.45, 0.1, 9);
   private depth = new MeshDepthMaterial({ side: DoubleSide });
-  private dusk = new Color("#ffd2b4");
-  private night = new Color("#829aff");
+  private dusk = new Color("#fff0df");
+  private night = new Color("#9fbaff");
   private c = new Color();
   private mean: Uint16Array;
   private rest: Int8Array[];
@@ -337,11 +349,11 @@ export class Light {
 
   /** The state of the evening. The rules are the same as in /workspace/room.py, where the pictures to compare with come from. */
   set({ hour, tint, tinted, bay }: Mood, dt: number) {
-    const g = this.u.uGroup.value, sky = 1 - 0.55 * late(hour, 0, 0.75), c = this.c.copy(this.dusk).lerp(this.night, late(hour, 0.05, 0.6));
-    g[0].setScalar((1 - late(hour, 0, 0.42)) ** 1.4);
+    const g = this.u.uGroup.value, sky = 1 - 0.39 * late(hour, 0, 0.75), c = this.c.copy(this.dusk).lerp(this.night, late(hour, 0.05, 0.6));
+    g[0].set(0.82, 0.9, 1.04).multiplyScalar((1 - late(hour, 0, 0.42)) ** 1.4);
     g[1].set(c.r * sky, c.g * sky, c.b * sky);
     g[2].setScalar(0.25 + 1.05 * late(hour, 0, 0.5));
-    g[3].set(0.55, 0.75, 1.65).multiplyScalar(0.18 + late(hour, 0.02, 0.4));
+    g[3].set(0.78, 0.86, 1.41).multiplyScalar(0.18 + late(hour, 0.02, 0.4));
     g[4].set(tint.r * tinted, tint.g * tinted, tint.b * tinted);
     this.u.uKey.value.set("#ffe3c4").multiplyScalar(0.16 + 0.1 * late(hour, 0, 0.5));
     const b = this.u.uBays.value, k = 1 - Math.exp(-dt * 5);

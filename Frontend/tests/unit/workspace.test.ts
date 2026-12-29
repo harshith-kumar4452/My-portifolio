@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { roomResolution } from "@/lib/budget";
 import { SECTIONS } from "@/lib/content/schema";
 import { ease, fovFor, hourAt, sceneAt, shotAt, whereAt, type Stretch } from "@/workspace/journey";
 import { bay, DESK, HOME, HOOKS, PRINTS, ROOM, SCHOOLS, SEAT, SHELF, SPOTS, STATIONS, type Shot, type Station } from "@/workspace/plan";
@@ -159,5 +160,20 @@ describe("the row of projects", () => {
     let last = -Infinity;
     for (let d = -3; d <= 3; d += 0.05) { const s = slot(d, 0); expect(s.along).toBeGreaterThan(last); last = s.along; expect(Math.sign(s.turn) * Math.sign(d)).not.toBe(1); }
     expect(slot(1, 0).along - slot(0, 0).along).toBeGreaterThan(SCREEN.width);
+  });
+});
+
+describe("room rendering resolution", () => {
+  it("retains high-density detail on a phone under load", () => {
+    expect(roomResolution(390, 844, 3, "lite", false)).toEqual({ ceiling: 2, minimum: 1.5 });
+  });
+  it("bounds desktop framebuffer cost without undersampling normal displays", () => {
+    const { ceiling, minimum } = roomResolution(1440, 900, 2, "full", false);
+    expect(ceiling * ceiling * 1440 * 900).toBeLessThanOrEqual(4200001);
+    expect(ceiling).toBeGreaterThan(minimum);
+    expect(roomResolution(1920, 1080, 1, "full", false).ceiling).toBe(1);
+  });
+  it("preserves a lighter path on software renderers", () => {
+    expect(roomResolution(390, 844, 3, "lite", true)).toEqual({ ceiling: 1.5, minimum: 1 });
   });
 });

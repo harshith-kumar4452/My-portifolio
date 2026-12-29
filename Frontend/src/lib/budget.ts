@@ -16,3 +16,12 @@ export function budget(): Quality | null {
   const modest = matchMedia("(pointer: coarse)").matches || innerWidth < 900 || (nav.deviceMemory ?? 8) <= 4 || nav.hardwareConcurrency <= 4;
   return modest || software ? "lite" : "full";
 }
+
+/** Leave headroom for antialiasing on large displays. On dense phones keep
+ * fine edges above CSS resolution even when frames are slow. */
+export function roomResolution(w: number, h: number, dpr: number, quality: Quality, software: boolean) {
+  const pixels = software ? 1_400_000 : quality === "lite" ? 2_000_000 : 4_200_000;
+  const limit = Math.max(1, Math.sqrt(pixels / (w * h)));
+  const ceiling = Math.min(limit, Math.max(1, dpr), software ? 1.5 : 2);
+  return { ceiling, minimum: Math.min(ceiling, software ? 1 : 1.5) };
+}

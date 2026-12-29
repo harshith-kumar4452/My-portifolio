@@ -1,4 +1,4 @@
-import { softwareRendering } from "@/lib/budget";
+import { roomResolution, softwareRendering } from "@/lib/budget";
 import gsap from "gsap";
 import { AgXToneMapping, Color, MathUtils, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer, type AnimationClip, type Object3D } from "three";
 import type { SectionId } from "@/lib/content/schema";
@@ -69,7 +69,8 @@ export class Stage {
   private talks = false;
   private said = 0;
   private ratio: number;
-  private readonly ceiling: number;
+  private ceiling = 1;
+  private minimum = 1;
   /** The part of the window the middle screen is to fill, and how far the camera has gone there. */
   private lies: Pick<DOMRect, "left" | "top" | "width" | "height"> | null = null;
   private close = { k: 0 };
@@ -96,11 +97,11 @@ export class Stage {
     }
   }
 
-  private constructor(private canvas: HTMLCanvasElement, quality: Quality, private still: boolean) {
+  private constructor(private canvas: HTMLCanvasElement, private quality: Quality, private still: boolean) {
     this.renderer = new WebGLRenderer({ canvas, antialias: !softwareRendering(), powerPreference: "high-performance" });
     this.renderer.toneMapping = AgXToneMapping;
     this.renderer.toneMappingExposure = 2.83;
-    this.ratio = this.ceiling = Math.min(Math.max(1, devicePixelRatio), quality === "full" ? 2 : 1.5);
+    this.ratio = 1;
     this.world.background = new Color("#101112");
     this.watch = new ResizeObserver(() => this.measure());
   }
@@ -187,7 +188,15 @@ export class Stage {
   /** Reads where the sections are. Any order works, and hidden ones are simply not visited. */
   measure() {
     const { clientWidth: w, clientHeight: h } = this.canvas;
-    if (w && h && (w !== this.size.w || h !== this.size.h)) { this.size = { w, h }; this.resize(); }
+    if (w && h) {
+      const { ceiling, minimum } = roomResolution(w, h, devicePixelRatio, this.quality, softwareRendering());
+      if (w !== this.size.w || h !== this.size.h || ceiling !== this.ceiling) {
+        this.size = { w, h };
+        this.minimum = minimum;
+        this.ratio = this.ceiling = ceiling;
+        this.resize();
+      }
+    }
     const parts = [...document.querySelectorAll<HTMLElement>("[data-scene]")];
     this.ids = parts.map((el) => el.dataset.scene as SceneId);
     this.stations = this.ids.map((id) => (id === "home" ? HOME : id === "hobbies" ? READING : STATIONS[id]));
@@ -196,8 +205,7 @@ export class Stage {
   }
 
   private resize() {
-    this.renderer.setPixelRatio(this.ratio);
-    this.renderer.setSize(this.size.w, this.size.h, false);
+    this.renderer.setDrawingBufferSize(this.size.w, this.size.h, this.ratio);
   }
 
   private get tall() { return this.size.w / this.size.h < 1; }
@@ -344,8 +352,8 @@ export class Stage {
     const ms = (p.sum / p.n) * 1000;
     p.sum = p.n = 0;
     p.calm = ms < 18.5 ? p.calm + 1 : 0;
-    if (ms > 21 && this.ratio > 1) this.ratio = Math.max(1, this.ratio * clamp(17 / ms, 0.72, 0.92));
-    else if (p.calm >= 5 && this.ratio < this.ceiling) this.ratio = Math.min(this.ceiling, this.ratio + 0.125);
+    if (ms > 21 && this.ratio > this.minimum) this.ratio = Math.max(this.minimum, this.ratio * clamp(17 / ms, 0.72, 0.92));
+    else if (p.calm >= 3 && this.ratio < this.ceiling) this.ratio = Math.min(this.ceiling, this.ratio + 0.125);
     else return;
     p.calm = 0;
     this.resize();

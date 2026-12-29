@@ -14,8 +14,8 @@ export function furnishCorner(world: Scene, light: Light) {
   const lounge = new Group(), library = new Group(), book = new Group(), board = new Group();
   const box = new BoxGeometry(), disc = new CylinderGeometry(1,1,1,40);
   const air = Array.from({length:27},()=>new Vector3());
-  const finish = (hex:string) => light.moving({tint:new Color(hex),rough:.5,air});
-  const walnut=finish("#855334"), brass=finish("#dda760"), linen=finish("#ffefc0"), cloth=finish("#395665");
+  const finish = (hex:string, rough=.52) => light.moving({tint:new Color(hex),rough,air});
+  const walnut=finish("#855334"), brass=finish("#dda760",.28), linen=finish("#ffefc0"), cloth=finish("#395665",.9);
   const face = new PlaneGeometry();
   const inlays: MeshBasicMaterial[] = [];
   function slab(parent:Group, paint:typeof walnut, x:number,y:number,z:number,w:number,h:number,d:number,round=false){
@@ -89,7 +89,7 @@ export function furnishCorner(world: Scene, light: Light) {
       c.scale(w/43,w/43);c.translate(-12,-12);c.fillStyle=svg.dataset.brand!;
       c.fill(new Path2D(path));c.restore();
     });
-    const map=new CanvasTexture(label);map.colorSpace=SRGBColorSpace;
+    const map=new CanvasTexture(label);map.colorSpace=SRGBColorSpace;map.anisotropy=8;
     const enamel=new MeshBasicMaterial({map,toneMapped:false});
     inlays.push(enamel);
     const plate=new Mesh(face,enamel);plate.scale.set(1,.208,1);plate.position.z=.052;drawer.add(plate);

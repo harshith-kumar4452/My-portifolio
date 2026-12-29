@@ -63,10 +63,10 @@ export async function furnish(renderer: WebGLRenderer, world: Scene, lite: boole
   const tint = (r: number, g: number, b: number) => new Color(r, g, b), all = new Group(), live: Record<string, Object3D> = {};
   // Everything of one kind is one piece, so the whole room is drawn in a dozen strokes.
   const paints: Record<string, (tile: number) => Material> = {
-    floor: (tile) => light.still({ colour: floor, relief: floorN, tile, tint: tint(0.9, 0.85, 0.8), rough: [0.55, 0.16], ground: true }),
-    walnut: (tile) => light.still({ colour: walnut, relief: walnutN, tile, tint: tint(0.72, 0.65, 0.6), rough: [0.7, 0.12], bump: 0.5 }),
+    floor: (tile) => light.still({ colour: floor, relief: floorN, tile, tint: tint(0.9, 0.85, 0.8), rough: [0.51, 0.21], ground: true }),
+    walnut: (tile) => light.still({ colour: walnut, relief: walnutN, tile, tint: tint(0.72, 0.65, 0.6), rough: [0.61, 0.19], bump: 0.84 }),
     rug: (tile) => light.still({ colour: rug, relief: rugN, tile, tint: tint(0.82, 0.8, 0.78), rough: [1, 0], ground: true }),
-    plaster: (tile) => light.still({ relief: wallN, tile, tinted: true, bump: 1.3 }),
+    plaster: (tile) => light.still({ relief: wallN, tile, tinted: true, bump: 1.55 }),
     paint: () => light.still({ tinted: true, ground: true }),
     asset: () => light.still({ colour: things, relief: thingsN, rough: [1, 0] }),
     leaf: () => light.still({ colour: things, relief: thingsN, rough: [1, 0], both: true }),
