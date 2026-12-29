@@ -15,12 +15,17 @@ test("a question and a message are kept for the owner, and the site counts the q
   await expect(async () => { if (await ask.locator("form").isVisible()) await visitor.getByRole("button", { name: "Drop it in the jar" }).click(); await expect(ask).toHaveAttribute("data-lies", "thanks", { timeout: 4000 }); }).toPass({ timeout: 20_000 });
   await expect(ask.locator(".thanks")).toContainText("I’ll write back to you.");
   await visitor.getByRole("button", { name: "Write another one" }).click();
+  await expect(visitor.getByLabel("Your question")).toBeFocused();
   await expect(ask.locator(".hint")).toContainText("One question so far.");
 
   const form = visitor.locator(".contact-form");
   await form.getByLabel("Name").fill("Ada");
   await form.getByLabel("Email").fill("ada@example.com");
   await form.getByLabel("Message").fill("I would like to talk about a job.");
+  await expect(form.getByLabel("Name")).toHaveValue("Ada");
+  await expect(form.getByLabel("Email")).toHaveValue("ada@example.com");
+  await expect(form.getByLabel("Message")).toHaveValue("I would like to talk about a job.");
+  await expect(form.getByLabel("Message")).toBeFocused();
   await form.getByRole("button", { name: "Send message" }).click();
   await expect(form.getByRole("status")).toHaveText("Thank you. Your message was sent.");
   await expect(form.getByLabel("Message")).toHaveValue("");

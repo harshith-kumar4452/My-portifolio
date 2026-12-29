@@ -124,7 +124,12 @@ export function Ask({ email, open, counted, guide, answered }: Props) {
     setLies("sheet");
     setBusy(false);
   };
-  const again = () => { setText(""); setLies("sheet"); requestAnimationFrame(() => form.current?.querySelector("textarea")?.focus({ preventScroll: true })); };
+  const again = () => {
+    // Finish the focus handoff in this click. A deferred callback could move
+    // focus out of the contact form after the visitor has already moved on.
+    flushSync(() => { setText(""); setLies("sheet"); });
+    form.current?.querySelector("textarea")?.focus({ preventScroll: true });
+  };
 
   return (
     <div className="ask" data-lies={lies} ref={box}>
