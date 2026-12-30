@@ -276,18 +276,25 @@ test.describe("a case study", () => {
   async function clickMaarg(page: Page) {
     await expect(page.locator(".show-rail > [data-now] h3")).toHaveText("Maarg");
     const target = page.getByRole("link", { name: "Read the Maarg case study" });
-    // Wait for the wall to finish moving under the pointer, including slow GPU starts.
+    // A timer can expire without a single camera frame on software WebGL.
+    // Move the pointer first so parallax is included in the stability check.
+    await expect(target).toBeVisible({ timeout: 15_000 });
+    const initial = (await target.boundingBox())!;
+    await page.mouse.move(initial.x + initial.width / 2, initial.y + initial.height / 2);
     await expect.poll(() => target.evaluate(async el => {
       const box = el.getBoundingClientRect();
       const x = box.x + box.width / 2, y = box.y + box.height / 2;
-      if (!el.contains(document.elementFromPoint(x, y))) return false;
-      await new Promise(resolve => setTimeout(resolve, 300));
-      const after = el.getBoundingClientRect();
-      return Math.abs(after.x - box.x) + Math.abs(after.y - box.y) < 1 && el.contains(document.elementFromPoint(x, y));
-    }), { timeout: 15000 }).toBe(true);
-    const before = await scrolled(page), link = (await target.boundingBox())!;
-    // With the mouse, as people do: Playwright's own click would first scroll the wall out of its place.
-    await page.mouse.click(link.x + link.width / 2, link.y + link.height / 2);
+      for (let frame = 0; frame < 4; frame++) {
+        await new Promise<void>(done => requestAnimationFrame(() => done()));
+        const now = el.getBoundingClientRect();
+        if (!el.contains(document.elementFromPoint(x, y)) ||
+          Math.abs(now.x + now.width / 2 - x) + Math.abs(now.y + now.height / 2 - y) > 1) return false;
+      }
+      return true;
+    }), { timeout: 15_000 }).toBe(true);
+    const before = await scrolled(page);
+    // Preserve the scroll position and let Playwright hit-test the link at click time.
+    await target.click({ timeout: 15_000 });
     await expect(over(page).getByRole("heading", { level: 1, name: "Maarg" })).toBeVisible({ timeout: 15_000 });
     return before;
   }
