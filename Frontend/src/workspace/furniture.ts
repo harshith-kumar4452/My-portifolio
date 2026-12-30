@@ -68,7 +68,7 @@ export function furnishCorner(world: Scene, light: Light) {
   const oak=light.moving({tint:new Color("#ae7748"),rough:.38,air:drawerAir});
   const drawers:Group[]=[];
   const keepsakes = new Group();
-  const marks: CanvasTexture[] = [];
+  const marks: MeshBasicMaterial[] = [];
   const lining = light.moving({tint:new Color("#21333c"),rough:.82,air:drawerAir});
   const trim = light.moving({tint:new Color("#dca665"),rough:.28,air:drawerAir});
   document.querySelectorAll<HTMLElement>(".shelf-group").forEach((section,i)=>{
@@ -102,10 +102,13 @@ export function furnishCorner(world: Scene, light: Light) {
       pen.strokeStyle=dark?"#7592a6":"#cfb992";pen.lineWidth=4;pen.strokeRect(6,6,244,244);
       pen.translate(128,128);pen.scale(6.5,6.5);pen.translate(-12,-12);
       pen.fillStyle=brand;pen.fill(new Path2D(path));
-      const colour=new CanvasTexture(skin);colour.colorSpace=SRGBColorSpace;colour.anisotropy=4;marks.push(colour);
+      const colour=new CanvasTexture(skin);colour.colorSpace=SRGBColorSpace;colour.anisotropy=4;
       slab(drawer,lining,x,.077+height/2,.044,width,height,.19);
       slab(drawer,oak,x,.077+height,.044,width+.011,.026,.201);
-      const badge=new Mesh(face,light.moving({colour,rough:.48,tint:new Color().setScalar(1.85),air:drawerAir}));
+      // Printed labels stay legible under the direct beam and the night shelf light.
+      const print=new MeshBasicMaterial({map:colour,toneMapped:false});
+      marks.push(print);
+      const badge=new Mesh(face,print);
       badge.scale.setScalar(width*.92);badge.position.set(x,.077+height/2,.141);
       drawer.add(badge);
     });
@@ -161,6 +164,9 @@ export function furnishCorner(world: Scene, light: Light) {
       if(color)cloth.uniforms.uTint.value.set(color);
     },
     draw(night:number,active:number,atWindow:boolean,atShelf:boolean){
+      // The shelf camera puts the wall sign directly behind the page heading.
+      sign.opacity=atShelf ? .12 : 1;
+      for (const print of marks) print.color.setScalar(.92 - night * .30);
       lounge.visible=atWindow;
       if(atWindow){
         light.around(-2.47,-.18,air);
@@ -175,7 +181,7 @@ export function furnishCorner(world: Scene, light: Light) {
       });
     },
     dispose(){
-      lettering.dispose();sign.dispose();marks.forEach(mark=>mark.dispose());
+      lettering.dispose();sign.dispose();marks.forEach(mark=>{mark.map?.dispose();mark.dispose();});
       box.dispose();disc.dispose();face.dispose();checkers.dispose();
       pieces.forEach(p=>p.dispose());
       inlays.forEach(m=>{m.map?.dispose();m.dispose();});
