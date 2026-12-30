@@ -20,7 +20,7 @@ export const BUNDLED: z.input<typeof Content> = {
     location: "Hyderabad, India",
     email: "harshithkumar4452@gmail.com",
     github: GH,
-    linkedin: "https://linkedin.com/in/kakkirala-harshithkumar",
+    linkedin: "https://www.linkedin.com/in/harshith-kumar-kakkirala-56311532b/",
     leetcode: "https://leetcode.com/u/harshith_1510_/",
     resume: "/assets/Harshith_Resume.pdf",
     aboutTitle: "I learn by shipping the thing.",

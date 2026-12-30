@@ -1,6 +1,6 @@
 import {
   BoxGeometry, CanvasTexture, Color, CylinderGeometry, Group, InstancedMesh,
-  Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry, SRGBColorSpace, Vector3, type Scene,
+  Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, type Scene,
 } from "three";
 import type { Light } from "./light";
 import { bay } from "./plan";
@@ -67,7 +67,7 @@ export function furnishCorner(world: Scene, light: Light) {
   const drawerAir=Array.from({length:27},()=>new Vector3());
   const oak=light.moving({tint:new Color("#ae7748"),rough:.38,air:drawerAir});
   const drawers:Group[]=[];
-  const sphere = new SphereGeometry(1, 32, 20);
+  const keepsakes = new Group();
   const marks: CanvasTexture[] = [];
   const lining = light.moving({tint:new Color("#21333c"),rough:.82,air:drawerAir});
   const trim = light.moving({tint:new Color("#dca665"),rough:.28,air:drawerAir});
@@ -88,22 +88,26 @@ export function furnishCorner(world: Scene, light: Light) {
     c.fillStyle="#ffedcf";c.font="bold 45px sans-serif";c.textBaseline="middle";c.textAlign="center";
     c.fillText(section.querySelector("h3")!.innerText,320,44,580);
     const logos=section.querySelectorAll<SVGElement>(".orb svg[data-brand]");
-    const radius=Math.min(.128,.46/logos.length);
+    const width=Math.min(.235,.86/logos.length);
     logos.forEach((svg,j)=>{
       const path=svg.querySelector("path")?.getAttribute("d");
       if(!path)return;
-      const skin=document.createElement("canvas");skin.width=512;skin.height=256;
+      // Small storage boxes with separate lids and an inset enamel front.
+      const x=(j-(logos.length-1)/2)*(width+.019), height=width*1.03;
+      const skin=document.createElement("canvas");skin.width=skin.height=256;
       const pen=skin.getContext("2d")!, brand=svg.dataset.brand!;
-      pen.fillStyle=["#61DAFB","#F7DF1E","#FFCA28","#3ECF8E"].includes(brand)?"#263849":"#fffaf1";
-      pen.fillRect(0,0,512,256);
-      // The front meridian of SphereGeometry sits at u=.25, v=.5.
-      pen.translate(128,128);pen.scale(4.2,4.2);pen.translate(-12,-12);
+      const dark=["#61DAFB","#F7DF1E","#FFCA28","#3ECF8E"].includes(brand);
+      pen.fillStyle=dark?"#243c50":"#f6eddc";
+      pen.fillRect(0,0,256,256);
+      pen.strokeStyle=dark?"#7592a6":"#cfb992";pen.lineWidth=4;pen.strokeRect(6,6,244,244);
+      pen.translate(128,128);pen.scale(6.5,6.5);pen.translate(-12,-12);
       pen.fillStyle=brand;pen.fill(new Path2D(path));
       const colour=new CanvasTexture(skin);colour.colorSpace=SRGBColorSpace;colour.anisotropy=4;marks.push(colour);
-      const globe=new Mesh(sphere,light.moving({colour,rough:.36,tint:new Color().setScalar(1.65),air:drawerAir}));
-      globe.scale.setScalar(radius);
-      globe.position.set((j-(logos.length-1)/2)*radius*2.1,.072+radius,.074);
-      drawer.add(globe);
+      slab(drawer,lining,x,.077+height/2,.044,width,height,.19);
+      slab(drawer,oak,x,.077+height,.044,width+.011,.026,.201);
+      const badge=new Mesh(face,light.moving({colour,rough:.48,tint:new Color().setScalar(1.85),air:drawerAir}));
+      badge.scale.setScalar(width*.92);badge.position.set(x,.077+height/2,.141);
+      drawer.add(badge);
     });
     const map=new CanvasTexture(label);map.colorSpace=SRGBColorSpace;map.anisotropy=8;
     const enamel=new MeshBasicMaterial({map,toneMapped:false});
@@ -116,7 +120,39 @@ export function furnishCorner(world: Scene, light: Light) {
     inlays.push(enamel);
     const plate=new Mesh(face,enamel);plate.scale.set(1,.1375,1);plate.position.set(0,-.04,.091);drawer.add(plate);
   });
-  world.add(lounge,library);
+  // Hand-lettered wall sign. Its glow is painted onto a transparent plane,
+  // so the light stays local and requires no screen-wide bloom pass.
+  const canvas=document.createElement("canvas");canvas.width=1024;canvas.height=288;
+  const ink=canvas.getContext("2d")!;
+  ink.textAlign="center";ink.textBaseline="middle";
+  ink.font="italic 900 192px Georgia, serif";
+  ink.translate(512,148);ink.rotate(-.055);
+  ink.shadowColor="#fb943c";ink.shadowBlur=32;ink.fillStyle="#ffcf85";
+  ink.fillText("Alright!",0,0,850);
+  ink.shadowBlur=6;ink.lineWidth=14;ink.strokeStyle="#773613";ink.strokeText("Alright!",0,0,850);
+  ink.shadowBlur=0;ink.fillStyle="#fff0bd";ink.fillText("Alright!",0,0,850);
+  const lettering=new CanvasTexture(canvas);lettering.colorSpace=SRGBColorSpace;lettering.anisotropy=8;
+  const sign=new MeshBasicMaterial({map:lettering,transparent:true,depthWrite:false,toneMapped:false});
+  const script=new Mesh(face,sign);script.position.set(-2.27,2.23,-3.183);script.scale.set(1.38,.388,1);
+  keepsakes.add(script);
+  const ledgeAir=Array.from({length:27},()=>new Vector3());
+  const glaze=(hex:string)=>light.moving({tint:new Color(hex).multiplyScalar(2.1),rough:.29,air:ledgeAir});
+  const azure=glaze("#199cd5"), gold=glaze("#ffbc39"), pink=glaze("#ef7490"), ivory=glaze("#fff3dc");
+  // A little rose door with a recessed panel and a wind-up rotor on the ledge.
+  const door=new Group();door.position.set(-2.58,1.755,-3.093);door.rotation.y=.27;
+  slab(door,pink,0,.132,0,.157,.264,.045);
+  slab(door,ivory,0,.132,.024,.128,.237,.006);
+  slab(door,pink,0,.132,.03,.115,.225,.011);
+  slab(door,gold,.043,.124,.045,.013,.015,.013,true).rotation.x=Math.PI/2;
+  keepsakes.add(door);
+  const rotor=new Group();rotor.position.set(-1.84,1.755,-3.077);
+  slab(rotor,azure,0,.034,0,.063,.068,.063,true);
+  slab(rotor,ivory,0,.056,0,.064,.011,.064,true);
+  slab(rotor,gold,0,.11,0,.009,.09,.009,true);
+  slab(rotor,gold,0,.159,0,.19,.013,.037).rotation.z=.18;
+  slab(rotor,azure,0,.16,0,.017,.03,.017,true);
+  keepsakes.add(rotor);
+  world.add(lounge,library,keepsakes);
   return {
     focus:new Vector3(-2.47,.69,-.18),
     game,
@@ -130,6 +166,7 @@ export function furnishCorner(world: Scene, light: Light) {
         light.around(-2.47,-.18,air);
         light.feet(2,-2.47,-.18,.37,.65);
       }else light.feet(2,0,0,1,0);
+      light.around(-2.24,-3.06,ledgeAir);
       light.around(.62,-2.72,drawerAir);
       drawers.forEach((d,i)=>{
         const selected = atShelf && active === i;
@@ -138,11 +175,11 @@ export function furnishCorner(world: Scene, light: Light) {
       });
     },
     dispose(){
-      sphere.dispose();marks.forEach(mark=>mark.dispose());
+      lettering.dispose();sign.dispose();marks.forEach(mark=>mark.dispose());
       box.dispose();disc.dispose();face.dispose();checkers.dispose();
       pieces.forEach(p=>p.dispose());
       inlays.forEach(m=>{m.map?.dispose();m.dispose();});
-      world.remove(lounge,library);
+      world.remove(lounge,library,keepsakes);
     }
   };
 }

@@ -15,11 +15,11 @@
 /* Enough shade behind the words to read them in any light. */
 .stop::before {
   content: ""; position: absolute; inset: -16svh 0; z-index: -1;
-  background: linear-gradient(90deg, light-dark(#faf8f1fa, #101112e8), light-dark(#faf8f1ed, #101112bf) 26%, light-dark(#faf8f1b5, #10111266) 44%, transparent 62%);
+  background: linear-gradient(90deg, light-dark(#f0e8dbe8, #101112e8), light-dark(#f4ecdfd8, #101112bf) 26%, light-dark(#f3ebdda6, #10111266) 43%, transparent 58%);
   mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
 }
 .home > .stop::before { mask-image: linear-gradient(#000 78%, transparent); }
-[data-side="right"] > .stop::before { background: linear-gradient(-90deg, light-dark(#faf8f1fa, #101112e8), light-dark(#faf8f1ed, #101112bf) 26%, light-dark(#faf8f1b5, #10111266) 44%, transparent 62%); }
+[data-side="right"] > .stop::before { background: linear-gradient(-90deg, light-dark(#f0e8dbe8, #101112e8), light-dark(#f4ecdfd8, #101112bf) 26%, light-dark(#f3ebdda6, #10111266) 43%, transparent 58%); }
 
 .scene h1 { font-size: clamp(2.9rem, 6.3vw, 6.4rem); line-height: 0.98; }
 .scene h2 { font-size: clamp(2.3rem, 4.1vw, 4.2rem); line-height: 1.02; }
@@ -161,7 +161,7 @@
   [data-hold] > .stop { position: relative; }
   .words, [data-side="right"] .words { width: auto; justify-self: stretch; }
   .voice-invite { max-width: calc(100vw - 2 * var(--gutter)); left: var(--gutter); top: calc(56svh - 4.6rem); bottom: auto; }
-  .stop::before, [data-side="right"] > .stop::before { inset: 36svh 0 -12svh; background: linear-gradient(transparent, light-dark(#faf8f1ef, #101112d9) 18svh, light-dark(#faf8f1f0, #101112f0) 30svh, light-dark(#faf8f1f0, #101112f0) calc(100% - 22svh), transparent); mask-image: none; }
+  .stop::before, [data-side="right"] > .stop::before { inset: 36svh 0 -12svh; background: linear-gradient(transparent, light-dark(#f3ecdfd8, #101112d9) 18svh, light-dark(#f3ecdfeb, #101112f0) 30svh, light-dark(#f3ecdfeb, #101112f0) calc(100% - 22svh), transparent); mask-image: none; }
   .scene h1 { font-size: clamp(2.7rem, 12vw, 4.6rem); }
   /* The skills pass under the shelf, which stays in view above them. */
   .scene.stack > .stop::before { position: sticky; inset: auto; top: 38svh; z-index: -1; grid-area: 1 / 1; align-self: start; height: 62svh; margin: -14svh calc(var(--gutter) * -1) 0; }

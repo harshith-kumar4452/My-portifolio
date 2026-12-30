@@ -349,8 +349,8 @@ export class Light {
 
   /** The state of the evening. The rules are the same as in /workspace/room.py, where the pictures to compare with come from. */
   set({ hour, tint, tinted, bay }: Mood, dt: number) {
-    const g = this.u.uGroup.value, sky = 1 - 0.39 * late(hour, 0, 0.75), c = this.c.copy(this.dusk).lerp(this.night, late(hour, 0.05, 0.6));
-    g[0].set(0.82, 0.9, 1.04).multiplyScalar((1 - late(hour, 0, 0.42)) ** 1.4);
+    const g = this.u.uGroup.value, sky = 0.91 - 0.30 * late(hour, 0, 0.75), c = this.c.copy(this.dusk).lerp(this.night, late(hour, 0.05, 0.6));
+    g[0].set(0.67, 0.75, 0.88).multiplyScalar((1 - late(hour, 0, 0.42)) ** 1.4);
     g[1].set(c.r * sky, c.g * sky, c.b * sky);
     g[2].setScalar(0.25 + 1.05 * late(hour, 0, 0.5));
     g[3].set(0.78, 0.86, 1.41).multiplyScalar(0.18 + late(hour, 0.02, 0.4));

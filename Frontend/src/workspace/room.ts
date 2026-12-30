@@ -150,7 +150,7 @@ function outside(map: Texture) {
     fragmentShader: `varying vec2 vUv; uniform sampler2D map; uniform float uNight;
     void main() {
       vec2 a = vec2(vUv.x, 0.5 + clamp(vUv.y, 0.002, 0.998) * 0.5); float t = smoothstep(0.0, 1.0, uNight);
-      vec3 day = texture2D(map, a).rgb * 1.35, night = texture2D(map, a - vec2(0.0, 0.5)).rgb;
+      vec3 day = texture2D(map, a).rgb * 1.02, night = texture2D(map, a - vec2(0.0, 0.5)).rgb;
       gl_FragColor = linearToOutputTexel(vec4(mix(day, night, t), 1.0));
     }`,
   }));

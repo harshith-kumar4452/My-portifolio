@@ -109,7 +109,10 @@ test("spheres keep their accessible names and public references point to externa
     expect(names.length).toBeGreaterThan(0);
     for (const name of names) await expect(group.getByRole("button", { name, exact: true })).toHaveCount(1);
   }
-  for (const [section, count] of [["education", 2], ["leadership", 3], ["achievements", 3]] as const) {
+  const result = page.locator("#achievements a.reference");
+  await expect(result).toContainText("VJ Hackathon");
+  await expect(result).toHaveAttribute("href", "https://www.linkedin.com/feed/update/urn:li:activity:7432059571822690304/");
+  for (const [section, count] of [["education", 2], ["leadership", 3], ["achievements", 1]] as const) {
     const links = page.locator("#" + section + " a.reference");
     await expect(links).toHaveCount(count);
     for (const link of await links.all()) {

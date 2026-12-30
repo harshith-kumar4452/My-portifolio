@@ -78,9 +78,7 @@ const destinations = new Map<string, [string, string]>([
   ["CSI SBC, VNR VJIET", ["https://www.vnrvjietcsi.com/aboutus", "Student chapter"]],
   ["VJ DataQuesters", ["https://www.vjdataquesters.com/", "Club website"]],
   ["Navigator", ["https://www.vnrvjiet.ac.in/__l5e/assets-v1/8f3c8293-2d59-4760-8ca9-06accbdc0725/cse-feb-2026.pdf#page=13", "Institute newsletter (PDF)"]],
-  ["SynthVision Hackathon", ["https://in.linkedin.com/in/krithomedh-vnrvjiet-9604912a0", "Krithomedh on LinkedIn"]],
-  ["CONVERGENCE 2K25", ["https://convergence.vnrvjiet.ac.in/", "Symposium website"]],
-  ["VJ Hackathon: Smart Innovations", ["https://unstop.com/hackathons/vj-hackathon-2025-vallurupalli-nageswara-rao-vignana-jyothi-institute-of-engineering-technology-telangana-1548432", "2025 event listing"]],
+  ["VJ Hackathon: Smart Innovations", ["https://www.linkedin.com/feed/update/urn:li:activity:7432059571822690304/", "Read my VJ Hackathon post on LinkedIn"]],
 ]);
 
 function Reference({ name, proof }: { name: string; proof?: string }) {
