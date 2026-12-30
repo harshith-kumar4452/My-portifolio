@@ -65,14 +65,14 @@ export function Shelf({ skills, icons, projects }: Props) {
         });
         return (
           <section key={g} id={"bay-"+i} className="shelf-group" aria-label={g}>
-            <h3 data-index={String(i+1).padStart(2,"0")}>{g}</h3>
+            <h3>{g}</h3>
             <ul>
               {featured.map((s) => (
                 <li key={s.id}>
                   <button type="button" id={"tech-"+s.id} data-skill={s.id}
                     onPointerEnter={() => preview(s)} onPointerLeave={() => preview(null)}
                     onFocus={() => preview(s)} onBlur={() => preview(null)} aria-expanded={s.id === open} onClick={() => pick(s.id)}>
-                    <i className="orb">{icons[s.id]}</i><span>{s.name}</span>
+                    <i className="orb">{icons[s.id]}</i><span className="sr-only">{s.name}</span>
                   </button>
                 </li>
               ))}

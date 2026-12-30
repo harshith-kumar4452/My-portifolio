@@ -71,12 +71,34 @@ function Stack({ c, section }: Props) {
   );
 }
 
+// Context links are separate from owner-supplied certificates and verification URLs.
+const destinations = new Map<string, [string, string]>([
+  ["VNR Vignana Jyothi Institute of Engineering & Technology", ["https://www.vnrvjiet.ac.in/", "Institute website"]],
+  ["IIT Madras", ["https://study.iitm.ac.in/ds/", "Degree programme"]],
+  ["CSI SBC, VNR VJIET", ["https://www.vnrvjietcsi.com/aboutus", "Student chapter"]],
+  ["VJ DataQuesters", ["https://www.vjdataquesters.com/", "Club website"]],
+  ["Navigator", ["https://www.vnrvjiet.ac.in/__l5e/assets-v1/8f3c8293-2d59-4760-8ca9-06accbdc0725/cse-feb-2026.pdf#page=13", "Institute newsletter (PDF)"]],
+  ["SynthVision Hackathon", ["https://in.linkedin.com/in/krithomedh-vnrvjiet-9604912a0", "Krithomedh on LinkedIn"]],
+  ["CONVERGENCE 2K25", ["https://convergence.vnrvjiet.ac.in/", "Symposium website"]],
+  ["VJ Hackathon: Smart Innovations", ["https://unstop.com/hackathons/vj-hackathon-2025-vallurupalli-nageswara-rao-vignana-jyothi-institute-of-engineering-technology-telangana-1548432", "2025 event listing"]],
+]);
+
+function Reference({ name, proof }: { name: string; proof?: string }) {
+  const entry = destinations.get(name);
+  const href = proof || entry?.[0];
+  if (!href) return <>{name}</>;
+  const label = proof ? "Supporting record" : entry?.[1];
+  return <a className="reference" href={href} title={label} target="_blank" rel="noopener noreferrer">
+    {name}<ArrowUpRight size="0.8em" aria-hidden /><span className="sr-only"> ({label})</span>
+  </a>;
+}
+
 function Education({ c, section }: Props) {
   return (
     <Scene id="education" side="right">
       <Title section={section} />
       <ol className="facts">
-        {c.education.map((e) => <li key={e.school}><h3>{e.school}</h3><p>{e.degree}</p><p className="org">{e.when}. {e.extra}</p></li>)}
+        {c.education.map((e) => <li key={e.school}><h3><Reference name={e.school} /></h3><p>{e.degree}</p><p className="org">{e.when}. {e.extra}</p></li>)}
       </ol>
     </Scene>
   );
@@ -95,7 +117,7 @@ function Leadership({ c, section }: Props) {
   return (
     <Scene id="leadership" side="left">
       <Title section={section} />
-      <ol className="facts">{c.leadership.map((l) => <li key={l.role + l.org}><h3>{l.role}</h3><p className="org">{l.org}</p><p>{l.text}</p></li>)}</ol>
+      <ol className="facts">{c.leadership.map((l) => <li key={l.role + l.org}><h3>{l.role}</h3><p className="org"><Reference name={l.org} /></p><p>{l.text}</p></li>)}</ol>
     </Scene>
   );
 }
@@ -115,7 +137,7 @@ function Achievements({ c, section }: Props) {
   return (
     <Scene id="achievements" side="left">
       <Title section={section} />
-      <ol className="facts wins">{c.achievements.map((a) => <li key={a.title}><strong>{a.place}</strong><h3>{a.title}</h3><p>{a.text}</p><p className="org"><time>{a.date}</time></p><Proof of={a} /></li>)}</ol>
+      <ol className="facts wins">{c.achievements.map((a) => <li key={a.title}><strong>{a.place}</strong><h3><Reference name={a.title} proof={a.link || a.file} /></h3><p>{a.text}</p><p className="org"><time>{a.date}</time></p><Proof of={a} /></li>)}</ol>
     </Scene>
   );
 }
@@ -124,7 +146,7 @@ function Certifications({ c, section }: Props) {
   return (
     <Scene id="certifications" side="left">
       <Title section={section} />
-      <ol className="facts">{c.certifications.map((a) => <li key={a.title + a.issuer}><h3>{a.title}</h3><p className="org">{a.issuer}, <time>{a.date}</time></p><Proof of={a} /></li>)}</ol>
+      <ol className="facts">{c.certifications.map((a) => <li key={a.title + a.issuer}><h3><Reference name={a.title} proof={a.link || a.file} /></h3><p className="org">{a.issuer}, <time>{a.date}</time></p><Proof of={a} /></li>)}</ol>
     </Scene>
   );
 }

@@ -98,3 +98,23 @@ test("the six drawers open the corresponding groups from the room",async({page})
   await expect(page.locator("#bay-4 h3")).toHaveText("Databases");
   await expect(page.locator("#bay-4 [data-skill=supabase]")).toBeVisible();
 });
+
+test("spheres keep their accessible names and public references point to external resources", async ({ page }) => {
+  await page.goto("/");
+  const groups = page.locator(".shelf-group");
+  await expect(groups).toHaveCount(6);
+  for (const group of await groups.all()) {
+    await expect(group.locator(":scope > ul")).toHaveCSS("background-image", "none");
+    const names = await group.locator("button[data-skill] .sr-only").allTextContents();
+    expect(names.length).toBeGreaterThan(0);
+    for (const name of names) await expect(group.getByRole("button", { name, exact: true })).toHaveCount(1);
+  }
+  for (const [section, count] of [["education", 2], ["leadership", 3], ["achievements", 3]] as const) {
+    const links = page.locator("#" + section + " a.reference");
+    await expect(links).toHaveCount(count);
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute("href", /^https:\/\//);
+      await expect(link).toHaveAttribute("rel", /noopener/);
+    }
+  }
+});

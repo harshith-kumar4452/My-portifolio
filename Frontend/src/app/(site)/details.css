@@ -40,8 +40,6 @@
 .spots .screen-link{width:clamp(3rem,8vw,10rem);height:clamp(2.75rem,4.4vw,6rem);margin:0;translate:-50% -50%;border-radius:4px}
 .spots .screen-link:hover,.spots .screen-link:focus-visible{background:#a4e5ff26;box-shadow:0 0 22px #5fd7ff66,inset 0 0 0 1px #e7fbff99}
 .spots .paper-link,.papers button,.unfold{background:repeating-linear-gradient(17deg,#9f721109 0 1px,transparent 1px 3px),linear-gradient(#ebc35a 5%,#ffe695 18%,#ffdb79);color:#402910;box-shadow:1px 8px 9px -3px #160d0780;font:600 1.05rem/1.15 "Segoe Print","Comic Sans MS",cursive;cursor:pointer}
-.spots .shelf-link{width:4.6rem;margin-left:-2.3rem;border-radius:.25rem}
-.spots .shelf-link:hover,.spots .shelf-link:focus-visible{background:#ffd3692e;box-shadow:inset 0 0 0 1px #ffd369aa}
 .spots .paper-link span{rotate:5deg}
 .spots .paper-link{justify-content:center;padding:0;width:2.75rem;font-size:.75rem;border-radius:1px}
 .spots .paper-link:hover{background:#fff1bd;color:#402910}
@@ -125,31 +123,30 @@
 @media(max-width:900px){.hobbies .words{width:min(100%,31rem);justify-self:center}.papers button{font-size:.91rem}}
 @media(prefers-reduced-motion:reduce){.bookcase button,.hobby-tabs:before,.papers button,.appreciate svg,.orb,.finder,.btn.solid{transition:none!important}.appreciate i,.appreciate i:after,.loading,.btn[data-send]::before{animation:none!important}}
 
-/* Match the labelled walnut drawers in the room. */
+/* The containers live in the room. Only the skill spheres float over the page. */
 .stack .shelf{gap:clamp(2rem,6svh,4.5rem);width:100%}
 .stack .shelf-group{width:100%;scroll-margin-top:7rem;min-width:0}
 .stack .shelf-group h3{display:flex;align-items:center;gap:.85rem;font-size:clamp(1.4rem,2vw,2rem)}
-.stack .shelf-group h3:before{content:attr(data-index);font:500 .82rem/1.2 monospace;letter-spacing:.06em;border:1px solid currentColor;border-radius:4px;padding:.2rem .42rem;color:var(--lime)}
-.stack .shelf-group>ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(6rem,30%),1fr));gap:.8rem .2rem;
-  background:linear-gradient(#170f09aa,transparent 50%),repeating-linear-gradient(1deg,#422d20,#503625 3px,#4b3020 5px);
-  border:.38rem solid #895e3a;border-bottom:.65rem solid #986b46;border-radius:.45rem;box-shadow:inset 0 3px 14px #100806bc,0 6px 0 #533117,0 12px 20px #0d080426;
-  margin:.85rem 0 1.2rem;padding:.92rem .4rem .56rem;position:relative}
-.stack .shelf-group>ul:before{content:"";position:absolute;top:0;left:5%;width:90%;height:2px;background:#ffdf9d;box-shadow:0 5px 16px 4px #ffb73555}
+.stack .shelf-group>ul{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0;padding:0}
 .stack .shelf-group>ul>li{display:grid;place-items:center;min-width:0}
-.stack .shelf-group>ul>li button[data-skill]{color:#fff4dc;font-size:clamp(.75rem,1vw,.92rem);gap:.7rem;min-width:0;max-width:100%;overflow-wrap:anywhere}
-.stack .shelf-group>ul>li button[data-skill]:is(:hover,:focus-visible,[aria-expanded=true]){color:#d9ff98}
-.stack .shelf-group>ul>li button[aria-expanded=true] .orb{outline:2px solid #d9ff98;outline-offset:3px}
+.stack .shelf-group>ul>li button[data-skill]{color:var(--paper);font-size:clamp(.75rem,1vw,.92rem);gap:.7rem;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.stack .shelf-group>ul>li button[data-skill]:is(:hover,:focus-visible,[aria-expanded=true]){color:var(--lime)}
+.stack .shelf-group>ul>li button[aria-expanded=true] .orb{outline:2px solid var(--lime);outline-offset:3px}
 .stack .skill-detail{margin-top:1.3rem}
-.spots .drawer-hit{width:min(25vh,17vw);height:5.8vh;min-height:0;margin:0;translate:-50% -50%;border-radius:.2rem}
+.spots .drawer-hit{width:min(25vh,17vw);height:10vh;min-height:0;margin:0;translate:-50% -50%;border-radius:.2rem}
 .spots .drawer-hit:is(:hover,:focus-visible){background:#ffe6af18;box-shadow:inset 0 0 0 2px #ffe2a580,0 0 22px #ffcd7059}
 .hobbies .corner-caption{font-size:1.06rem;line-height:1.5;max-width:38ch}
 .hobbies .reading .links{display:flex;flex-wrap:wrap;gap:.6rem}
 .hobbies .reading .btn{font-size:.9rem;padding:.75rem 1rem}
 .hobbies .words{min-width:0}
 @media(max-width:900px){
-  .spots .drawer-hit{width:16svh;height:4svh}
+  .spots .drawer-hit{width:16svh;height:7svh}
   .stack .shelf-group{scroll-margin-top:40svh}
   .stack .shelf-group>ul{padding-inline:.16rem}
   .stack .shelf-group li .orb{width:3rem}
   .hobbies .stop{grid-template-columns:minmax(0,1fr)}
 }
+
+.facts .reference {text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:1px;text-underline-offset:.18em}
+.facts .reference svg {display:inline;vertical-align:baseline;margin-inline-start:.15em}
+.facts .reference:is(:hover,:focus-visible) {color:var(--lime);text-decoration-thickness:2px}

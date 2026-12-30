@@ -1,6 +1,6 @@
 import {
   BoxGeometry, CanvasTexture, Color, CylinderGeometry, Group, InstancedMesh,
-  Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, type Scene,
+  Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry, SRGBColorSpace, Vector3, type Scene,
 } from "three";
 import type { Light } from "./light";
 import { bay } from "./plan";
@@ -67,27 +67,43 @@ export function furnishCorner(world: Scene, light: Light) {
   const drawerAir=Array.from({length:27},()=>new Vector3());
   const oak=light.moving({tint:new Color("#ae7748"),rough:.38,air:drawerAir});
   const drawers:Group[]=[];
+  const sphere = new SphereGeometry(1, 32, 20);
+  const marks: CanvasTexture[] = [];
+  const lining = light.moving({tint:new Color("#21333c"),rough:.82,air:drawerAir});
+  const trim = light.moving({tint:new Color("#dca665"),rough:.28,air:drawerAir});
   document.querySelectorAll<HTMLElement>(".shelf-group").forEach((section,i)=>{
     if(i>=6)return;
     const drawer=new Group(),[x,y,z]=bay(i);
     drawer.position.set(x,y-.183,z+.165);
     drawers.push(drawer);library.add(drawer);
-    slab(drawer,oak,0,0,0,1.045,.248,.102);
-    const label=document.createElement("canvas");label.width=640;label.height=132;
+    // A lined tray with a raised back and two side cheeks, one per shelf bay.
+    slab(drawer,oak,0,-.05,0,1.045,.23,.18);
+    slab(drawer,lining,0,.20,-.096,1.036,.45,.024);
+    for (const side of [-1,1]) slab(drawer,oak,side*.504,.18,.02,.036,.4,.25);
+    slab(drawer,trim,0,.069,.085,1.04,.014,.028);
+    const label=document.createElement("canvas");label.width=640;label.height=88;
     const c=label.getContext("2d")!;
-    c.fillStyle="#24262b";c.fillRect(0,0,640,132);
-    c.strokeStyle="#a68c5a";c.lineWidth=3;c.strokeRect(5,5,630,122);
-    c.fillStyle="#ffedcf";c.font="bold 40px sans-serif";c.textBaseline="middle";
-    c.fillText(section.querySelector("h3")!.innerText,25,66,230);
+    c.fillStyle="#24262b";c.fillRect(0,0,640,88);
+    c.strokeStyle="#a68c5a";c.lineWidth=3;c.strokeRect(5,5,630,78);
+    c.fillStyle="#ffedcf";c.font="bold 45px sans-serif";c.textBaseline="middle";c.textAlign="center";
+    c.fillText(section.querySelector("h3")!.innerText,320,44,580);
     const logos=section.querySelectorAll<SVGElement>(".orb svg[data-brand]");
+    const radius=Math.min(.128,.46/logos.length);
     logos.forEach((svg,j)=>{
       const path=svg.querySelector("path")?.getAttribute("d");
       if(!path)return;
-      const w=Math.min(72,340/logos.length);
-      c.save();c.translate(610-(logos.length-j-.5)*w,66);
-      c.fillStyle="#faf6ed";c.beginPath();c.arc(0,0,w*.45,0,Math.PI*2);c.fill();
-      c.scale(w/43,w/43);c.translate(-12,-12);c.fillStyle=svg.dataset.brand!;
-      c.fill(new Path2D(path));c.restore();
+      const skin=document.createElement("canvas");skin.width=512;skin.height=256;
+      const pen=skin.getContext("2d")!, brand=svg.dataset.brand!;
+      pen.fillStyle=["#61DAFB","#F7DF1E","#FFCA28","#3ECF8E"].includes(brand)?"#263849":"#fffaf1";
+      pen.fillRect(0,0,512,256);
+      // The front meridian of SphereGeometry sits at u=.25, v=.5.
+      pen.translate(128,128);pen.scale(4.2,4.2);pen.translate(-12,-12);
+      pen.fillStyle=brand;pen.fill(new Path2D(path));
+      const colour=new CanvasTexture(skin);colour.colorSpace=SRGBColorSpace;colour.anisotropy=4;marks.push(colour);
+      const globe=new Mesh(sphere,light.moving({colour,rough:.36,tint:new Color().setScalar(1.65),air:drawerAir}));
+      globe.scale.setScalar(radius);
+      globe.position.set((j-(logos.length-1)/2)*radius*2.1,.072+radius,.074);
+      drawer.add(globe);
     });
     const map=new CanvasTexture(label);map.colorSpace=SRGBColorSpace;map.anisotropy=8;
     const enamel=new MeshBasicMaterial({map,toneMapped:false});
@@ -98,7 +114,7 @@ export function furnishCorner(world: Scene, light: Light) {
       );
     };
     inlays.push(enamel);
-    const plate=new Mesh(face,enamel);plate.scale.set(1,.208,1);plate.position.z=.052;drawer.add(plate);
+    const plate=new Mesh(face,enamel);plate.scale.set(1,.1375,1);plate.position.set(0,-.04,.091);drawer.add(plate);
   });
   world.add(lounge,library);
   return {
@@ -110,20 +126,19 @@ export function furnishCorner(world: Scene, light: Light) {
     },
     draw(night:number,active:number,atWindow:boolean,atShelf:boolean){
       lounge.visible=atWindow;
-      library.visible=atShelf;
       if(atWindow){
         light.around(-2.47,-.18,air);
         light.feet(2,-2.47,-.18,.37,.65);
       }else light.feet(2,0,0,1,0);
-      if(atShelf){
-        light.around(.62,-2.72,drawerAir);
-        drawers.forEach((d,i)=>{
-          d.position.z=bay(i)[2]+(active===i?.25:.165);
-          inlays[i].color.setScalar(active===i?1:.79-night*.26);
-        });
-      }
+      light.around(.62,-2.72,drawerAir);
+      drawers.forEach((d,i)=>{
+        const selected = atShelf && active === i;
+        d.position.z = bay(i)[2] + (selected ? .25 : .165);
+        inlays[i].color.setScalar(selected ? 1 : .85 - night * .18);
+      });
     },
     dispose(){
+      sphere.dispose();marks.forEach(mark=>mark.dispose());
       box.dispose();disc.dispose();face.dispose();checkers.dispose();
       pieces.forEach(p=>p.dispose());
       inlays.forEach(m=>{m.map?.dispose();m.dispose();});

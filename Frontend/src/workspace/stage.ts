@@ -116,8 +116,8 @@ export class Stage {
     const questions = document.getElementById("questions");
     if (questions) this.jar = new Jar(this.world, this.room.light, questions.dataset.label ?? "");
     this.spots = [...document.querySelectorAll<HTMLElement>("[data-spot]")].map((el) => {
-      const at = el.dataset.spot === "books" ? bay(0) : el.dataset.spot === "drawer" ? bay(Number(el.dataset.bay)) : SPOTS[el.dataset.spot as keyof typeof SPOTS];
-      if (at && el.dataset.spot === "drawer") return { el, at: new Vector3(at[0], at[1]-.183, at[2]+.22) };
+      const at = el.dataset.spot === "drawer" ? bay(Number(el.dataset.bay)) : SPOTS[el.dataset.spot as keyof typeof SPOTS];
+      if (at && el.dataset.spot === "drawer") return { el, at: new Vector3(at[0], at[1]-.06, at[2]+.22) };
       return { el, at: at ? new Vector3(...at) : null };
     });
   }
@@ -335,7 +335,7 @@ export class Stage {
     for (const { el, at } of this.spots) {
       const v = (at ? this.v.copy(at) : this.v.set(x, person.top + 0.13, z)).project(this.camera);
       const behind = at ? here && Math.abs(v.x - mid) < wide && v.y < top && Math.hypot(at.x - eye.x, at.z - eye.z) > far : !here;
-      const available = el.dataset.spot === "books" || el.dataset.spot === "drawer"
+      const available = el.dataset.spot === "drawer"
         ? this.scene === "stack"
         : near && (el.dataset.spot !== "monitor" || !!document.getElementById("work"));
       const on = available && !behind && v.z < 1 && Math.abs(v.x) < 0.96 && Math.abs(v.y) < 0.9;
