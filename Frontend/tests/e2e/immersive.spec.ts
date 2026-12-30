@@ -95,7 +95,7 @@ test("the six drawers open the corresponding groups from the room",async({page})
   await snapshot(page,"cabinet");
   await page.getByRole("link",{name:"Browse Databases"}).click();
   await expect(page.locator("#bay-4")).toBeInViewport({timeout:10000});
-  await expect(page.locator("#bay-4 h3")).toHaveText("Databases");
+  await expect(page.locator("#bay-4[data-now] h3")).toHaveText("Databases");
   await expect(page.locator("#bay-4 [data-skill=supabase]")).toBeVisible();
 });
 
