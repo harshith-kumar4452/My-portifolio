@@ -280,10 +280,14 @@ for (const { name, ...device } of SCREENS) {
     test.use(device);
     test(`his captions leave the page readable on ${name}`, async ({ page }) => {
       const { errors } = await open(page);
+      // Measure the finished layout, after shader compilation and the first room paint.
+      await expect(page.locator(".room[data-ready] canvas")).toHaveCSS("opacity", "1", { timeout: 30_000 });
       await begin(page);
       for (const id of ["home", "about", "stack", "education", "leadership", "achievements", "work", "contact"]) {
         if (id !== "home") { await place(page, id); await expect(box(page)).toHaveAttribute("data-place", id); await phase(page, "speaking"); }
-        await expect(box(page).locator(".voice-words [data-said]").first()).toBeVisible();
+        // A new section can be selected while the previous line is still speaking.
+        const speaking = page.locator(`.voice[data-place="${id}"][data-phase="speaking"]`);
+        await expect(speaking.locator(".voice-words [data-said]").first(), id).toBeVisible({ timeout: 12_000 });
         await page.waitForTimeout(500);
         const { shown, over, inside, wide } = await covered(page);
         expect(shown, id).toBe(2);

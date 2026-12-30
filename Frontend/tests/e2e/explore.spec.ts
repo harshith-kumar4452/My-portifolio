@@ -253,6 +253,9 @@ test("every menu link stops with the heading in clear view", async ({ page }) =>
     const heading = page.locator(`#${id} :is(h1, h2)`).first(), top = async () => (await heading.boundingBox())!.y;
     await link.click();
     await expect.poll(top, { message: `${id} arrives`, timeout: 10_000 }).toBeLessThan(500);
+    // The heading enters the viewport before smooth scrolling settles.
+    await expect.poll(async () => Math.abs((await page.locator("#" + id).boundingBox())!.y),
+      { message: id + " finishes scrolling", timeout: 10_000 }).toBeLessThan(3);
     await page.waitForTimeout(1200); // and stays there
     expect(await top(), id).toBeGreaterThan(header.y + header.height + 12);
     expect(await top(), id).toBeLessThan(500);
