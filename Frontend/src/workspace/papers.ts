@@ -38,7 +38,7 @@ export function papers() {
   const fill = (colour: string, x: number, y: number, w: number, h: number) => { g.fillStyle = colour; g.fillRect(x, y, w, h); };
 
   const place = texts("achievements", "strong"), title = texts("achievements", "h3");
-  const looks = [{ paper: "#c5f467", ink: INK }, { paper: CREAM, ink: INK }, { paper: "#a9492b", ink: CREAM }];
+  const looks = [{ paper: "#a5dfba", ink: INK }, { paper: CREAM, ink: INK }, { paper: "#a9492b", ink: CREAM }];
   (["result0", "result1", "result2"] as const).forEach((name, i) => on(name, (w, h) => {
     const { paper, ink } = looks[i], [big = "", ...rest] = (place[i] ?? "").split(" ");
     fill(paper, 0, 0, w, h);

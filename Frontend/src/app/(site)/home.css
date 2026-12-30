@@ -15,11 +15,17 @@
 /* Enough shade behind the words to read them in any light. */
 .stop::before {
   content: ""; position: absolute; inset: -16svh 0; z-index: -1;
-  background: linear-gradient(90deg, light-dark(#f0e8dbe8, #101112e8), light-dark(#f4ecdfd8, #101112bf) 26%, light-dark(#f3ebdda6, #10111266) 43%, transparent 58%);
+  background: linear-gradient(90deg, light-dark(#ded8caee, #101112e8), light-dark(#e9e2d4df, #101112bf) 26%, light-dark(#e7dfcfa3, #10111266) 43%, transparent 58%);
   mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
 }
 .home > .stop::before { mask-image: linear-gradient(#000 78%, transparent); }
-[data-side="right"] > .stop::before { background: linear-gradient(-90deg, light-dark(#f0e8dbe8, #101112e8), light-dark(#f4ecdfd8, #101112bf) 26%, light-dark(#f3ebdda6, #10111266) 43%, transparent 58%); }
+@media (min-width: 901px) and (min-height: 700px) {
+  /* Keep the window and floor visible above and below the introduction. */
+  :root[data-theme="light"] .home > .stop::before {
+    mask-image: linear-gradient(transparent 13%, #000 32%, #000 70%, transparent 88%);
+  }
+}
+[data-side="right"] > .stop::before { background: linear-gradient(-90deg, light-dark(#ded8caee, #101112e8), light-dark(#e9e2d4df, #101112bf) 26%, light-dark(#e7dfcfa3, #10111266) 43%, transparent 58%); }
 
 .scene h1 { font-size: clamp(2.9rem, 6.3vw, 6.4rem); line-height: 0.98; }
 .scene h2 { font-size: clamp(2.3rem, 4.1vw, 4.2rem); line-height: 1.02; }
@@ -41,7 +47,7 @@
 .proof a:hover { text-decoration-color: var(--lime); }
 
 /* He offers to talk, in the place where his captions will be. */
-.voice-invite { position: absolute; left: 50vw; bottom: 1rem; display: flex; align-items: center; min-height: 3.5rem; padding: 0.3rem 1.3rem 0.3rem 0.35rem; border: 1px solid var(--line); border-radius: 99px; background: light-dark(#faf8f1ef, #101112d9); font-weight: 600; text-align: left; cursor: pointer; pointer-events: auto; transition: background 0.25s, color 0.25s; }
+.voice-invite { position: absolute; left: 50vw; bottom: 1rem; display: flex; align-items: center; min-height: 3.5rem; padding: 0.3rem 1.3rem 0.3rem 0.35rem; border: 1px solid var(--line); border-radius: 99px; background: light-dark(#eee8dcf2, #101112d9); font-weight: 600; text-align: left; cursor: pointer; pointer-events: auto; transition: background 0.25s, color 0.25s; }
 .voice-invite i { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-right: 0.75rem; border-radius: 50%; background: var(--lime); color: var(--ink); }
 .voice-invite small { flex-shrink: 0; max-width: 38%; margin-left: 0.7rem; font-size: 0.95rem; font-weight: 400; color: var(--muted); }
 .voice-invite:hover { background: var(--paper); color: var(--ink); }
@@ -89,7 +95,7 @@
 .motion .show-stage[data-held] { cursor: grabbing; user-select: none; }
 .motion [data-in3d] .show-stage { background: none; perspective: none; }
 .motion [data-in3d] .show-stage::before { position: fixed; }
-.motion .show-stage::before { content: ""; position: absolute; inset: 52% 0 0; background: linear-gradient(transparent, light-dark(#faf8f1ef, #101112d9) 60%, light-dark(#faf8f1f2, #101112f2)); opacity: var(--shown, 1); pointer-events: none; }
+.motion .show-stage::before { content: ""; position: absolute; inset: 52% 0 0; background: linear-gradient(transparent, light-dark(#eee8dcf2, #101112d9) 60%, light-dark(#e8e2d6f2, #101112f2)); opacity: var(--shown, 1); pointer-events: none; }
 .motion .show h2 { position: absolute; left: var(--gutter); top: 5.6rem; z-index: 1; font-size: clamp(1.7rem, 2.5vw, 2.5rem); opacity: var(--shown, 1); }
 .motion .show-rail { position: absolute; inset: 0; margin: 0; display: block; transform-style: preserve-3d; }
 .motion .show-rail > li { position: absolute; left: 0; top: 0; }
@@ -123,7 +129,7 @@
 .show-foot button:disabled { opacity: 0.35; cursor: default; }
 
 .more { position: relative; display: grid; gap: 1.4rem; justify-items: start; justify-self: end; width: min(38rem, 48vw); margin: 0 var(--gutter) 55svh auto; padding: 18svh 0 0; }
-.more::before { content: ""; position: absolute; inset: 4svh calc(var(--gutter) * -1) -14svh -14vw; z-index: -1; background: linear-gradient(-90deg, light-dark(#faf8f1fa, #101112e8), light-dark(#faf8f1ed, #101112bf) 60%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+.more::before { content: ""; position: absolute; inset: 4svh calc(var(--gutter) * -1) -14svh -14vw; z-index: -1; background: linear-gradient(-90deg, light-dark(#e8e2d6f5, #101112e8), light-dark(#e8e2d6ed, #101112bf) 60%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
 .more h3 { font-size: clamp(1.7rem, 2.7vw, 2.7rem); }
 .more ul { width: 100%; }
 .more li a { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
@@ -147,9 +153,9 @@
 .spot { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; padding: 0 1rem 0 0; border-radius: 99px; font-weight: 600; color: transparent; pointer-events: auto; cursor: pointer; transition: background 0.25s, color 0.25s; }
 .spot[hidden] { display: none; }
 .spot i { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
-.spot i::before { content: ""; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 6px #c5f46740; animation: spot 2.6s infinite; }
+.spot i::before { content: ""; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 6px color-mix(in srgb, var(--lime) 24%, transparent); animation: spot 2.6s infinite; }
 .spot:is(:hover, :focus-visible) { background: var(--ink); color: var(--paper); }
-@keyframes spot { 50% { box-shadow: 0 0 0 11px #c5f4671f; } }
+@keyframes spot { 50% { box-shadow: 0 0 0 11px color-mix(in srgb, var(--lime) 12%, transparent); } }
 
 .cube-table { width: min(44rem, 100vw - 2rem); margin: auto; padding: 1.5rem; border-radius: 1.5rem; background: var(--ink-2); color: var(--paper); }
 .cube-table::backdrop { background: #101112c9; }
@@ -161,7 +167,7 @@
   [data-hold] > .stop { position: relative; }
   .words, [data-side="right"] .words { width: auto; justify-self: stretch; }
   .voice-invite { max-width: calc(100vw - 2 * var(--gutter)); left: var(--gutter); top: calc(56svh - 4.6rem); bottom: auto; }
-  .stop::before, [data-side="right"] > .stop::before { inset: 36svh 0 -12svh; background: linear-gradient(transparent, light-dark(#f3ecdfd8, #101112d9) 18svh, light-dark(#f3ecdfeb, #101112f0) 30svh, light-dark(#f3ecdfeb, #101112f0) calc(100% - 22svh), transparent); mask-image: none; }
+  .stop::before, [data-side="right"] > .stop::before { inset: 36svh 0 -12svh; background: linear-gradient(transparent, light-dark(#e5dfd1df, #101112d9) 18svh, light-dark(#e5dfd1f2, #101112f0) 30svh, light-dark(#e5dfd1f2, #101112f0) calc(100% - 22svh), transparent); mask-image: none; }
   .scene h1 { font-size: clamp(2.7rem, 12vw, 4.6rem); }
   /* The skills pass under the shelf, which stays in view above them. */
   .scene.stack > .stop::before { position: sticky; inset: auto; top: 38svh; z-index: -1; grid-area: 1 / 1; align-self: start; height: 62svh; margin: -14svh calc(var(--gutter) * -1) 0; }
@@ -172,12 +178,12 @@
   .wins li { grid-template-columns: 1fr; }
   .wins strong { grid-row: auto; margin-bottom: 0.3rem; }
   .more { width: auto; margin-inline: var(--gutter); padding-top: 24svh; }
-  .more::before { inset: 8svh calc(var(--gutter) * -1) -12svh; background: light-dark(#faf8f1fa, #101112e8); }
+  .more::before { inset: 8svh calc(var(--gutter) * -1) -12svh; background: light-dark(#e8e2d6f5, #101112e8); }
   .motion .show:not([data-in3d]) .show-rail > li { left: 50%; top: calc((100svh - var(--floor, 0px)) * 0.4); }
   .motion .show-words { width: calc(100vw - var(--gutter) * 2); }
   .motion .show:not([data-in3d]) .show-words { left: calc(-50vw + var(--gutter)); }
   .motion [data-in3d] .show-words { left: var(--gutter); top: calc(var(--y) + var(--h) + (100svh - var(--floor, 0px)) * 0.15); }
-  .motion .show-stage::before { inset: 42% 0 0; background: linear-gradient(transparent, light-dark(#faf8f1e6, #101112e6) 26%, light-dark(#faf8f1f5, #101112f5)); }
+  .motion .show-stage::before { inset: 42% 0 0; background: linear-gradient(transparent, light-dark(#e8e2d6e6, #101112e6) 26%, light-dark(#e8e2d6f5, #101112f5)); }
   .motion .show-foot { padding-right: 4.2rem; }
   .motion .show h2 { top: 4.9rem; font-size: 1.5rem; }
   [data-floor].motion .show h2 { visibility: hidden; }
@@ -190,7 +196,7 @@
 @media (max-width: 380px) { .scene.home .btn svg { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .show { background: linear-gradient(transparent, light-dark(#faf8f1e0, #101112e0) 8rem, light-dark(#faf8f1e0, #101112e0)); }
+  .show { background: linear-gradient(transparent, light-dark(#e8e2d6e0, #101112e0) 8rem, light-dark(#e8e2d6e0, #101112e0)); }
 }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 900px) {
   .scene:not(.stack) .stop { padding-top: 86svh; }

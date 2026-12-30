@@ -57,7 +57,7 @@ function editor(code: string, file: string, w: number, h: number, size: number) 
   c.width = w; c.height = h;
   g.fillStyle = "#14161a"; g.fillRect(0, 0, w, h);
   g.fillStyle = "#1c1f25"; g.fillRect(0, 0, w, 34); g.fillRect(0, h - 22, w, 22);
-  g.fillStyle = "#14161a"; g.fillRect(52, 0, 190, 34); g.fillStyle = "#c5f467"; g.fillRect(52, 0, 190, 2.5);
+  g.fillStyle = "#14161a"; g.fillRect(52, 0, 190, 34); g.fillStyle = "#a5dfba"; g.fillRect(52, 0, 190, 2.5);
   g.font = "500 15px system-ui, sans-serif"; g.textBaseline = "middle"; g.fillStyle = "#e8e6e0"; g.fillText(file, 68, 18);
   g.fillStyle = "#1c1f25"; g.fillRect(0, 34, 40, h - 56);
   [64, 104, 144, 184].forEach((y, i) => { g.fillStyle = i ? "#4c525e" : "#d5d8de"; g.beginPath(); g.roundRect(12, y, 16, 16, 4); g.fill(); });

@@ -37,7 +37,7 @@ export class Screens {
   private all = new Group();
   private cards: Card[] = [];
   private plane = new PlaneGeometry(SCREEN.width, SCREEN.height, 24, 1);
-  private accent = new Color("#c5f467");
+  private accent = new Color("#a5dfba");
   private quiet = new Color("#f4f2ed");
   private a = new Vector3();
   private b = new Vector3();

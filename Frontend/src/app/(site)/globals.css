@@ -5,7 +5,7 @@
   --ink: #101112;
   --ink-2: #191b1d;
   --paper: #f4f2ed;
-  --lime: var(--studio-accent, #c5f467);
+  --lime: var(--studio-accent, #a5dfba);
   --font-head: var(--font-hubot), system-ui, sans-serif;
   --bg: var(--ink);
   --fg: var(--paper);
@@ -21,7 +21,7 @@
   --ink: #faf8f1;
   --ink-2: #fffefa;
   --paper: #15231d;
-  --lime: color-mix(in oklab, var(--studio-accent, #91ce30) 39%, #05270f);
+  --lime: color-mix(in oklab, var(--studio-accent, #a5dfba) 30%, #022e23);
   --muted: #425248;
   --line: #15231d38;
 }
@@ -30,7 +30,7 @@
   color-scheme: light;
   --ink: #101112;
   --paper: #f4f2ed;
-  --lime: var(--studio-accent, #c5f467);
+  --lime: var(--studio-accent, #a5dfba);
   --bg: var(--paper);
   --fg: var(--ink);
   --muted: #575b5f;
@@ -96,7 +96,7 @@ p { text-wrap: pretty; }
   --ink-2: #191b1d;
   --paper: #f4f2ed;
   --muted: #adb1b5;
-  --lime: #c5f467;
+  --lime: #a5dfba;
   --line: #f4f2ed2b;
   background: var(--ink);
   color: var(--paper);
@@ -107,7 +107,7 @@ p { text-wrap: pretty; }
   position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between;
   height: 4.25rem; padding: 0 var(--gutter); color: var(--paper);
 }
-.nav::before { content: ""; position: absolute; inset: 0 0 -4rem; z-index: -1; background: linear-gradient(light-dark(#f3ecdfdc, #101112eb), light-dark(#f3ecdf99, #101112b8) 38%, light-dark(#faf8f14d, #1011124d) 68%, transparent); pointer-events: none; }
+.nav::before { content: ""; position: absolute; inset: 0 0 -4rem; z-index: -1; background: linear-gradient(light-dark(#e5ded1f0, #101112eb), light-dark(#e5ded1b0, #101112b8) 38%, light-dark(#dfd6c52e, #1011124d) 68%, transparent); pointer-events: none; }
 .brand { font-stretch: 125%; font-weight: 800; letter-spacing: -0.02em; font-size: 1.15rem; padding: 0.6rem 0; }
 .nav nav { display: flex; gap: clamp(1rem, 2.2vw, 2.2rem); font-size: 1rem; }
 .nav nav a { padding: 0.6rem 0; color: light-dark(#303c36, #d9d8d3); background: linear-gradient(var(--lime), var(--lime)) 0 80% / 0 2px no-repeat; transition: background-size 0.35s var(--ease), color 0.2s; }
