@@ -99,7 +99,7 @@ export const STUDIES = {
 
   maarg: {
     overview: {
-      what: "Maarg brings lost shipments back. Give it a parcel that went to the wrong place, and it looks for vehicles that are already heading the right way, works out what every hour of waiting costs, and proposes a way home together with its reasons.",
+      what: "Maarg is an adaptive reverse-logistics and recovery optimization project. Its shipment-recovery prototype finds vehicles heading the right way, prices delays and proposes a recovery plan. The updated documentation expands the aim to recovery value and sustainability.",
       who: "Logistics teams. Dispatchers recover parcels, administrators watch the network and set its priorities, drivers offer spare room, and customers follow their delivery. Each of them has a portal of their own.",
       why: "The usual answer to a lost parcel is a truck sent just for it. Maarg explores how far the trucks that are on the road anyway can take it.",
     },
@@ -142,6 +142,8 @@ export const STUDIES = {
       { layer: "Infrastructure", name: "Vercel", text: "Set up to serve the portals" },
     ],
     decisions: [
+      { title: "Recovery strategy", text: "The current project documentation describes evaluating resale, repair, refurbishment, recycling and disposal alongside transport cost, risk and sustainability." },
+      { title: "Adaptive exploration", text: "Adaptive temperature, graph memory, piggy routing and route fusion are documented as the platform's recovery optimization direction." },
       { title: "One price for urgency", text: "Deadlines, lateness, priority and knock-on delays all become rupees per hour, so the router and the auction compare plans in the same unit." },
       { title: "A cascade that cannot loop", text: "When one truck is late, its effects are followed through the network. Each shipment, vehicle and hub is visited once, within four hops, and the influence fades at every hop." },
       { title: "SQLite here, PostgreSQL there", text: "The same code runs on a laptop and in production. Only one setting changes." },
@@ -165,7 +167,7 @@ export const STUDIES = {
     ],
     next: [
       "Train the risk model on real scan data.",
-      "Connect route fusion, which is written and tested, to the API.",
+      "Verify the documented route-fusion and recovery-strategy flows end to end with real backend data.",
       "Draw every leg on real roads instead of stylised arcs.",
     ],
   },

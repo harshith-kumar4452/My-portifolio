@@ -25,12 +25,31 @@ export function complete(raw: unknown, base: Content): Content {
     voice.lines = { ...voice.lines, leadership: base.voice.lines.leadership };
   }
   guide.fullTour = guide.fullTour.map(t => ({ ...t, say: t.say.replace("he is Vice Chair of CSI SBC", "he served as Vice Chair of CSI SBC") }));
+  // Import the January 2027 repository refresh without replacing custom Studio projects.
+  guide.facts = guide.facts.map(f => f.question === "Can I try Maarg online?" && f.answer.startsWith("Maarg has no public link.") ? (base.guide.facts.find(x => x.question === f.question) ?? f) : f);
+  const projects = (r.projects ?? base.projects).map(p => {
+    const fresh = base.projects.find(x => x.id === p.id);
+    if (!fresh) return p;
+    if (p.id === "maarg" && p.summary === "Finds misplaced shipments and sends them home on vehicles already heading that way.") {
+      return { ...p, summary: fresh.summary, say: fresh.say, live: fresh.live, note: fresh.note, overview: fresh.overview, decisions: fresh.decisions, next: fresh.next, talk: fresh.talk };
+    }
+    if (p.id === "learning-hub" && p.summary === "Learning roadmaps, daily coding picks and an AI mock interviewer in one place.") {
+      return { ...p, summary: fresh.summary, stack: fresh.stack };
+    }
+    if (["knowledge-assistant", "campus-pocket", "campus-vehicle"].includes(p.id) && p.code && /github\.com\/harshith-kumar4452\/(Build-with-Rag|CampusPocket|Campus-Vehicle)$/.test(p.code)) {
+      return { ...p, archived: true, code: undefined, note: fresh.note };
+    }
+    return p;
+  });
+  for (const fresh of base.projects.filter(p => ["trevia", "tadka", "developer-toolkit", "resources"].includes(p.id))) {
+    if (!projects.some(p => p.id === fresh.id)) projects.push(fresh);
+  }
   return {
     ...base, ...r,
     leadership: (r.leadership ?? base.leadership).map(l => l.org.includes("CSI SBC") && l.role === "Vice Chair" ? { ...l, role: "Former Vice Chair" } : l),
     profile, guide, avatar: { ...base.avatar, ...r.avatar }, voice, site: { ...base.site, ...r.site },
     sections: sections(r.sections, base.sections),
-    projects: (r.projects ?? base.projects).map((p) => ({
+    projects: projects.map((p) => ({
       ...p, aliases: p.aliases ?? [], archived: p.archived ?? false, background: p.background ?? [], features: p.features ?? [], steps: p.steps ?? [], decisions: p.decisions ?? [],
       challenges: (p.challenges ?? []).map(titled), built: p.built ?? [], own: p.own ?? [], team: p.team ?? [], results: p.results ?? [], next: p.next ?? [], shots: p.shots ?? [],
     })),

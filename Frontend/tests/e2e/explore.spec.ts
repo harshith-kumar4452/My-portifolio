@@ -415,14 +415,14 @@ test.describe("projects", () => {
   test("can be filtered by type and technology, and the filter is in the address", async ({ page }) => {
     await visit(page, "/projects");
     const count = page.getByRole("status"), rows = page.locator(".rows > li");
-    await expect(count).toHaveText("8 of 8 projects");
+    await expect(count).toHaveText("9 of 9 projects");
     await page.getByRole("button", { name: "AI", exact: true }).click();
     await expect(page).toHaveURL(/type=AI/);
     const some = await rows.count();
     expect(some).toBeGreaterThan(0);
-    expect(some).toBeLessThan(8);
+    expect(some).toBeLessThan(9);
     await page.getByRole("button", { name: "Show all" }).click();
-    await expect(rows).toHaveCount(8);
+    await expect(rows).toHaveCount(9);
 
     await page.goto("/projects?tech=Solidity");
     await expect(rows).toHaveCount(1);

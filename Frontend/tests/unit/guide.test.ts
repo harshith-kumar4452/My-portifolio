@@ -93,10 +93,10 @@ describe("answers", () => {
     ["why did he choose sqlite for maarg", "explain_project:maarg,highlight_element:decisions", "Only one setting changes"],
     ["how does maarg avoid infinite loops in the cascade", "explain_project:maarg,highlight_element:decisions", "visited once"],
     ["how does gensathi detect duplicates", "explain_project:gensathi,highlight_element:how-it-works", "150 metres"],
-    ["which projects are live", "find_projects:all", "Wanderly, GenSathi and Learning Hub"],
-    ["projects without ai", "show_project:agrichain", "AgriChain, GenSathi, Campus Pocket and Campus Vehicle"],
+    ["which projects are live", "find_projects:all", "Maarg, Wanderly, GenSathi, Learning Hub and Trevia"],
+    ["projects without ai", "show_project:agrichain", "AgriChain, GenSathi, Campus Pocket, Campus Vehicle, Tadka, Developer Toolkit and Developer Resources"],
     ["show me mobile apps", "show_project:campus-pocket", "Campus Pocket"],
-    ["how many projects has he built", "find_projects:all", "Eight projects"],
+    ["how many projects has he built", "find_projects:all", "12 projects"],
     ["what is his latest project", "show_project:maarg", "not dated"],
     ["what is a piggy router", "show_project:maarg", "vehicles that are already running"],
     ["what is the architecture of agrichain", "explain_project:agrichain,highlight_element:architecture", "Not connected yet:"],
@@ -107,10 +107,10 @@ describe("answers", () => {
     ["does he know docker", "show_skill:docker", "no public project here uses it yet"],
     ["how good is he at react", "show_skill:react", "I do not give ratings"],
     ["what is RAG", "show_skill:rag", "Retrieval-augmented generation"],
-    ["which projects use react", "find_projects:React", "Five projects use React"],
+    ["which projects use react", "find_projects:React", "Six projects use React"],
     ["does he know solidity", "show_project:agrichain", "AgriChain"],
     ["does he know angular", "show_skill:react", "does not list “angular”"],
-    ["what programming languages does he know", "show_skill:typescript", "Java, C and C++ are on his list without a public project"],
+    ["what programming languages does he know", "show_skill:typescript", "C and C++ are on his list without a public project"],
     ["is he good at machine learning", "show_skill:rag", "TensorFlow"],
     // the rest
     ["what has he won", "show_achievements", "CONVERGENCE 2K25"],
@@ -175,7 +175,7 @@ describe("answers", () => {
     expect(next.topic).toEqual({ project: "wanderly", facet: "architecture" });
     expect(ask("more", { topic: next.topic }).topic).toEqual({ project: "wanderly", facet: "decisions" });
     const listed = ask("which projects are live");
-    expect(did(ask("the second one", { topic: listed.topic }))).toEqual(["show_project:gensathi"]);
+    expect(did(ask("the second one", { topic: listed.topic }))).toEqual(["show_project:wanderly"]);
     expect(did(ask("where did he use it", { topic: ask("does he know python").topic }))).toEqual(["show_skill:python"]);
   });
 
