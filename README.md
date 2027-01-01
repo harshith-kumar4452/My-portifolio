@@ -23,6 +23,8 @@ Nothing has to be set up to run it. `Frontend/.env.example` lists the optional s
 | `Frontend/src/workspace/` | The 3D room on the home page: the walk through it, its light, and what he does there |
 | `character/`, `workspace/` | The 3D character and the room, and the scripts that build them |
 | `DEVELOPMENT_STATUS.md` | What is done, what was checked, and what was not |
+| [`ACTIVITY_LOG.md`](ACTIVITY_LOG.md) | Living handoff, completed work, release state and next actions |
+| [`TECHNICAL_RECORD.md`](TECHNICAL_RECORD.md) | Stack, decision rationale, test inventory and actual test results |
 
 On Vercel, the project's **Root Directory** is `Frontend`.
 

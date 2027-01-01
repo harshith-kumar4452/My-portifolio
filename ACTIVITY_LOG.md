@@ -1,0 +1,40 @@
+# Portfolio / Studio development log
+
+This is the handoff record for future development sessions. Read this and [TECHNICAL_RECORD.md](TECHNICAL_RECORD.md) before changing the project. Keep entries chronological and append rather than replacing prior history. Never include credentials, tokens, or private visitor data.
+
+## Current state - 1 January 2027 (IST)
+
+- Public website: https://my-portifolio-six-tau.vercel.app/
+- Private Studio: https://my-portifolio-six-tau.vercel.app/admin
+- Repository: https://github.com/harshith-kumar4452/My-portifolio (deployment source `main`, Vercel root `Frontend/`).
+- Studio Supabase project `harshith-portfolio` is ACTIVE_HEALTHY. Read-only inspection found one owner, no draft, three published versions, and no uploaded files; latest stored version was 28 December 2026. Recheck these counts before relying on them.
+- Maarg: https://maarg-umber.vercel.app/ - hosted frontend and direct Supabase account integration; logistics dashboards use sample data, Python recovery API not deployed. Portfolio and profile README links updated; latest verified portfolio production commit `f1468f82d7ab3cf456480baeab36991e2ef8d538` before this session.
+- Local checkout has pre-existing uncommitted changes and is behind the deployed branch. Do not commit or overwrite unrelated local changes; compare remote source before release.
+
+## Activity history
+
+| Date | Work | Verification / outcome |
+| --- | --- | --- |
+| 25-28 Dec 2026 | Built initial portfolio, private Studio and 3D workspace. Draft, preview, validation, publish, version history, file management, owner authorization and aggregate analytics implemented. | Earlier recorded checks in [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) and design in [WORKSPACE_PLAN.md](WORKSPACE_PLAN.md). Historical results are not fresh test runs. |
+| 1 Jan 2027 | Reviewed GitHub repositories, refreshed portfolio and profile README, deployed Maarg to Vercel, reactivated its Supabase database, integrated direct hosted account authentication and restricted database status check. | Production Maarg files returned HTTP 200; database function grant verified; mocked auth flow passed. Real account registration/sign-in and live recovery engine not tested. |
+| 1 Jan 2027 | Updated Maarg links, repo About/description, project README, profile README, portfolio case study and guide. | Vercel production ready; live case-study URL returned 200 with the new link and accurate Supabase/demo note; local typecheck and 107 targeted tests passed. |
+| 1 Jan 2027 | Continued Studio: added a quick project-links editor, and a content revision marker to stop old repository refresh rules from reapplying after a Studio edit. Added documentation and regression tests. | See the latest test entry in [TECHNICAL_RECORD.md](TECHNICAL_RECORD.md); release status below. |
+
+## Next work (prioritized)
+
+1. Verify the project-links editor in an authenticated owner session after release. Create a harmless draft, preview, and discard if the change is not intended for publication.
+2. Add a project update review workflow: GitHub metadata import as a draft with an explicit field-by-field review; never automatically overwrite owner content, and never publish or change GitHub metadata as a side effect.
+3. Add a link-health review (syntax, missing links, explicit check on request; distinguish private/unreachable services from broken links).
+4. Make the release/testing workflow repeatable: run targeted checks for every edit, full build and Studio browser suite for releases, record failures and fixes.
+5. Later: improve content editing and history search, evaluate observability and finish the public workspace's outstanding features.
+
+## Session handoff checklist
+
+1. Read this file, the technical record and root README. Check Git status and the current deployed revision; preserve unrelated work.
+2. Clarify task scope; prefer Studio for content changes and code commits only for functionality. Confirm source, destination, and whether deployment is intended.
+3. Make small changes with regression coverage. Don't test mutating actions against production Supabase; use the local stand-in.
+4. Record actual commands/outcomes in the technical record (passed, failed, skipped, limitations). Update this log with date, summary, files, deployment link/commit, and next steps before ending.
+
+## Release status
+
+Feature implementation and documentation are staged for a GitHub/Vercel preview. Local typecheck and 322 unit tests passed. Local build blocked by Windows junction restrictions; Webpack fallback reports unmatched App Router pages. Browser run not yet performed. Production promotion requires verification.

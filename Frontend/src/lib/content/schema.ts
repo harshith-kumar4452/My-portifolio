@@ -260,6 +260,8 @@ export const Voice = z.object({
 const VOICE: z.infer<typeof Voice> = { on: true, speaker: "fenrir", note: "AI voice", lines: spoken.scenes, own: [] };
 
 export const Content = z.object({
+  // Internal migration marker, persisted with Studio drafts and published versions.
+  contentRevision: z.literal(1).optional(),
   profile: Profile,
   sections: z.array(Section).min(1).max(SECTIONS.length).refine((s) => new Set(s.map((x) => x.id)).size === s.length, { error: "Each section can appear once" }),
   projects: z.array(Project).max(40, some(40)),

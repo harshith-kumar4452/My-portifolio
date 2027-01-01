@@ -4,6 +4,23 @@ import { expect, field, known, notice, publish, state, test, words } from "./stu
 /** Enough of a video to be told apart from other files. It does not play. */
 const film = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from("ftypmp42"), Buffer.alloc(4000)]);
 
+test("project links can be edited together and stay published after reopening Studio", async ({ desk, visitor, request }) => {
+  await desk.goto("/admin/projects");
+  await desk.getByRole("button", { name: "Edit project links" }).click();
+  await desk.getByLabel("Search projects").fill("Maarg");
+  await expect(desk.getByRole("region", { name: "Project links" }).getByRole("heading", { name: "Maarg" })).toBeVisible();
+  const live = desk.getByLabel("Maarg live URL");
+  await live.fill("https://maarg-test.example.com/");
+  await expect.poll(async () => (await known(request)).projects.find((p: { id: string }) => p.id === "maarg").live).toBe("https://maarg-umber.vercel.app/");
+  await publish(desk, "Update Maarg live link");
+  await visitor.goto("/projects/maarg");
+  await expect(visitor.locator('a[href="https://maarg-test.example.com/"]').first()).toBeVisible();
+  await desk.reload();
+  await desk.getByRole("button", { name: "Edit project links" }).click();
+  await expect(desk.getByLabel("Maarg live URL")).toHaveValue("https://maarg-test.example.com/");
+  expect((await known(request)).projects.find((p: { id: string }) => p.id === "maarg").live).toBe("https://maarg-test.example.com/");
+});
+
 test("a new project gets its own page, with a picture, a diagram and a video", async ({ desk, visitor, request }) => {
   await desk.goto("/admin/projects");
   await desk.getByRole("button", { name: "Add a project" }).click();

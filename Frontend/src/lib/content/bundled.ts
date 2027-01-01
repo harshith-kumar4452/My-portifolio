@@ -10,6 +10,7 @@ import { STUDIES } from "./studies";
 const GH = "https://github.com/harshith-kumar4452";
 
 export const BUNDLED: z.input<typeof Content> = {
+  contentRevision: 1,
   profile: {
     name: "Harshith Kumar",
     fullName: "Kakkirala Harshith Kumar",

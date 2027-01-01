@@ -63,6 +63,32 @@ describe("places in the draft", () => {
     expect(Content.safeParse(complete("nonsense", bundled)).success).toBe(true);
   });
 
+  it("refreshes an old Maarg entry once and preserves future Studio edits", () => {
+    const old = structuredClone(bundled);
+    delete old.contentRevision;
+    const maarg = old.projects.find(p => p.id === "maarg")!;
+    maarg.summary = "Finds misplaced shipments and sends them home on vehicles already heading that way.";
+    delete maarg.live;
+    const upgraded = Content.parse(complete(old, bundled));
+    expect(upgraded.contentRevision).toBe(1);
+    expect(upgraded.projects.find(p => p.id === "maarg")?.live).toBe("https://maarg-umber.vercel.app/");
+    const project = upgraded.projects.find(p => p.id === "maarg")!;
+    project.live = "https://new.example.com/";
+    delete project.code;
+    project.note = "My new project note";
+    project.next = ["My next step"];
+    project.built = [];
+    const reloaded = Content.parse(complete(JSON.parse(JSON.stringify(upgraded)), bundled));
+    expect(reloaded.projects.find(p => p.id === "maarg")).toEqual(project);
+    expect(reloaded.projects.find(p => p.id === "maarg")?.code).toBeUndefined();
+  });
+
+  it("does not re-add a project deliberately removed from current Studio content", () => {
+    const current = structuredClone(bundled);
+    current.projects = current.projects.filter(p => p.id !== "trevia");
+    expect(complete(current, bundled).projects.some(p => p.id === "trevia")).toBe(false);
+  });
+
   it("makes addresses from names", () => {
     expect(idFor("Résumé Reader!", [])).toBe("resume-reader");
     expect(idFor("C++", ["c"])).toBe("cpp");
@@ -86,7 +112,7 @@ describe("words for places", () => {
   const leaves = (v: unknown, at = ""): string[] => (v && typeof v === "object" ? Object.entries(v).flatMap(([k, x]) => leaves(x, at ? `${at}.${k}` : k)) : [at]);
 
   it("has a name for every field there is", () => {
-    const own = /^(sections\.\d+\.id|avatar\.colours)/; // not a field, and named by a list of its own
+    const own = /^(contentRevision$|sections\.\d+\.id|avatar\.colours)/; // not a field, and named by a list of its own
     const missing = leaves(all).filter((at) => !own.test(at)).map((at) => at.replace(/\.\d+$/, "")).filter((at) => !hasWords(at));
     expect([...new Set(missing)]).toEqual([]);
   });

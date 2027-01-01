@@ -48,14 +48,17 @@ function Add({ onClose }: { onClose(): void }) {
 }
 
 export function Projects() {
-  const s = useStudio(), take = useDrop(), [adding, setAdding] = useState(false), list = s.draft.projects;
+  const s = useStudio(), take = useDrop(), [adding, setAdding] = useState(false), [editingLinks, setEditingLinks] = useState(false), list = s.draft.projects;
   return (
     <>
       <div className="lead">
-        <p>The site shows them in this order. Featured projects appear on the wall. Standalone case studies appear under Also built.</p>
-        <button type="button" className="button" onClick={() => setAdding(true)}><Plus aria-hidden />Add a project</button>
+        <p>{editingLinks ? "Update repository and live-site links in one place. Save and publish when ready." : "The site shows them in this order. Featured projects appear on the wall. Standalone case studies appear under Also built."}</p>
+        <div className="buttons">
+          <button type="button" className="button" onClick={() => setEditingLinks(v => !v)}>{editingLinks ? "Back to projects" : "Edit project links"}</button>
+          {!editingLinks && <button type="button" className="button" onClick={() => setAdding(true)}><Plus aria-hidden />Add a project</button>}
+        </div>
       </div>
-      <ol className="rows projects">
+      {editingLinks ? <ProjectLinks /> : <ol className="rows projects">
         {list.map((p, i) => (
           <li key={p.id} data-changed={s.pending.some((c) => c.page === "projects" && (c.what === p.name || c.what.startsWith(`${p.name}, `))) || undefined} data-off={p.archived || undefined}>
             <Go to={`projects/${p.id}`} className="project">
@@ -66,10 +69,32 @@ export function Projects() {
             <RowTools name={p.name} i={i} of={list.length} onMove={(to) => s.set("projects", move(list, i, to))} onRemove={() => take(p)} />
           </li>
         ))}
-      </ol>
+      </ol>}
       {adding && <Add onClose={() => setAdding(false)} />}
     </>
   );
+}
+
+function ProjectLinks() {
+  const { draft } = useStudio(), [search, setSearch] = useState(""), [missingOnly, setMissingOnly] = useState(false), [archived, setArchived] = useState(false);
+  const active = draft.projects.map((p, i) => ({ p, i })).filter(({ p }) => archived || !p.archived);
+  const missing = active.filter(({ p }) => !p.code || !p.live).length;
+  const matches = active.filter(({ p }) => (!missingOnly || !p.code || !p.live) && `${p.name} ${p.id}`.toLowerCase().includes(search.trim().toLowerCase()));
+  return <section className="project-links" aria-label="Project links">
+    <div className="link-filters">
+      <div className="field"><label htmlFor="project-link-search">Search projects</label><input id="project-link-search" type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Find a project" /></div>
+      <label><input type="checkbox" checked={missingOnly} onChange={e => setMissingOnly(e.target.checked)} /> Only projects missing a link</label>
+      <label><input type="checkbox" checked={archived} onChange={e => setArchived(e.target.checked)} /> Include archived</label>
+    </div>
+    <p className="help" role="status">{matches.length} of {active.length} projects � {missing} missing at least one link (optional).</p>
+    {matches.length ? matches.map(({ p, i }) => <div className="group" key={p.id}>
+      <header><h2>{p.name || "New project"}</h2>{p.archived && <p>Archived</p>}<Go to={`projects/${p.id}`}>Full project</Go></header>
+      <div className="fields">
+        <Text at={`projects.${i}.code`} label={`${p.name} repository URL`} type="url" optional placeholder="https://github.com/" />
+        <Text at={`projects.${i}.live`} label={`${p.name} live URL`} type="url" optional placeholder="https://" />
+      </div>
+    </div>) : <p className="empty">No projects match these filters.</p>}
+  </section>;
 }
 
 const DEMO: Record<(typeof DEMOS)[number], string> = { delay: "How a delay spreads (Maarg)", nearby: "What is close to a place (GenSathi)", tamper: "Changing a record and its fingerprint (AgriChain)", intent: "What a request means (Wanderly)" };

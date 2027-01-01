@@ -16,21 +16,23 @@ function sections(own: Content["sections"] | undefined, base: Content["sections"
  */
 export function complete(raw: unknown, base: Content): Content {
   const r = (raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}) as Partial<Content>;
+  const legacyContent = r.contentRevision === undefined;
   const voice = { ...base.voice, ...r.voice };
   const guide = { ...base.guide, ...r.guide };
   const profile = { ...base.profile, ...r.profile };
   // Upgrade the original published wording without overwriting Studio edits.
-  if (profile.intro === "I’m a Computer Science student specialising in Data Science. I build intelligent applications, explore AI, and develop software products that solve real-world problems.") profile.intro = base.profile.intro;
-  if (voice.lines.leadership?.startsWith("Away from the code, I’m Vice Chair")) {
+  if (legacyContent && profile.intro === "I’m a Computer Science student specialising in Data Science. I build intelligent applications, explore AI, and develop software products that solve real-world problems.") profile.intro = base.profile.intro;
+  if (legacyContent && voice.lines.leadership?.startsWith("Away from the code, I’m Vice Chair")) {
     voice.lines = { ...voice.lines, leadership: base.voice.lines.leadership };
   }
-  guide.fullTour = guide.fullTour.map(t => ({ ...t, say: t.say.replace("he is Vice Chair of CSI SBC", "he served as Vice Chair of CSI SBC") }));
+  if (legacyContent) guide.fullTour = guide.fullTour.map(t => ({ ...t, say: t.say.replace("he is Vice Chair of CSI SBC", "he served as Vice Chair of CSI SBC") }));
   // Import the January 2027 repository refresh without replacing custom Studio projects.
-  guide.facts = guide.facts.map(f => f.question === "Can I try Maarg online?" && (f.answer.startsWith("Maarg has no public link.") || f.answer.includes("Its API runs separately")) ? (base.guide.facts.find(x => x.question === f.question) ?? f) : f);
+  guide.facts = guide.facts.map(f => legacyContent && f.question === "Can I try Maarg online?" && (f.answer.startsWith("Maarg has no public link.") || f.answer.includes("Its API runs separately")) ? (base.guide.facts.find(x => x.question === f.question) ?? f) : f);
   const projects = (r.projects ?? base.projects).map(p => {
+    if (!legacyContent) return p;
     const fresh = base.projects.find(x => x.id === p.id);
     if (!fresh) return p;
-    if (p.id === "maarg") {
+    if (p.id === "maarg" && (p.summary === "Finds misplaced shipments and sends them home on vehicles already heading that way." || p.note === "A prototype with a live Vercel frontend. The screenshots show the shipment-recovery demo; the separate Render API is not yet independently verified.")) {
       const legacy = p.summary === "Finds misplaced shipments and sends them home on vehicles already heading that way.";
       return { ...p, ...(legacy ? { summary: fresh.summary, say: fresh.say, decisions: fresh.decisions } : {}),
         live: fresh.live, code: fresh.code, note: fresh.note, talk: fresh.talk, overview: p.overview && fresh.overview ? { ...p.overview, what: fresh.overview.what } : fresh.overview ?? p.overview,
@@ -44,12 +46,12 @@ export function complete(raw: unknown, base: Content): Content {
     }
     return p;
   });
-  for (const fresh of base.projects.filter(p => ["trevia", "tadka", "developer-toolkit", "resources"].includes(p.id))) {
+  for (const fresh of base.projects.filter(p => legacyContent && ["trevia", "tadka", "developer-toolkit", "resources"].includes(p.id))) {
     if (!projects.some(p => p.id === fresh.id)) projects.push(fresh);
   }
   return {
-    ...base, ...r,
-    leadership: (r.leadership ?? base.leadership).map(l => l.org.includes("CSI SBC") && l.role === "Vice Chair" ? { ...l, role: "Former Vice Chair" } : l),
+    ...base, ...r, contentRevision: 1,
+    leadership: (r.leadership ?? base.leadership).map(l => legacyContent && l.org.includes("CSI SBC") && l.role === "Vice Chair" ? { ...l, role: "Former Vice Chair" } : l),
     profile, guide, avatar: { ...base.avatar, ...r.avatar }, voice, site: { ...base.site, ...r.site },
     sections: sections(r.sections, base.sections),
     projects: projects.map((p) => ({
