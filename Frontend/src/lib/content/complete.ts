@@ -26,12 +26,15 @@ export function complete(raw: unknown, base: Content): Content {
   }
   guide.fullTour = guide.fullTour.map(t => ({ ...t, say: t.say.replace("he is Vice Chair of CSI SBC", "he served as Vice Chair of CSI SBC") }));
   // Import the January 2027 repository refresh without replacing custom Studio projects.
-  guide.facts = guide.facts.map(f => f.question === "Can I try Maarg online?" && f.answer.startsWith("Maarg has no public link.") ? (base.guide.facts.find(x => x.question === f.question) ?? f) : f);
+  guide.facts = guide.facts.map(f => f.question === "Can I try Maarg online?" && (f.answer.startsWith("Maarg has no public link.") || f.answer.includes("Its API runs separately")) ? (base.guide.facts.find(x => x.question === f.question) ?? f) : f);
   const projects = (r.projects ?? base.projects).map(p => {
     const fresh = base.projects.find(x => x.id === p.id);
     if (!fresh) return p;
-    if (p.id === "maarg" && p.summary === "Finds misplaced shipments and sends them home on vehicles already heading that way.") {
-      return { ...p, summary: fresh.summary, say: fresh.say, live: fresh.live, note: fresh.note, overview: fresh.overview, decisions: fresh.decisions, next: fresh.next, talk: fresh.talk };
+    if (p.id === "maarg") {
+      const legacy = p.summary === "Finds misplaced shipments and sends them home on vehicles already heading that way.";
+      return { ...p, ...(legacy ? { summary: fresh.summary, say: fresh.say, decisions: fresh.decisions } : {}),
+        live: fresh.live, code: fresh.code, note: fresh.note, talk: fresh.talk, overview: p.overview && fresh.overview ? { ...p.overview, what: fresh.overview.what } : fresh.overview ?? p.overview,
+        stack: [...new Set([...(p.stack ?? []), "Supabase"])].slice(0, 16), features: p.features?.map(x => x === "Four portals for admins, dispatchers, drivers and customers, over one live network." ? "Four sample-data portals for admins, dispatchers, drivers and customers." : x) ?? fresh.features, built: fresh.built, next: fresh.next };
     }
     if (p.id === "learning-hub" && p.summary === "Learning roadmaps, daily coding picks and an AI mock interviewer in one place.") {
       return { ...p, summary: fresh.summary, stack: fresh.stack };
