@@ -24,7 +24,7 @@ This is the handoff record for future development sessions. Read this and [TECHN
 
 1. Verify the project-links editor in an authenticated owner session after release. Create a harmless draft, preview, and discard if the change is not intended for publication.
 2. Add a project update review workflow: GitHub metadata import as a draft with an explicit field-by-field review; never automatically overwrite owner content, and never publish or change GitHub metadata as a side effect.
-3. Add a link-health review (syntax, missing links, explicit check on request; distinguish private/unreachable services from broken links).
+3. Add a link-health review (syntax, missing links, explicit check on request; distinguish private/unreachable services from broken links). Review manually written guide answers containing link text when changing URLs; automated external GitHub/README synchronization is not part of the quick editor.
 4. Make the release/testing workflow repeatable: run targeted checks for every edit, full build and Studio browser suite for releases, record failures and fixes.
 5. Later: improve content editing and history search, evaluate observability and finish the public workspace's outstanding features.
 
@@ -37,4 +37,4 @@ This is the handoff record for future development sessions. Read this and [TECHN
 
 ## Release status
 
-Feature implementation and documentation are staged for a GitHub/Vercel preview. Local typecheck and 322 unit tests passed. Local build blocked by Windows junction restrictions; Webpack fallback reports unmatched App Router pages. Browser run not yet performed. Production promotion requires verification.
+Feature commit `fdf091a561922d9cf1550dc2c28e3542361d4338` is deployed on `main` (Vercel production READY). Live case study HTTP 200 with current Maarg link/note; live `/admin` HTTP 200, sign-in visible. Local typecheck, targeted lint and 322 unit tests passed. Local production build blocked by Windows junction permissions; Webpack fallback reports unmatched App Router pages. Browser regression not executed; preview Studio has no Supabase connection and the authenticated production owner workflow still needs verification. No production content or database changes were made this session.

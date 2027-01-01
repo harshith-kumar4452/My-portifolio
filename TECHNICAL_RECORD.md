@@ -52,9 +52,11 @@ Run in `Frontend/`; tests must not use production secrets. The Playwright config
 | 25-28 Dec 2026 | Earlier baseline | [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) reports 269 unit, 41 site browser, 24 Studio browser tests at Stage 8; this is historical, not the present tree. Physical phone and real Supabase were not tested then. |
 | 1 Jan 2027 | Maarg direct integration | Four Python migration tests on draft branch, JS syntax, mocked authentication/DB verification/sign-out, database privilege inspection, Vercel production asset HTTP 200. Real owner account sign-in and live recovery engine remained unverified. |
 | 1 Jan 2027 | Portfolio repository/link refresh | `npm run typecheck` passed; `npm test -- tests/unit/content.test.ts tests/unit/guide.test.ts` initially failed 2 assertions due to changed Maarg facts, updated assertions, rerun 107/107 passed. Production case study HTTP 200 and current link/Supabase note verified. |
-| 1 Jan 2027 | Studio quick links and migration marker | Local typecheck passed; `npm test` passed 322/322 across 16 suites. `npm run build` failed at Turbopack Windows junction creation (access denied). `npm run build -- --webpack` failed from unmatched App Router pages, including Studio catch-all/sign-in. Playwright browser regression added but not executed because local production build did not complete. Preview verification pending. |
+| 1 Jan 2027 | Studio quick links and migration marker | Local typecheck passed; `npm test` passed 322/322 across 16 suites. Targeted ESLint on schema, completion, project editor, and two test files passed. `npm run build` failed at Turbopack Windows junction creation (access denied). `npm run build -- --webpack` failed from unmatched App Router pages, including Studio catch-all/sign-in. Playwright browser regression added but not executed because local production build did not complete. Vercel preview `fdf091a561922d9cf1550dc2c28e3542361d4338` READY; case study HTTP 200/current URL and note; `/admin` HTTP 200 but preview not configured with Supabase. |
 
 ### Open testing gaps
+
+- Production deployment `fdf091a561922d9cf1550dc2c28e3542361d4338` READY; live `/projects/maarg` HTTP 200 with correct URL and sample-data note; `/admin` HTTP 200 with sign-in screen. This smoke check did not sign in or publish changes.
 
 - Real authenticated owner end-to-end workflow after latest release; physical mobile devices.
 - Live OpenAI/voice providers and actual Maarg sign-in with user's own account; don't create fake accounts or consume paid services for routine checks.
