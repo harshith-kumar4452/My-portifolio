@@ -17,6 +17,8 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next/cache", () => ({ unstable_cache: (read: unknown) => read, updateTag: (tag: string) => browser.refreshed.push(tag), revalidatePath: (path: string) => browser.refreshed.push(path) }));
 
+vi.mock("@/lib/studio/github", () => ({ listPublicRepositories: async () => ({ repositories: [], limited: false }) }));
+
 const PORT = 4571;
 let base: Awaited<ReturnType<typeof start>>, actions: typeof import("@/lib/studio/actions"), content: typeof import("@/lib/content"), own: typeof import("@/lib/studio/owner");
 beforeAll(async () => {
@@ -50,6 +52,7 @@ async function upload(kind: "picture" | "document" | "sound", bytes: Uint8Array<
 
 /** Everything the Studio can do, as an address that anyone could call. */
 const doors = () => ({
+  githubRepositories: () => actions.githubRepositories(),
   preview: () => actions.preview(true), save: () => actions.save(content.bundled, null), reload: () => actions.reload(), discard: () => actions.discard(),
   publish: () => actions.publish(new Date().toISOString(), ""), past: () => actions.past(), version: () => actions.version(1), restore: () => actions.restore(1),
   startUpload: () => actions.startUpload({ kind: "picture", type: "image/webp", name: "x", bytes: 10 }), finishUpload: () => actions.finishUpload("x-000000000000.webp", "x"),
@@ -59,6 +62,13 @@ const doors = () => ({
 });
 
 describe("who may come in", () => {
+  it("allows the owner to refresh public GitHub metadata without creating a draft, with a rate limit", async () => {
+    await enter("owner");
+    const before = await rows("draft");
+    for (let i = 0; i < 3; i++) expect(await actions.githubRepositories()).toEqual({ ok: true, repositories: [], limited: false });
+    expect(await actions.githubRepositories()).toMatchObject({ ok: false });
+    expect(await rows("draft")).toBe(before);
+  });
   it("has every action behind the same door", async () => {
     const open = ["signIn", "signOut"];
     expect(Object.keys(actions).filter((k) => !open.includes(k)).sort()).toEqual(Object.keys(doors()).sort());

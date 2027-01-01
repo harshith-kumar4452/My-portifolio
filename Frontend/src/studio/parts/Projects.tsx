@@ -9,6 +9,7 @@ import { idFor, move, without } from "../paths";
 import { Go } from "../Shell";
 import { useStudio } from "../store";
 import { Drawing } from "./Drawing";
+import { GitHubReview } from "./GitHubReview";
 
 /** Takes a project out, and everything elsewhere that points to it. */
 const drop = (d: Content, id: string): Content => {
@@ -48,17 +49,18 @@ function Add({ onClose }: { onClose(): void }) {
 }
 
 export function Projects() {
-  const s = useStudio(), take = useDrop(), [adding, setAdding] = useState(false), [editingLinks, setEditingLinks] = useState(false), list = s.draft.projects;
+  const s = useStudio(), take = useDrop(), [adding, setAdding] = useState(false), [editingLinks, setEditingLinks] = useState(false), [githubReview, setGithubReview] = useState(false), list = s.draft.projects;
   return (
     <>
       <div className="lead">
-        <p>{editingLinks ? "Update repository and live-site links in one place. Save and publish when ready." : "The site shows them in this order. Featured projects appear on the wall. Standalone case studies appear under Also built."}</p>
+        <p>{githubReview ? "Review new repositories and suggested project updates." : editingLinks ? "Update repository and live-site links in one place. Save and publish when ready." : "The site shows them in this order. Featured projects appear on the wall. Standalone case studies appear under Also built."}</p>
         <div className="buttons">
-          <button type="button" className="button" onClick={() => setEditingLinks(v => !v)}>{editingLinks ? "Back to projects" : "Edit project links"}</button>
-          {!editingLinks && <button type="button" className="button" onClick={() => setAdding(true)}><Plus aria-hidden />Add a project</button>}
+          {!githubReview && <button type="button" className="button" onClick={() => setEditingLinks(v => !v)}>{editingLinks ? "Back to projects" : "Edit project links"}</button>}
+          {!editingLinks && <button type="button" className="button" onClick={() => setGithubReview(v => !v)}>{githubReview ? "Back to projects" : "Review GitHub updates"}</button>}
+          {!editingLinks && !githubReview && <button type="button" className="button" onClick={() => setAdding(true)}><Plus aria-hidden />Add a project</button>}
         </div>
       </div>
-      {editingLinks ? <ProjectLinks /> : <ol className="rows projects">
+      {githubReview ? <GitHubReview /> : editingLinks ? <ProjectLinks /> : <ol className="rows projects">
         {list.map((p, i) => (
           <li key={p.id} data-changed={s.pending.some((c) => c.page === "projects" && (c.what === p.name || c.what.startsWith(`${p.name}, `))) || undefined} data-off={p.archived || undefined}>
             <Go to={`projects/${p.id}`} className="project">

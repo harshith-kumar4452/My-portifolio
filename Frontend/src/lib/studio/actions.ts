@@ -14,6 +14,7 @@ import { consult } from "@/lib/guide/model";
 import { spend, visitor } from "@/lib/limits";
 import type { Counted } from "@/studio/visits";
 import { address, publicKey } from "./database";
+import { listPublicRepositories } from "./github";
 import { lend, openStudio, owner, signedIn, type Owner } from "./owner";
 import { inspect, KINDS, MB, type Kind, type StoredFile } from "./uploads";
 
@@ -74,6 +75,14 @@ export async function preview(on: boolean) {
 }
 
 // Draft, publish, history -------------------------------------------------------------------------------------------
+
+export async function githubRepositories() {
+  return asOwner<Awaited<ReturnType<typeof listPublicRepositories>>>(async () => {
+    if (!(await spend([{ key: "studio:github-sync", most: 3, minutes: 10 }]))) return no("Too many GitHub refreshes. Wait ten minutes and try again.");
+    try { return { ok: true, ...(await listPublicRepositories()) }; }
+    catch { return no("GitHub could not be reached or is limiting requests. Try again later. No draft was changed."); }
+  });
+}
 
 const Loose = z.record(z.string(), z.unknown());
 const SAVED = "The draft was saved from somewhere else in the meantime.";
