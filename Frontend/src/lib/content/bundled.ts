@@ -52,19 +52,19 @@ export const BUNDLED: z.input<typeof Content> = {
       name: "Maarg",
       aliases: ["marg", "mark", "marga", "maargh", "logistics project"],
       say: "Maarg finds misplaced shipments and explores adaptive reverse-logistics routes and recovery outcomes.",
-      talk: "Maarg started with misplaced shipments and now explores adaptive reverse logistics, graph memory and recovery decisions. The Vercel frontend is live.",
+      talk: "Maarg started with misplaced shipments and now explores adaptive reverse logistics, graph memory and recovery decisions. The Vercel frontend is live with Supabase account sign-in; logistics portals use sample data.",
       featured: true,
       tags: ["AI", "Logistics", "Full stack"],
       summary: "Adaptive reverse-logistics and shipment recovery optimizer using graph memory, piggy routing and recovery scoring.",
       ...STUDIES.maarg,
       role: "Repository owner and sole committer.",
-      stack: ["Python", "FastAPI", "scikit-learn", "pandas", "PostgreSQL", "SQLite", "Firebase", "Leaflet", "JavaScript"],
+      stack: ["Python", "FastAPI", "scikit-learn", "pandas", "PostgreSQL", "SQLite", "Supabase", "Firebase", "Leaflet", "JavaScript"],
       shots: [
         { src: "/work/maarg-dispatch.webp", alt: "Maarg dispatcher console: a queue of misplaced shipments beside a recovery plan" },
         { src: "/work/maarg-network.webp", alt: "Maarg heat map of the logistics network across India" },
         { src: "/work/maarg-home.webp", alt: "Maarg landing page with an illustrated truck" },
       ],
-      note: "A prototype with a live Vercel frontend. The screenshots show the shipment-recovery demo; the separate Render API is not yet independently verified.",
+      note: "Live Vercel frontend with Supabase Auth and a verified database connection. Role portals use sample data; the Python recovery engine is not hosted.",
       demo: "delay",
       code: `${GH}/Maarg`,
       live: "https://maarg-umber.vercel.app/",
@@ -313,7 +313,7 @@ export const BUNDLED: z.input<typeof Content> = {
       { project: "learning-hub", how: "Sign-in, roadmaps, interviews and calendar sync" },
     ] },
     { id: "fastapi", name: "FastAPI", aliases: ["fast api"], group: "Backend", about: "Python APIs that check their own inputs.", related: ["python", "rest-apis", "postgresql"], used: [
-      { project: "maarg", how: "The API and live updates behind all four portals" },
+      { project: "maarg", how: "The local recovery API and live-event implementation" },
     ] },
     { id: "rest-apis", name: "REST APIs", aliases: ["rest api", "restful", "apis"], group: "Backend", about: "A common language for pages and servers to talk to each other.", related: ["fastapi", "express"], used: [
       { project: "maarg", how: "Shipments, hubs, auctions and maps" },
@@ -321,7 +321,7 @@ export const BUNDLED: z.input<typeof Content> = {
     ] },
 
     { id: "postgresql", name: "PostgreSQL", aliases: ["postgres", "postgre"], group: "Databases", about: "A dependable database that keeps related data correct.", related: ["sql", "supabase", "sqlite"], used: [
-      { project: "maarg", how: "The production database" },
+      { project: "maarg", how: "The hosted Supabase PostgreSQL schema; the recovery engine is not deployed" },
     ] },
     { id: "mongodb", name: "MongoDB", aliases: ["mongo"], group: "Databases", about: "Stores flexible documents instead of fixed tables.", related: ["express", "nodejs"], used: [
       { project: "learning-hub", how: "Progress, tasks and interview history" },
@@ -333,9 +333,10 @@ export const BUNDLED: z.input<typeof Content> = {
     { id: "firebase", name: "Firebase", group: "Databases", about: "Sign-in, live data and file storage from Google.", related: ["supabase"], used: [
       { project: "gensathi", how: "Sign-in, live reports and photos" },
       { project: "agrichain", how: "Sign-in and live batch records" },
-      { project: "maarg", how: "Sign-in" },
+      { project: "maarg", how: "Legacy FastAPI authentication" },
     ] },
     { id: "supabase", name: "Supabase", aliases: ["superbase", "supa base"], group: "Databases", about: "PostgreSQL with sign-in and storage around it.", related: ["postgresql", "sql"], used: [
+      { project: "maarg", how: "Hosted email/password accounts and authenticated database verification" },
       { project: "wanderly", how: "Accounts, saved trips and access rules" },
       { project: "campus-pocket", how: "The school’s records" },
       { project: "campus-vehicle", how: "Registrations and uploaded documents" },
@@ -401,7 +402,7 @@ export const BUNDLED: z.input<typeof Content> = {
       {
         question: "Can I try Maarg online?",
         also: ["Is Maarg live?", "Where is the Maarg website?"],
-        answer: "Maarg has a live Vercel frontend at https://maarg-umber.vercel.app/. Its API runs separately; the case study also includes screenshots and a working delay demo.",
+        answer: "Try Maarg at https://maarg-umber.vercel.app/. Create an account or sign in through Supabase; the four role portals currently show sample data. The Python recovery engine is not hosted yet.",
       },
       {
         question: "How were you made?",
