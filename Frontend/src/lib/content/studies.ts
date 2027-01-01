@@ -99,7 +99,7 @@ export const STUDIES = {
 
   maarg: {
     overview: {
-      what: "Maarg is an adaptive reverse-logistics and recovery optimization project. Its shipment-recovery prototype finds vehicles heading the right way, prices delays and proposes a recovery plan. The updated documentation expands the aim to recovery value and sustainability.",
+      what: "Maarg is an adaptive reverse-logistics and recovery optimization project. Its shipment-recovery prototype finds vehicles heading the right way, prices delays and proposes a recovery plan. The hosted frontend is connected to Supabase Auth and PostgreSQL; its logistics dashboards show sample data while the recovery engine remains unhosted.",
       who: "Logistics teams. Dispatchers recover parcels, administrators watch the network and set its priorities, drivers offer spare room, and customers follow their delivery. Each of them has a portal of their own.",
       why: "The usual answer to a lost parcel is a truck sent just for it. Maarg explores how far the trucks that are on the road anyway can take it.",
     },
@@ -111,7 +111,7 @@ export const STUDIES = {
     ],
     solution: "Every recovery passes through a chain of small engines. One turns urgency into a price per hour. One searches the timetable of vehicles that are already running. One lets vehicles nearby bid for the job. The orchestrator compares the offers by cost and arrival, keeps a dedicated vehicle as the last resort, and writes down why the winner won.",
     features: [
-      "Four portals for admins, dispatchers, drivers and customers, over one live network.",
+      "Four sample-data portals for admins, dispatchers, drivers and customers.",
       "Shipments ride along on vehicles already going that way, or go to a reverse auction where drivers bid.",
       "A heat map of risk across the network, hour by hour.",
       "Every plan comes with a reason and the alternatives it beat.",
@@ -131,15 +131,15 @@ export const STUDIES = {
       { layer: "Backend", name: "Python", text: "All engines and the simulator" },
       { layer: "Backend", name: "FastAPI", text: "About forty routes, and a WebSocket for live events" },
       { layer: "Backend", name: "SQLAlchemy", text: "Tables and queries. Alembic keeps track of every change to them" },
-      { layer: "Database", name: "PostgreSQL", text: "In production" },
+      { layer: "Database", name: "PostgreSQL", text: "Hosted with Supabase; logistics tables remain protected" },
       { layer: "Database", name: "SQLite", text: "On a laptop and in the tests" },
       { layer: "AI and ML", name: "scikit-learn", text: "A random forest for the risk of misplacement" },
       { layer: "AI and ML", name: "pandas", text: "Prepares the logistics data before training" },
-      { layer: "APIs", name: "Firebase Authentication", text: "Sign-in. The server checks every token itself" },
+      { layer: "APIs", name: "Firebase Authentication", text: "Legacy/local FastAPI authentication" },
+      { layer: "APIs", name: "Supabase Auth", text: "Hosted account registration and sign-in; verifies the authenticated database connection" },
       { layer: "APIs", name: "Google Maps", text: "Maps in the portals" },
       { layer: "APIs", name: "Cloud Firestore", text: "Notices for drivers, switched off by default" },
-      { layer: "Infrastructure", name: "Render", text: "Set up to run the API and its database" },
-      { layer: "Infrastructure", name: "Vercel", text: "Set up to serve the portals" },
+      { layer: "Infrastructure", name: "Vercel", text: "Live frontend with Supabase account integration" },
     ],
     decisions: [
       { title: "Recovery strategy", text: "The current project documentation describes evaluating resale, repair, refurbishment, recycling and disposal alongside transport cost, risk and sustainability." },
@@ -166,6 +166,7 @@ export const STUDIES = {
       "An honest gap: the risk model learns from a stand-in label, because the public data has no real lost-parcel scans. It is no better than chance so far.",
     ],
     next: [
+      "Deploy the Python recovery engine and connect it to the hosted database.",
       "Train the risk model on real scan data.",
       "Verify the documented route-fusion and recovery-strategy flows end to end with real backend data.",
       "Draw every leg on real roads instead of stylised arcs.",
