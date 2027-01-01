@@ -30,6 +30,7 @@ Exact dependency versions are authoritative in `Frontend/package-lock.json`. Loc
 | D-004 | Version content refresh using `contentRevision: 1` | Prior completion logic reapplied the Maarg refresh on every read, undoing new owner edits and re-adding deleted imports. Legacy unmarked records are upgraded on read, and the marker is stored on save/publish; marked records retain edits. | Old snapshots are not rewritten. If a new content migration is needed, increment version and test forward compatibility. Avoid unconditional overrides. |
 | D-005 | Keep deployment descriptions factual | Maarg has a Vercel frontend and Supabase account verification, not a hosted Python recovery API. Avoid describing sample data as live. | Update all references when actual backend is deployed. |
 | D-006 | Keep engineering logs in the repository | Versioned Markdown is easy for humans/assistants to read, diff and update without a separate permission/configuration dependency; not public site content. | Update on every work session. Actual Studio content history remains in Supabase. |
+| D-007 | Read-only public GitHub metadata, explicit draft review | A fixed owner endpoint avoids storing GitHub tokens; owner-only server action, three refreshes per ten minutes, three pages maximum, one 12-second timeout. Only metadata is fetched, no repo code or private data. Match canonical repository URLs or a unique name/alias without a conflicting URL; require manual handling of ambiguity and archived projects. | Compare description and links one field at a time; never clear fields for missing metadata or infer a full tech stack. Exclude forks, archived repos, profile and portfolio repo. No automated publishing, deletion, deployment verification, or GitHub/README writes. Imports need tags and complete required details. |
 
 ## Test inventory and commands
 
@@ -53,6 +54,7 @@ Run in `Frontend/`; tests must not use production secrets. The Playwright config
 | 1 Jan 2027 | Maarg direct integration | Four Python migration tests on draft branch, JS syntax, mocked authentication/DB verification/sign-out, database privilege inspection, Vercel production asset HTTP 200. Real owner account sign-in and live recovery engine remained unverified. |
 | 1 Jan 2027 | Portfolio repository/link refresh | `npm run typecheck` passed; `npm test -- tests/unit/content.test.ts tests/unit/guide.test.ts` initially failed 2 assertions due to changed Maarg facts, updated assertions, rerun 107/107 passed. Production case study HTTP 200 and current link/Supabase note verified. |
 | 1 Jan 2027 | Studio quick links and migration marker | Local typecheck passed; `npm test` passed 322/322 across 16 suites. Targeted ESLint on schema, completion, project editor, and two test files passed. `npm run build` failed at Turbopack Windows junction creation (access denied). `npm run build -- --webpack` failed from unmatched App Router pages, including Studio catch-all/sign-in. Playwright browser regression added but not executed because local production build did not complete. Vercel preview `fdf091a561922d9cf1550dc2c28e3542361d4338` READY; case study HTTP 200/current URL and note; `/admin` HTTP 200 but preview not configured with Supabase. |
+| 1 Jan 2027 | GitHub review | `npm run typecheck` passed; `npm test` passed 332/332 across 17 suites; targeted `npx eslint` on seven touched TS/TSX files passed. New tests exercise public-only metadata parsing, safe URL and text bounds, fetch/pagination, rate limiting, owner authorization, matching, individual field updates, stale changes, duplicates and unfinished draft import. Mocked API/local database only. Local production build not repeated due to recorded Windows errors. Preview and production Vercel builds READY (`644527109e8ad11cce13fef412599357509cbc11`); production `/admin` and `/projects/maarg` HTTP 200; current Maarg link present; 15-minute deployment error/fatal scan returned no logs; no drains configured. Browser/real owner workflow not executed. |
 
 ### Open testing gaps
 
@@ -60,7 +62,7 @@ Run in `Frontend/`; tests must not use production secrets. The Playwright config
 
 - Real authenticated owner end-to-end workflow after latest release; physical mobile devices.
 - Live OpenAI/voice providers and actual Maarg sign-in with user's own account; don't create fake accounts or consume paid services for routine checks.
-- GitHub metadata importing and link-health checks (not implemented yet).
+- GitHub metadata import implemented; real owner API refresh and interactive draft review remain unverified. Link-health checks and external README synchronization are not implemented yet.
 
 ## Every future change
 
